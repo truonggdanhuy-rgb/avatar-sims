@@ -1138,3 +1138,58 @@ export function mergeStaticGroupByMaterial(
     root.add(entry.merged);
   }
 }
+
+export function createKhanRanTexture(repX = 2, repY = 2): THREE.CanvasTexture {
+  return getOrBuildCachedTexture(
+    'khan_ran_bw',
+    () => {
+      const size = 256;
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d')!;
+
+      // Warm ivory cotton base
+      ctx.fillStyle = '#F7F5EF';
+      ctx.fillRect(0, 0, size, size);
+
+      const cells = 8;
+      const cellSize = size / cells;
+      // Alternating black, charcoal grey weave & ivory checks authentic to Khăn Rằn Nam Bộ
+      for (let r = 0; r < cells; r++) {
+        for (let c = 0; c < cells; c++) {
+          const rEven = r % 2 === 0;
+          const cEven = c % 2 === 0;
+          if (!rEven && !cEven) {
+            ctx.fillStyle = '#202124';
+          } else if (rEven && cEven) {
+            ctx.fillStyle = '#F8F6F0';
+          } else {
+            ctx.fillStyle = '#5B5C62';
+          }
+          ctx.fillRect(c * cellSize, r * cellSize, cellSize, cellSize);
+        }
+      }
+
+      // Subtle woven thread lines for realistic textile feel
+      ctx.fillStyle = 'rgba(255,255,255,0.14)';
+      for (let i = 0; i < size; i += 4) {
+        ctx.fillRect(i, 0, 1, size);
+      }
+      ctx.fillStyle = 'rgba(0,0,0,0.08)';
+      for (let j = 2; j < size; j += 4) {
+        ctx.fillRect(0, j, size, 1);
+      }
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(2, 2);
+      return tex;
+    },
+    repX,
+    repY,
+  );
+}
+

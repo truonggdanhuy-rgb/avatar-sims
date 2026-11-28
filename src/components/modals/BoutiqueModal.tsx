@@ -47,7 +47,9 @@ export const BoutiqueModal: React.FC<BoutiqueModalProps> = ({
   const items =
     tab === 'sets'
       ? []
-      : SHOP_ITEMS.filter((item) => item.category === tab && !item.blindboxOnly);
+      : SHOP_ITEMS.filter(
+          (item) => item.category === tab && !item.blindboxOnly && !item.ethnicShop,
+        );
   const isPreviewDirty = JSON.stringify(previewAvatar) !== JSON.stringify(avatar);
 
   const handleTry = (item: ShopItem) => {
@@ -195,10 +197,10 @@ export const BoutiqueModal: React.FC<BoutiqueModalProps> = ({
             </div>
 
             {/* Scrollable Responsive Visual Garment Grid */}
-            <div className="custom-scroll flex-1 overflow-y-auto p-3 text-[#4A3525]">
+            <div className="custom-scroll flex-1 overflow-y-auto overscroll-contain p-3 text-[#4A3525]">
               {tab === 'sets' ? (
                 <div className="grid grid-cols-1 gap-2.5 pb-2 sm:grid-cols-2">
-                  {SHOP_SETS.map((set) => {
+                  {SHOP_SETS.filter((set) => !set.ethnicShop).map((set) => {
                     const missingIds = set.itemIds.filter((id) => !ownedIds.includes(id));
                     const ownedAll = missingIds.length === 0;
                     const equipped = isSetEquipped(avatar, set);

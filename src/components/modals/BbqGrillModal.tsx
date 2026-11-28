@@ -69,10 +69,10 @@ export const BbqGrillModal: React.FC<BbqGrillModalProps> = ({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="anim-pop flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-3xl border-4 border-[#8A5636] bg-[#FFF8EB] shadow-2xl"
+        className="anim-pop flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-3xl border-4 border-[#8A5636] bg-[#FFF8EB] shadow-2xl"
       >
         {/* Header */}
-        <div className="flex items-center justify-between bg-gradient-to-r from-[#8E3C26] via-[#B44D2D] to-[#CE6735] px-5 py-3.5 text-white">
+        <div className="flex shrink-0 items-center justify-between bg-gradient-to-r from-[#8E3C26] via-[#B44D2D] to-[#CE6735] px-4 py-3 text-white sm:px-5 sm:py-3.5">
           <div className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/15">
               <Flame className="h-5 w-5 text-[#FFE082]" />
@@ -105,7 +105,7 @@ export const BbqGrillModal: React.FC<BbqGrillModalProps> = ({
         </div>
 
         {/* Body */}
-        <div className="custom-scroll flex-1 space-y-3 overflow-y-auto p-4 text-[#3B2A1A]">
+        <div className="custom-scroll min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain p-4 text-[#3B2A1A]">
           <div className="flex items-center justify-between rounded-2xl border border-[#E7D4B6] bg-white px-3.5 py-2.5 text-xs font-bold">
             <div className="flex items-center gap-2">
               <UtensilsCrossed className="h-4 w-4 text-[#C9632B]" />

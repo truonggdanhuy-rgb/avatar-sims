@@ -658,6 +658,34 @@ export const GarmentPreview: React.FC<GarmentPreviewProps> = ({
             </g>
           );
         }
+        if (style === 'ao_ba_ba_khan_ran') {
+          return (
+            <g>
+              <defs>
+                <pattern id="khan-ran-neck" width="6" height="6" patternUnits="userSpaceOnUse">
+                  <rect width="6" height="6" fill="#F7F5EE" />
+                  <rect width="3" height="3" fill="#232428" />
+                  <rect x="3" y="3" width="3" height="3" fill="#5A5C63" />
+                </pattern>
+              </defs>
+              {/* Terracotta Áo Bà Ba body + long sleeves */}
+              <path d="M25 21 L11 40 L17 44 L26 33 V63 H54 V33 L63 44 L69 40 L55 21 Z" fill={col} stroke={outline} strokeWidth="2.2" strokeLinejoin="round" />
+              {/* Mandarin collar & center white button placket */}
+              <line x1="40" y1="22" x2="40" y2="62" stroke={dark} strokeWidth="1.5" />
+              <circle cx="40" cy="34" r="1.6" fill="#FFFDF8" stroke={outline} strokeWidth="0.9" />
+              <circle cx="40" cy="43" r="1.6" fill="#FFFDF8" stroke={outline} strokeWidth="0.9" />
+              <circle cx="40" cy="52" r="1.6" fill="#FFFDF8" stroke={outline} strokeWidth="0.9" />
+              {/* Front hip pockets */}
+              <rect x="28" y="47" width="8.5" height="9" rx="1.2" fill={shade(col, -8)} stroke={outline} strokeWidth="1.2" />
+              <rect x="43.5" y="47" width="8.5" height="9" rx="1.2" fill={shade(col, -8)} stroke={outline} strokeWidth="1.2" />
+              {/* Checkered Khăn Rằn draped around neck */}
+              <path d="M31 20 C31 25, 49 25, 49 20 L51 24 C45 28, 35 28, 29 24 Z" fill="url(#khan-ran-neck)" stroke={outline} strokeWidth="1.4" />
+              <path d="M30 23 L35 23 L36 46 L29 46 Z" fill="url(#khan-ran-neck)" stroke={outline} strokeWidth="1.3" strokeLinejoin="round" />
+              <path d="M45 23 L50 23 L51 46 L44 46 Z" fill="url(#khan-ran-neck)" stroke={outline} strokeWidth="1.3" strokeLinejoin="round" />
+              <path d="M29 46 V49 M32 46 V49 M35 46 V49 M45 46 V49 M48 46 V49 M50.5 46 V49" stroke="#F7F5EE" strokeWidth="1.2" />
+            </g>
+          );
+        }
 
         // cardigan_vest
         return (
@@ -676,7 +704,7 @@ export const GarmentPreview: React.FC<GarmentPreviewProps> = ({
         const dark = shade(col, -24);
         const style = patch.bottom || 'pleated_skirt';
 
-        if (style === 'wide_trousers') {
+        if (style === 'wide_trousers' || style === 'quan_ba_ba') {
           return (
             <g>
               <path d="M24 18 H56 L61 65 H43 L40 34 L37 65 H19 Z" fill={col} stroke={outline} strokeWidth="2.2" strokeLinejoin="round" />
@@ -1785,6 +1813,26 @@ export const GarmentPreview: React.FC<GarmentPreviewProps> = ({
             </g>
           );
         }
+        if (style === 'hair_boy_khan_ran') {
+          return (
+            <g>
+              <defs>
+                <pattern id="khan-ran-head" width="5" height="5" patternUnits="userSpaceOnUse">
+                  <rect width="5" height="5" fill="#F7F5EE" />
+                  <rect width="2.5" height="2.5" fill="#232428" />
+                  <rect x="2.5" y="2.5" width="2.5" height="2.5" fill="#5A5C63" />
+                </pattern>
+              </defs>
+              {boxGhost}
+              <path d="M21 40 C19 25, 29 17, 44 18 C56 19, 61 28, 58 40 L54 34 C46 37, 36 33, 30 35 L25 38 Z" fill={col} stroke={outline} strokeWidth="2" strokeLinejoin="round" />
+              {/* Khăn Rằn forehead wrap + temple knot + hanging tail */}
+              <path d="M20 29 Q40 24 59 31 L58 37 Q40 31 21 35 Z" fill="url(#khan-ran-head)" stroke={outline} strokeWidth="1.5" strokeLinejoin="round" />
+              <circle cx="58" cy="34" r="3.4" fill="url(#khan-ran-head)" stroke={outline} strokeWidth="1.4" />
+              <path d="M58 36 L65 49 L59 51 L55 37 Z" fill="url(#khan-ran-head)" stroke={outline} strokeWidth="1.3" strokeLinejoin="round" />
+              {boxFaceDots}
+            </g>
+          );
+        }
         if (style === 'hair_boy_curtain_black' || style === 'hair_boy_ash_violet' || style === 'hair_boy_wolf') {
           const isWolf = style === 'hair_boy_wolf';
           return (
@@ -2433,6 +2481,24 @@ export const GarmentPreview: React.FC<GarmentPreviewProps> = ({
               <path d="M25 31 H39 V44 H25 Z" fill="#FFFFFF" stroke={outline} strokeWidth="1.7" />
               <path d="M18 41 C22 49, 39 49, 45 41 L60 45 C64 47, 64 56, 59 57 H19 Z" fill={col} stroke={outline} strokeWidth="2.2" strokeLinejoin="round" />
               <rect x="33" y="42" width="12" height="5" rx="2" fill="#3B3544" stroke={outline} strokeWidth="1.2" />
+            </g>
+          );
+        }
+        if (style === 'dep_to_ong') {
+          return (
+            <g>
+              {/* Bare ankle & foot inside Vietnamese Dép Tổ Ong */}
+              <path d="M23 27 H36 V44 L56 44 C61 44, 63 50, 58 51 H21 Z" fill="#F6CCA8" stroke={outline} strokeWidth="1.8" strokeLinejoin="round" />
+              {/* Thick cream-ivory flat EVA sole */}
+              <path d="M16 48 H64 C66 53, 64 58, 59 59 H20 C16 58, 15 53, 16 48 Z" fill={col} stroke={outline} strokeWidth="2.1" strokeLinejoin="round" />
+              <path d="M17 55 H62" stroke={shade(col, -18)} strokeWidth="2.4" strokeLinecap="round" />
+              {/* Iconic broad perforated honeycomb strap */}
+              <path d="M29 48 C29 36, 49 36, 51 48 Z" fill={shade(col, -4)} stroke={outline} strokeWidth="1.9" strokeLinejoin="round" />
+              <circle cx="35" cy="42" r="1.4" fill="#635340" />
+              <circle cx="40" cy="41.5" r="1.4" fill="#635340" />
+              <circle cx="45" cy="42" r="1.4" fill="#635340" />
+              <circle cx="37.5" cy="45" r="1.4" fill="#635340" />
+              <circle cx="42.5" cy="45" r="1.4" fill="#635340" />
             </g>
           );
         }

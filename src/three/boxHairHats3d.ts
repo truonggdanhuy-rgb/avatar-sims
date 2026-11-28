@@ -10,7 +10,7 @@ import {
   BOX_W,
   createBoxHeadbandCurveGeometry,
 } from './boxHeadSystem';
-import {clayMat, glossyClayMat} from './materials';
+import {clayMat, createKhanRanTexture, glossyClayMat} from './materials';
 
 function shadeColor(hex: string, delta: number): string {
   const c = new THREE.Color(hex);
@@ -768,6 +768,119 @@ export function buildBoxHeadHairOrHood3D(
         blush.position.set(s * 0.135, BOX_TOP_Y - 0.01, BOX_FRONT_Z + 0.024);
         grp.add(bump, sclera, pupil, blush);
       });
+      return grp;
+    }
+
+    case 'hair_boy_khan_ran': {
+      const hairMat = clayMat(headItemColor || '#6E351B', 0.68);
+      const hairTipMat = clayMat(shadeColor(headItemColor || '#6E351B', -0.06), 0.72);
+      addBaseCap(grp, hairMat, {sideLength: 'short'});
+
+      // Soft parted boy bangs framing forehead (matching Cậu Ba Miền Tây image)
+      const bangs: Array<[number, number, number, number, number, number]> = [
+        [-0.2, BOX_TOP_Y - 0.055, BOX_FRONT_Z + 0.014, 0.032, 0.1, 0.34],
+        [-0.1, BOX_TOP_Y - 0.074, BOX_FRONT_Z + 0.02, 0.035, 0.115, 0.2],
+        [0.02, BOX_TOP_Y - 0.08, BOX_FRONT_Z + 0.022, 0.034, 0.11, -0.18],
+        [0.14, BOX_TOP_Y - 0.068, BOX_FRONT_Z + 0.018, 0.033, 0.105, -0.28],
+        [0.22, BOX_TOP_Y - 0.052, BOX_FRONT_Z + 0.012, 0.028, 0.088, -0.38],
+      ];
+      bangs.forEach(([x, y, z, r, len, rz]) => {
+        const lock = new THREE.Mesh(new THREE.CapsuleGeometry(r, len, 6, 10), hairMat);
+        lock.scale.set(1.12, 1, 0.68);
+        lock.position.set(x, y, z);
+        lock.rotation.z = rz;
+        lock.rotation.x = 0.26;
+        grp.add(lock);
+      });
+
+      // Full layered crown volume above the headband
+      for (let i = -2; i <= 2; i++) {
+        const tuft = new THREE.Mesh(
+          new THREE.SphereGeometry(0.072, 12, 10),
+          i === 0 ? hairTipMat : hairMat,
+        );
+        tuft.scale.set(1.22, 0.78, 1.12);
+        tuft.position.set(i * 0.095, BOX_TOP_Y + 0.065 + (i === 0 ? 0.014 : 0), 0.025);
+        tuft.rotation.z = -i * 0.1;
+        grp.add(tuft);
+      }
+
+      // Traditional Black-and-White Checkered Khăn Rằn Forehead Wrap + Side Knot + Fringed Tails
+      const khanMat = new THREE.MeshStandardMaterial({
+        color: '#FFFFFF',
+        map: createKhanRanTexture(6, 1.5),
+        roughness: 0.78,
+      });
+      const fringeMat = clayMat('#F4F1E8', 0.82);
+      const knotMat = new THREE.MeshStandardMaterial({
+        color: '#FFFFFF',
+        map: createKhanRanTexture(2.5, 2.5),
+        roughness: 0.76,
+      });
+
+      const bandY = BOX_TOP_Y - 0.008;
+      // Front wrap strip hugging upper brow
+      const frontWrap = new THREE.Mesh(
+        new RoundedBoxGeometry(BOX_W + 0.076, 0.092, 0.044, 3, 0.018),
+        khanMat,
+      );
+      frontWrap.position.set(0, bandY, BOX_FRONT_Z + 0.02);
+      frontWrap.rotation.z = -0.045;
+      grp.add(frontWrap);
+
+      // Left, Right & Back headband wrap around crown
+      ([-1, 1] as const).forEach((s) => {
+        const sideWrap = new THREE.Mesh(
+          new RoundedBoxGeometry(0.046, 0.09, BOX_D + 0.068, 3, 0.018),
+          khanMat,
+        );
+        sideWrap.position.set(s * (BOX_W * 0.5 + 0.024), bandY, -0.005);
+        sideWrap.rotation.z = -0.045;
+        grp.add(sideWrap);
+      });
+      const backWrap = new THREE.Mesh(
+        new RoundedBoxGeometry(BOX_W + 0.076, 0.09, 0.046, 3, 0.018),
+        khanMat,
+      );
+      backWrap.position.set(0, bandY, -(BOX_FRONT_Z + 0.02));
+      grp.add(backWrap);
+
+      // Tied knot on side temple (viewer's right / character's +X side like Cậu Ba illustration)
+      const knotX = BOX_W * 0.5 + 0.042;
+      const knotY = bandY + 0.006;
+      const knotZ = 0.085;
+      const knotMesh = new THREE.Mesh(new THREE.SphereGeometry(0.052, 12, 10), knotMat);
+      knotMesh.scale.set(0.92, 1.05, 1.08);
+      knotMesh.position.set(knotX, knotY, knotZ);
+      grp.add(knotMesh);
+
+      // Fluttering side tail curving outward + downward vertical tail with white cotton fringe
+      const outerTail = new THREE.Mesh(
+        new RoundedBoxGeometry(0.078, 0.145, 0.024, 3, 0.01),
+        knotMat,
+      );
+      outerTail.position.set(knotX + 0.062, knotY + 0.032, knotZ - 0.01);
+      outerTail.rotation.z = -0.82;
+      outerTail.rotation.y = -0.25;
+      grp.add(outerTail);
+
+      const dropTail = new THREE.Mesh(
+        new RoundedBoxGeometry(0.078, 0.21, 0.026, 3, 0.01),
+        knotMat,
+      );
+      dropTail.position.set(knotX + 0.036, knotY - 0.11, knotZ + 0.015);
+      dropTail.rotation.z = 0.14;
+      dropTail.rotation.x = 0.1;
+      grp.add(dropTail);
+
+      const tailFringe = new THREE.Mesh(
+        new RoundedBoxGeometry(0.08, 0.028, 0.024, 2, 0.008),
+        fringeMat,
+      );
+      tailFringe.position.set(knotX + 0.05, knotY - 0.215, knotZ + 0.026);
+      tailFringe.rotation.z = 0.14;
+      grp.add(tailFringe);
+
       return grp;
     }
 

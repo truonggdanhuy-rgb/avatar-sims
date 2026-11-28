@@ -879,6 +879,459 @@ function buildBicycleRig(def: MountDefinition): MountRig {
   };
 }
 
+function buildTricycleRig(def: MountDefinition): MountRig {
+  const root = new THREE.Group();
+  const geometries: THREE.BufferGeometry[] = [];
+  const materials: THREE.Material[] = [];
+
+  const trackGeo = <T extends THREE.BufferGeometry>(g: T): T => {
+    geometries.push(g);
+    return g;
+  };
+  const trackMat = <T extends THREE.Material>(m: T): T => {
+    materials.push(m);
+    return m;
+  };
+
+  const pal = def.palette;
+  const frameMat = trackMat(makeStandard(pal.primary, 0.24, 0.24));
+  const whitePaintMat = trackMat(makeStandard('#F5F9FC', 0.32, 0.14));
+  const saddleRedMat = trackMat(makeStandard(pal.accent, 0.42, 0.08));
+  const lampBezelMat = trackMat(makeStandard(pal.trim, 0.34, 0.16));
+  const lampCreamMat = trackMat(makeStandard('#FFF3D6', 0.36, 0.06));
+  const lampRedLensMat = trackMat(
+    new THREE.MeshStandardMaterial({
+      color: '#E62E3D',
+      emissive: '#B81422',
+      emissiveIntensity: 0.25,
+      roughness: 0.18,
+    }),
+  );
+  const lampGlintMat = trackMat(makeStandard('#FFFFFF', 0.12, 0.04));
+  const gripBrownMat = trackMat(makeStandard('#5A3925', 0.65, 0.04));
+  const tireMat = trackMat(makeStandard(pal.wheelOrTire, 0.78, 0.04));
+  const whitewallMat = trackMat(makeStandard('#F5EFE3', 0.65, 0.04));
+  const rimMat = trackMat(makeStandard('#E8EDF2', 0.2, 0.78));
+  const chromeMat = trackMat(makeStandard('#D8E2EC', 0.18, 0.84));
+  const rattanMat = trackMat(makeStandard('#D9A56B', 0.74, 0.04));
+  const rattanDarkMat = trackMat(makeStandard('#AD7843', 0.78, 0.04));
+
+  const WHEEL_R = 0.355;
+  const REAR_Z = -0.52;
+  const FRONT_Z = 0.54;
+  const REAR_HALF_X = 0.315;
+
+  const wheels: THREE.Object3D[] = [];
+
+  const buildWheel = (): THREE.Group => {
+    const wg = new THREE.Group();
+    const tire = new THREE.Mesh(
+      trackGeo(new THREE.TorusGeometry(WHEEL_R - 0.03, 0.034, 12, 32)),
+      tireMat,
+    );
+    tire.rotation.y = Math.PI / 2;
+    wg.add(tire);
+
+    const whitewall = new THREE.Mesh(
+      trackGeo(new THREE.TorusGeometry(WHEEL_R - 0.056, 0.013, 8, 30)),
+      whitewallMat,
+    );
+    whitewall.rotation.y = Math.PI / 2;
+    wg.add(whitewall);
+
+    const rim = new THREE.Mesh(
+      trackGeo(new THREE.TorusGeometry(WHEEL_R - 0.068, 0.013, 8, 30)),
+      rimMat,
+    );
+    rim.rotation.y = Math.PI / 2;
+    wg.add(rim);
+
+    const hub = new THREE.Mesh(
+      trackGeo(new THREE.CylinderGeometry(0.036, 0.036, 0.09, 12)),
+      chromeMat,
+    );
+    hub.rotation.z = Math.PI / 2;
+    wg.add(hub);
+
+    const spokeGeo = trackGeo(new THREE.CylinderGeometry(0.005, 0.005, (WHEEL_R - 0.07) * 2, 6));
+    for (let i = 0; i < 6; i++) {
+      const sp = new THREE.Mesh(spokeGeo, rimMat);
+      sp.rotation.x = (i * Math.PI) / 6;
+      wg.add(sp);
+    }
+    return wg;
+  };
+
+  const addTubeBetween = (
+    parent: THREE.Object3D,
+    p1: THREE.Vector3,
+    p2: THREE.Vector3,
+    radius: number,
+    mat: THREE.Material,
+  ) => {
+    const dir = new THREE.Vector3().subVectors(p2, p1);
+    const len = dir.length();
+    if (len < 0.001) return;
+    const mesh = new THREE.Mesh(
+      trackGeo(new THREE.CylinderGeometry(radius, radius, len, 10)),
+      mat,
+    );
+    mesh.position.copy(p1).add(p2).multiplyScalar(0.5);
+    mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+    parent.add(mesh);
+  };
+
+  // Left & Right Rear Wheels + Rear Axle + Painted Fenders
+  const fenderGeo = trackGeo(
+    new THREE.TorusGeometry(WHEEL_R + 0.025, 0.026, 8, 24, Math.PI * 0.94),
+  );
+  for (const side of [-1, 1] as const) {
+    const rw = buildWheel();
+    rw.position.set(side * REAR_HALF_X, WHEEL_R, REAR_Z);
+    root.add(rw);
+    wheels.push(rw);
+
+    const rFender = new THREE.Mesh(fenderGeo, frameMat);
+    rFender.rotation.y = Math.PI / 2;
+    rFender.rotation.z = Math.PI * 0.03;
+    rFender.position.set(side * REAR_HALF_X, WHEEL_R, REAR_Z);
+    root.add(rFender);
+
+    // Chrome fender brace
+    addTubeBetween(
+      root,
+      new THREE.Vector3(side * (REAR_HALF_X - 0.04), WHEEL_R, REAR_Z),
+      new THREE.Vector3(side * REAR_HALF_X, WHEEL_R + 0.26, REAR_Z - 0.24),
+      0.006,
+      chromeMat,
+    );
+  }
+
+  // Rear axle connecting both rear wheels
+  addTubeBetween(
+    root,
+    new THREE.Vector3(-REAR_HALF_X - 0.02, WHEEL_R, REAR_Z),
+    new THREE.Vector3(REAR_HALF_X + 0.02, WHEEL_R, REAR_Z),
+    0.017,
+    whitePaintMat,
+  );
+
+  // Frame spine + Y-rear triangle
+  const bbPos = new THREE.Vector3(0, BICYCLE_CRANK_Y, BICYCLE_CRANK_Z);
+  const seatLugPos = new THREE.Vector3(0, 0.59, -0.175);
+  const headTopPos = new THREE.Vector3(0, 0.76, 0.305);
+  const headBotPos = new THREE.Vector3(0, 0.52, 0.345);
+
+  addTubeBetween(root, bbPos, seatLugPos, 0.024, frameMat);
+  addTubeBetween(root, bbPos, headBotPos, 0.026, frameMat);
+  addTubeBetween(root, seatLugPos, headTopPos, 0.021, frameMat);
+  addTubeBetween(root, headTopPos, headBotPos, 0.029, frameMat);
+
+  for (const s of [-1, 1] as const) {
+    const axleMount = new THREE.Vector3(s * (REAR_HALF_X - 0.055), WHEEL_R, REAR_Z);
+    addTubeBetween(root, bbPos, axleMount, 0.016, frameMat);
+    addTubeBetween(root, seatLugPos, axleMount, 0.014, frameMat);
+  }
+
+  // Rear Basket Platform & Large Woven Rattan Flower Basket packed with Yellow & Pink Flowers
+  const basketGroup = new THREE.Group();
+  basketGroup.position.set(0, 0.695, -0.54);
+  root.add(basketGroup);
+
+  // Support stays under rear basket
+  for (const s of [-1, 1] as const) {
+    addTubeBetween(
+      root,
+      new THREE.Vector3(s * 0.14, 0.59, -0.52),
+      new THREE.Vector3(s * 0.14, WHEEL_R, REAR_Z),
+      0.011,
+      whitePaintMat,
+    );
+  }
+
+  const BW = 0.44;
+  const BH = 0.21;
+  const BD = 0.29;
+
+  const basketFloor = new THREE.Mesh(
+    trackGeo(new THREE.BoxGeometry(BW * 0.88, 0.018, BD * 0.86)),
+    rattanDarkMat,
+  );
+  basketFloor.position.set(0, -BH * 0.5 + 0.01, 0);
+  basketGroup.add(basketFloor);
+
+  for (let row = 0; row < 6; row++) {
+    const t = row / 5;
+    const wy = -BH * 0.42 + t * (BH * 0.84);
+    const flare = 0.88 + t * 0.15;
+    const bandW = BW * flare;
+    const bandD = BD * flare;
+    const bandMat = row % 2 === 0 ? rattanMat : rattanDarkMat;
+
+    const fSl = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(bandW, 0.028, 0.016)), bandMat);
+    fSl.position.set(0, wy, bandD * 0.5);
+    const bSl = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(bandW, 0.028, 0.016)), bandMat);
+    bSl.position.set(0, wy, -bandD * 0.5);
+    const lSl = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.016, 0.028, bandD)), bandMat);
+    lSl.position.set(-bandW * 0.5, wy, 0);
+    const rSl = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.016, 0.028, bandD)), bandMat);
+    rSl.position.set(bandW * 0.5, wy, 0);
+    basketGroup.add(fSl, bSl, lSl, rSl);
+  }
+
+  // Rim around basket top
+  const rimY = BH * 0.5;
+  const rimW = BW * 1.07;
+  const rimD = BD * 1.07;
+  for (const sz of [-1, 1]) {
+    const rBar = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.016, 0.016, rimW, 8)), rattanDarkMat);
+    rBar.rotation.z = Math.PI / 2;
+    rBar.position.set(0, rimY, sz * rimD * 0.5);
+    basketGroup.add(rBar);
+  }
+  for (const sx of [-1, 1]) {
+    const rSide = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.016, 0.016, rimD, 8)), rattanDarkMat);
+    rSide.rotation.x = Math.PI / 2;
+    rSide.position.set(sx * rimW * 0.5, rimY, 0);
+    basketGroup.add(rSide);
+  }
+
+  // Lush Green Foliage Base + Overflowing Yellow & Pastel Pink Flowers inside Basket
+  const leafMat = trackMat(makeStandard('#4D9E39', 0.62, 0.04));
+  const stemMat = trackMat(makeStandard('#63B548', 0.62, 0.04));
+  const yellowFlowerMat = trackMat(makeStandard('#FFD43B', 0.38, 0.06));
+  const goldFlowerMat = trackMat(makeStandard('#F59F00', 0.36, 0.06));
+  const pinkFlowerMat = trackMat(makeStandard('#FFA6C9', 0.4, 0.05));
+  const creamCenterMat = trackMat(makeStandard('#FFFDF5', 0.45, 0.04));
+
+  const leafBush = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(0.17, 12, 10)), leafMat);
+  leafBush.scale.set(1.28, 0.48, 0.92);
+  leafBush.position.set(0, BH * 0.45, 0);
+  basketGroup.add(leafBush);
+
+  const flowerClusters: Array<[number, number, number, number, number, 'yellow' | 'gold' | 'pink']> = [
+    [-0.14, 0.18, 0.05, -0.24, 0.14, 'yellow'],
+    [-0.05, 0.24, -0.02, -0.08, -0.1, 'yellow'],
+    [0.06, 0.23, 0.04, 0.12, 0.12, 'pink'],
+    [0.15, 0.19, -0.04, 0.26, -0.12, 'gold'],
+    [-0.11, 0.16, -0.07, -0.18, -0.18, 'pink'],
+    [0.01, 0.21, -0.08, 0.04, -0.16, 'yellow'],
+    [0.12, 0.16, 0.08, 0.22, 0.18, 'yellow'],
+    [0.0, 0.17, 0.09, 0.0, 0.2, 'gold'],
+    [-0.17, 0.15, -0.01, -0.3, 0.02, 'pink'],
+  ];
+  flowerClusters.forEach(([fx, fy, fz, rz, rx, kind], idx) => {
+    const stem = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.0055, 0.006, 0.14, 6)), stemMat);
+    stem.position.set(fx * 0.72, fy - 0.06, fz * 0.72);
+    stem.rotation.set(rx, 0, rz);
+    basketGroup.add(stem);
+
+    const flMat = kind === 'yellow' ? yellowFlowerMat : kind === 'gold' ? goldFlowerMat : pinkFlowerMat;
+    const bloom = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(0.036 + (idx % 2) * 0.008, 10, 8)), flMat);
+    bloom.scale.set(1.1, 0.72, 1.1);
+    bloom.position.set(fx, fy, fz);
+    basketGroup.add(bloom);
+
+    const dot = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(0.014, 8, 6)), creamCenterMat);
+    dot.position.set(fx, fy + 0.018, fz);
+    basketGroup.add(dot);
+  });
+
+  // Red Cruiser Saddle matching reference screenshot
+  const saddleBasePos = new THREE.Vector3(0, BICYCLE_SADDLE_Y - 0.028, BICYCLE_SADDLE_Z);
+  addTubeBetween(root, seatLugPos, saddleBasePos, 0.017, chromeMat);
+
+  const saddleGroup = new THREE.Group();
+  saddleGroup.position.set(0, BICYCLE_SADDLE_Y, BICYCLE_SADDLE_Z);
+  root.add(saddleGroup);
+
+  const saddleRear = new THREE.Mesh(
+    trackGeo(new THREE.CylinderGeometry(0.098, 0.104, 0.048, 16)),
+    saddleRedMat,
+  );
+  saddleRear.scale.set(1.06, 1, 0.78);
+  saddleRear.position.set(0, -0.015, -0.03);
+  saddleGroup.add(saddleRear);
+
+  const saddleNose = new THREE.Mesh(
+    trackGeo(new THREE.BoxGeometry(0.076, 0.04, 0.155)),
+    saddleRedMat,
+  );
+  saddleNose.position.set(0, -0.014, 0.055);
+  saddleGroup.add(saddleNose);
+
+  // Crank housing & Pedals
+  const crankHousing = new THREE.Mesh(
+    trackGeo(new THREE.CylinderGeometry(0.036, 0.036, 0.098, 12)),
+    chromeMat,
+  );
+  crankHousing.rotation.z = Math.PI / 2;
+  crankHousing.position.set(0, BICYCLE_CRANK_Y, BICYCLE_CRANK_Z);
+  root.add(crankHousing);
+
+  const crankGroup = new THREE.Group();
+  crankGroup.position.set(0, BICYCLE_CRANK_Y, BICYCLE_CRANK_Z);
+  root.add(crankGroup);
+
+  const buildCrankArmAndPedal = (side: 1 | -1, ySign: 1 | -1): THREE.Group => {
+    const xArm = side * 0.078;
+    const arm = new THREE.Mesh(
+      trackGeo(new THREE.BoxGeometry(0.018, BICYCLE_CRANK_RADIUS + 0.022, 0.024)),
+      chromeMat,
+    );
+    arm.position.set(xArm, ySign * (BICYCLE_CRANK_RADIUS * 0.5), 0);
+    crankGroup.add(arm);
+
+    const pedalPivot = new THREE.Group();
+    pedalPivot.position.set(side * BICYCLE_PEDAL_X, ySign * BICYCLE_CRANK_RADIUS, 0);
+    crankGroup.add(pedalPivot);
+
+    const pedalPin = new THREE.Mesh(
+      trackGeo(new THREE.CylinderGeometry(0.009, 0.009, 0.11, 8)),
+      chromeMat,
+    );
+    pedalPin.rotation.z = Math.PI / 2;
+    pedalPin.position.set(-side * 0.038, 0, 0);
+    pedalPivot.add(pedalPin);
+
+    const pedalPlatform = new THREE.Mesh(
+      trackGeo(new THREE.BoxGeometry(0.09, 0.024, 0.098)),
+      gripBrownMat,
+    );
+    pedalPivot.add(pedalPlatform);
+    return pedalPivot;
+  };
+
+  const leftPedalPivot = buildCrankArmAndPedal(1, 1);
+  const rightPedalPivot = buildCrankArmAndPedal(-1, -1);
+
+  // Steering Fork + Front Wheel + Painted Fender + Swept White Handlebar + Iconic Large Round Red Headlamp
+  const steerPivotPos = new THREE.Vector3(0, headTopPos.y, headTopPos.z);
+  const steerGroup = new THREE.Group();
+  steerGroup.position.copy(steerPivotPos);
+  root.add(steerGroup);
+
+  const localFrontHubL = new THREE.Vector3(0.056, WHEEL_R - steerPivotPos.y, FRONT_Z - steerPivotPos.z);
+  const localFrontHubR = new THREE.Vector3(-0.056, WHEEL_R - steerPivotPos.y, FRONT_Z - steerPivotPos.z);
+  const localCrownL = new THREE.Vector3(0.046, -0.22, 0.045);
+  const localCrownR = new THREE.Vector3(-0.046, -0.22, 0.045);
+  const localStemBot = new THREE.Vector3(0, -0.22, 0.045);
+  const localStemTop = new THREE.Vector3(0, BICYCLE_GRIP_Y - steerPivotPos.y + 0.025, 0.0);
+
+  addTubeBetween(steerGroup, localStemBot, localStemTop, 0.019, frameMat);
+  addTubeBetween(steerGroup, localCrownL, localCrownR, 0.019, frameMat);
+  addTubeBetween(steerGroup, localCrownL, localFrontHubL, 0.015, frameMat);
+  addTubeBetween(steerGroup, localCrownR, localFrontHubR, 0.015, frameMat);
+
+  const frontWheel = buildWheel();
+  frontWheel.position.set(0, WHEEL_R - steerPivotPos.y, FRONT_Z - steerPivotPos.z);
+  steerGroup.add(frontWheel);
+  wheels.push(frontWheel);
+
+  const frontFender = new THREE.Mesh(fenderGeo, frameMat);
+  frontFender.rotation.y = Math.PI / 2;
+  frontFender.rotation.z = Math.PI * 0.05;
+  frontFender.position.copy(frontWheel.position);
+  steerGroup.add(frontFender);
+
+  for (const s of [-1, 1] as const) {
+    addTubeBetween(
+      steerGroup,
+      new THREE.Vector3(s * 0.052, frontWheel.position.y, frontWheel.position.z),
+      new THREE.Vector3(s * 0.038, frontWheel.position.y + 0.16, frontWheel.position.z + 0.31),
+      0.006,
+      chromeMat,
+    );
+  }
+
+  // Swept White Cruiser Handlebar aligned to BICYCLE_GRIP_X/Y/Z
+  const localBarCenter = new THREE.Vector3(0, BICYCLE_GRIP_Y - steerPivotPos.y + 0.025, 0.01);
+  const localShoulderL = new THREE.Vector3(-0.138, BICYCLE_GRIP_Y - steerPivotPos.y + 0.025, -0.01);
+  const localShoulderR = new THREE.Vector3(0.138, BICYCLE_GRIP_Y - steerPivotPos.y + 0.025, -0.01);
+  const localGripL = new THREE.Vector3(-BICYCLE_GRIP_X, BICYCLE_GRIP_Y - steerPivotPos.y, BICYCLE_GRIP_Z - steerPivotPos.z);
+  const localGripR = new THREE.Vector3(BICYCLE_GRIP_X, BICYCLE_GRIP_Y - steerPivotPos.y, BICYCLE_GRIP_Z - steerPivotPos.z);
+
+  addTubeBetween(steerGroup, localShoulderL, localBarCenter, 0.015, whitePaintMat);
+  addTubeBetween(steerGroup, localShoulderR, localBarCenter, 0.015, whitePaintMat);
+  addTubeBetween(steerGroup, localShoulderL, localGripL, 0.015, whitePaintMat);
+  addTubeBetween(steerGroup, localShoulderR, localGripR, 0.015, whitePaintMat);
+
+  for (const [shoulder, grip] of [
+    [localShoulderL, localGripL],
+    [localShoulderR, localGripR],
+  ]) {
+    const dir = new THREE.Vector3().subVectors(grip, shoulder);
+    const gripMesh = new THREE.Mesh(
+      trackGeo(new THREE.CylinderGeometry(0.024, 0.024, 0.095, 12)),
+      gripBrownMat,
+    );
+    gripMesh.position.copy(grip).addScaledVector(dir.clone().normalize(), -0.018);
+    gripMesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+    steerGroup.add(gripMesh);
+  }
+
+  // Iconic Large Round Front Headlamp with Orange Outer Bezel, Cream Ring, Bright Red Lens & White Specular Dot
+  const lampGroup = new THREE.Group();
+  lampGroup.position.set(0, -0.055, 0.145);
+  steerGroup.add(lampGroup);
+
+  const lampHousing = new THREE.Mesh(
+    trackGeo(new THREE.CylinderGeometry(0.092, 0.072, 0.065, 20)),
+    lampBezelMat,
+  );
+  lampHousing.rotation.x = Math.PI / 2;
+  lampGroup.add(lampHousing);
+
+  const lampCreamRing = new THREE.Mesh(
+    trackGeo(new THREE.CylinderGeometry(0.075, 0.075, 0.018, 20)),
+    lampCreamMat,
+  );
+  lampCreamRing.rotation.x = Math.PI / 2;
+  lampCreamRing.position.z = 0.029;
+  lampGroup.add(lampCreamRing);
+
+  const lampRedFace = new THREE.Mesh(
+    trackGeo(new THREE.CylinderGeometry(0.052, 0.052, 0.014, 20)),
+    lampRedLensMat,
+  );
+  lampRedFace.rotation.x = Math.PI / 2;
+  lampRedFace.position.z = 0.036;
+  lampGroup.add(lampRedFace);
+
+  const lampHighlight = new THREE.Mesh(
+    trackGeo(new THREE.SphereGeometry(0.011, 8, 8)),
+    lampGlintMat,
+  );
+  lampHighlight.position.set(0.016, 0.016, 0.044);
+  lampGroup.add(lampHighlight);
+
+  // Stem collar ring
+  const stemCollar = new THREE.Mesh(
+    trackGeo(new THREE.CylinderGeometry(0.028, 0.028, 0.025, 14)),
+    whitePaintMat,
+  );
+  stemCollar.position.set(0, 0.015, 0.006);
+  steerGroup.add(stemCollar);
+
+  return {
+    mountId: def.id,
+    kind: def.kind,
+    root,
+    boardCenterPivot: null,
+    rearPivot: null,
+    crankGroup,
+    leftPedalPivot,
+    rightPedalPivot,
+    steerGroup,
+    kickstandPivot: null,
+    wheels,
+    dispose: () => {
+      geometries.forEach((g) => g.dispose());
+      materials.forEach((m) => m.dispose());
+    },
+  };
+}
+
 function createSoftRadialGlowTexture(
   innerColor: string,
   midColor: string,
@@ -1944,6 +2397,9 @@ export function buildMountRig(mountId: MountId): MountRig {
   if (def.kind === 'bicycle') {
     return buildBicycleRig(def);
   }
+  if (def.kind === 'tricycle') {
+    return buildTricycleRig(def);
+  }
   if (def.kind === 'lotus_umbrella') {
     return buildLotusUmbrellaRig(def);
   }
@@ -2136,8 +2592,8 @@ export function updateMountAnimation(rig: MountRig, state: MountAnimationState):
     rig.root.rotation.z = 0;
   }
 
-  if (rig.kind === 'bicycle') {
-    // Keep bicycle upright & grounded evenly when stopped; only kickstand deploys!
+  if (rig.kind === 'bicycle' || rig.kind === 'tricycle') {
+    // Keep bicycle/tricycle upright & grounded evenly when stopped; bicycle deploys kickstand
     rig.root.rotation.z = 0;
     if (rig.kickstandPivot) {
       const idleB = THREE.MathUtils.clamp(

@@ -4,6 +4,7 @@ import {
   BICYCLE_CLASSIC_PRICE,
   MOUNT_RANK_META,
   SKATEBOARD_CLASSIC_PRICE,
+  TRICYCLE_FLOWER_PRICE,
   TUN_SHOP_MOUNTS,
   WITCH_BROOM_PRICE,
 } from '../../data/mountCatalog';
@@ -13,6 +14,7 @@ import {
   BicycleMountIcon,
   MountCarIcon,
   SkateboardMountIcon,
+  TricycleMountIcon,
   WitchBroomMountIcon,
 } from '../FishingIcons';
 
@@ -40,10 +42,10 @@ export function TunShopModal({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="anim-pop flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-3xl border-4 border-[#DFCA9F] bg-[#FFF8EB] shadow-2xl"
+        className="anim-pop flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-3xl border-4 border-[#DFCA9F] bg-[#FFF8EB] shadow-2xl"
       >
         {/* Header */}
-        <div className="flex items-center justify-between bg-gradient-to-r from-[#C84B31] to-[#E36B4B] px-5 py-3.5 text-white">
+        <div className="flex shrink-0 items-center justify-between bg-gradient-to-r from-[#C84B31] to-[#E36B4B] px-4 py-3 text-white sm:px-5 sm:py-3.5">
           <div className="flex items-center gap-2">
             <Store className="h-5 w-5 text-[#FFE57F]" />
             <div>
@@ -51,7 +53,7 @@ export function TunShopModal({
                 Kumo Motors · Cửa Hàng Xe Tun
               </h2>
               <div className="text-[10px] font-bold text-white/85">
-                Tầng 1 May Mall · Ván Trượt, Xe Đạp &amp; Chổi Bay chính thức
+                Tầng 1 May Mall · Ván Trượt, Xe Đạp 2–3 Bánh &amp; Chổi Bay
               </div>
             </div>
           </div>
@@ -75,13 +77,14 @@ export function TunShopModal({
         </div>
 
         {/* Body */}
-        <div className="custom-scroll space-y-3 overflow-y-auto p-4">
+        <div className="custom-scroll min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain p-4">
           <div className="flex items-start gap-2.5 rounded-2xl border border-[#F2C9B8] bg-[#FFF2EB] px-3.5 py-2.5 text-xs font-bold text-[#6E2C1B]">
             <Zap className="mt-0.5 h-4 w-4 shrink-0 text-[#D95338]" />
             <span>
-              Tun chào bạn! Các phương tiện <b>Hạng B</b> chạy nhanh (Ván trượt{' '}
-              <b>{SKATEBOARD_CLASSIC_PRICE} Xu</b>, Xe đạp <b>{BICYCLE_CLASSIC_PRICE} Xu</b>) và{' '}
-              <b>Chổi Phù Thủy Mèo Đen (Hạng A · {WITCH_BROOM_PRICE} Xu)</b> bay lướt cực êm đã mở bán!
+              Tun chào bạn! Các phương tiện <b>Hạng B</b> (Ván trượt{' '}
+              <b>{SKATEBOARD_CLASSIC_PRICE} Xu</b>, Xe đạp <b>{BICYCLE_CLASSIC_PRICE} Xu</b>, Xe đạp
+              3 bánh giỏ hoa Xanh &amp; Vàng đồng giá <b>{TRICYCLE_FLOWER_PRICE} Xu</b>) và{' '}
+              <b>Chổi Phù Thủy Mèo Đen (Hạng A · {WITCH_BROOM_PRICE} Xu)</b> đã mở bán!
             </span>
           </div>
 
@@ -115,6 +118,8 @@ export function TunShopModal({
                         <SkateboardMountIcon className="h-12 w-12" />
                       ) : def.kind === 'witch_broom' ? (
                         <WitchBroomMountIcon className="h-12 w-12" />
+                      ) : def.kind === 'tricycle' ? (
+                        <TricycleMountIcon color={def.palette.primary} className="h-12 w-12" />
                       ) : (
                         <BicycleMountIcon className="h-12 w-12" />
                       )}
@@ -179,7 +184,9 @@ export function TunShopModal({
                         ? 'Ván Trượt'
                         : def.kind === 'witch_broom'
                           ? 'Chổi Bay'
-                          : 'Xe Đạp'}{' '}
+                          : def.kind === 'tricycle'
+                            ? 'Xe 3 Bánh'
+                            : 'Xe Đạp'}{' '}
                       ({def.price} Xu)
                     </button>
                   </div>

@@ -2,6 +2,7 @@ import {MountDefinition, MountId, MountRank, OwnedMountsState} from '../types/ga
 
 export const SKATEBOARD_CLASSIC_PRICE = 360;
 export const BICYCLE_CLASSIC_PRICE = 580;
+export const TRICYCLE_FLOWER_PRICE = 760;
 export const WITCH_BROOM_PRICE = 2400;
 export const LOTUS_UMBRELLA_COINGAME_PRICE = 240;
 export const DONG_THAP_LOTUS_COINGAME_PRICE = 720;
@@ -70,6 +71,42 @@ export const MOUNT_CATALOG: Record<MountId, MountDefinition> = {
       secondary: '#FFF6E8',
       accent: '#C97B44',
       trim: '#CBD5E1',
+      wheelOrTire: '#2B303A',
+    },
+  },
+  tricycle_blue: {
+    id: 'tricycle_blue',
+    kind: 'tricycle',
+    rank: 'B',
+    name: 'Xe Đạp 3 Bánh Giỏ Hoa Xanh',
+    price: TRICYCLE_FLOWER_PRICE,
+    currency: 'coins',
+    speedMultiplier: 1.56,
+    description:
+      'Xe đạp 3 bánh màu xanh ngọc kèm đèn pha đỏ cổ điển và giỏ mây phía sau đầy ắp hoa vàng hồng rực rỡ.',
+    palette: {
+      primary: '#3BC6F5',
+      secondary: '#FFF8EC',
+      accent: '#E62E3D',
+      trim: '#F4A261',
+      wheelOrTire: '#2B303A',
+    },
+  },
+  tricycle_yellow: {
+    id: 'tricycle_yellow',
+    kind: 'tricycle',
+    rank: 'B',
+    name: 'Xe Đạp 3 Bánh Giỏ Hoa Vàng',
+    price: TRICYCLE_FLOWER_PRICE,
+    currency: 'coins',
+    speedMultiplier: 1.56,
+    description:
+      'Xe đạp 3 bánh màu vàng nắng kèm đèn pha đỏ cổ điển và giỏ mây phía sau đầy ắp hoa tươi rực rỡ.',
+    palette: {
+      primary: '#F6C945',
+      secondary: '#FFF8EC',
+      accent: '#E62E3D',
+      trim: '#F4A261',
       wheelOrTire: '#2B303A',
     },
   },

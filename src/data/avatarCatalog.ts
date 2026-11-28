@@ -220,6 +220,31 @@ export const ANNA_AVATAR: AvatarConfig = {
   handheldColor: '#E8B84B',
 };
 
+export const CAU_BA_MIEN_TAY_AVATAR: AvatarConfig = {
+  name: 'Cậu Ba',
+  skinTone: '#F6CCA8',
+  boxHeadSkin: 'cream_cube',
+  boxHeadColor: '#FCE5CF',
+  eyeStyle: 'bright',
+  eyeColor: '#3B6088',
+  expression: 'sweet_smile',
+  blush: true,
+  top: 'ao_ba_ba_khan_ran',
+  topColor: '#C46A32',
+  bottom: 'quan_ba_ba',
+  bottomColor: '#C46A32',
+  shoes: 'dep_to_ong',
+  shoeColor: '#F4EEDB',
+  headItem: 'hair_boy_khan_ran',
+  headItemColor: '#6E351B',
+  accessory: 'none',
+  accessoryColor: '#4A3628',
+  backpack: 'none',
+  backpackColor: '#E5BE8A',
+  handheld: 'none',
+  handheldColor: '#E8B84B',
+};
+
 export const FASHION_CATEGORIES: {key: ShopCategory; label: string}[] = [
   {key: 'tops', label: 'Áo'},
   {key: 'bottoms', label: 'Quần'},
@@ -741,6 +766,14 @@ export const SHOP_ITEMS: ShopItem[] = [
     price: 190,
     patch: {top: 'cardigan_vest', topColor: '#2E4365'},
   },
+  {
+    id: 'top_ao_ba_ba_khan_ran',
+    category: 'tops',
+    name: 'Áo Bà Ba Khăn Rằn Miền Tây',
+    price: 300,
+    patch: {top: 'ao_ba_ba_khan_ran', topColor: '#C46A32'},
+    ethnicShop: true,
+  },
 
   // ========== 2. QUẦN ==========
   {
@@ -987,6 +1020,14 @@ export const SHOP_ITEMS: ShopItem[] = [
     name: 'Quần Mây Bạc Trung Thu Nam',
     price: 265,
     patch: {bottom: 'midautumn_boy_pants', bottomColor: '#1C1A20'},
+  },
+  {
+    id: 'bottom_quan_ba_ba',
+    category: 'bottoms',
+    name: 'Quần Bà Ba Miền Tây',
+    price: 220,
+    patch: {bottom: 'quan_ba_ba', bottomColor: '#C46A32'},
+    ethnicShop: true,
   },
 
   // ========== 3. ĐẦU HỘP ==========
@@ -1610,6 +1651,14 @@ export const SHOP_ITEMS: ShopItem[] = [
     price: 220,
     patch: {headItem: 'witch_giant_bow', headItemColor: '#DF2B32'},
   },
+  {
+    id: 'hair_cau_ba_khan_ran',
+    category: 'head',
+    name: 'Tóc Cậu Ba Quấn Khăn Rằn',
+    price: 240,
+    patch: {headItem: 'hair_boy_khan_ran', headItemColor: '#6E351B'},
+    ethnicShop: true,
+  },
 
   // ========== 5. PHỤ KIỆN ==========
   {
@@ -2008,6 +2057,14 @@ export const SHOP_ITEMS: ShopItem[] = [
     price: 155,
     patch: {shoes: 'student_loafers', shoeColor: '#242126'},
   },
+  {
+    id: 'shoe_dep_to_ong',
+    category: 'shoes',
+    name: 'Dép Tổ Ong Huyền Thoại',
+    price: 180,
+    patch: {shoes: 'dep_to_ong', shoeColor: '#F4EEDB'},
+    ethnicShop: true,
+  },
 
   // ========== 7. CẦM TAY ==========
   {
@@ -2361,6 +2418,32 @@ export const SHOP_SETS: ShopSet[] = [
       shoes: 'pompom_slippers',
       shoeColor: '#F8D45C',
       accessory: 'none',
+      handheld: 'none',
+    },
+  },
+  {
+    id: 'set_cau_ba_mien_tay',
+    name: 'Set Cậu Ba Miền Tây',
+    subtitle: 'Tóc quấn khăn rằn · Áo bà ba khăn rằn · Quần bà ba · Dép tổ ong',
+    price: 820,
+    ethnicShop: true,
+    itemIds: [
+      'hair_cau_ba_khan_ran',
+      'top_ao_ba_ba_khan_ran',
+      'bottom_quan_ba_ba',
+      'shoe_dep_to_ong',
+    ],
+    patch: {
+      headItem: 'hair_boy_khan_ran',
+      headItemColor: '#6E351B',
+      top: 'ao_ba_ba_khan_ran',
+      topColor: '#C46A32',
+      bottom: 'quan_ba_ba',
+      bottomColor: '#C46A32',
+      shoes: 'dep_to_ong',
+      shoeColor: '#F4EEDB',
+      accessory: 'none',
+      backpack: 'none',
       handheld: 'none',
     },
   },

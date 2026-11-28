@@ -85,9 +85,9 @@ export function KoiShopModal({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-center justify-center p-3">
-      <div className="w-full max-w-lg bg-[#FFF8EB] rounded-3xl border-4 border-[#DFCA9F] shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div className="flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-3xl border-4 border-[#DFCA9F] bg-[#FFF8EB] shadow-2xl">
         {/* Header */}
-        <div className="px-5 py-3.5 bg-gradient-to-r from-[#3D95AC] to-[#57B3C5] text-white flex items-center justify-between">
+        <div className="flex shrink-0 items-center justify-between bg-gradient-to-r from-[#3D95AC] to-[#57B3C5] px-4 py-3 text-white sm:px-5 sm:py-3.5">
           <h2 className="text-lg font-black tracking-tight">Sạp Câu &amp; Vợt của Koi</h2>
           <div className="flex items-center gap-2">
             <div className="inline-flex items-center gap-1 bg-white/20 px-3 py-1 rounded-full text-xs font-black">
@@ -103,7 +103,7 @@ export function KoiShopModal({
         </div>
 
         {/* Tabs */}
-        <div className="px-4 pt-3 flex gap-2">
+        <div className="flex shrink-0 gap-2 px-4 pt-3">
           <button
             onClick={() => setTab('shop')}
             className={`flex-1 py-2 rounded-2xl text-xs font-black transition flex items-center justify-center gap-1.5 ${
@@ -127,7 +127,7 @@ export function KoiShopModal({
         </div>
 
         {/* Body */}
-        <div className="p-4 overflow-y-auto space-y-3">
+        <div className="custom-scroll min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain p-4">
           {tab === 'shop' ? (
             <>
               {/* Wooden Rod Card */}

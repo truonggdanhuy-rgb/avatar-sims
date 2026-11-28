@@ -29,10 +29,10 @@ export function ShipShopModal({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="anim-pop flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-3xl border-4 border-[#DFCA9F] bg-[#FFF8EB] shadow-2xl"
+        className="anim-pop flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-3xl border-4 border-[#DFCA9F] bg-[#FFF8EB] shadow-2xl"
       >
         {/* Header */}
-        <div className="flex shrink-0 items-center justify-between bg-gradient-to-r from-[#287094] to-[#46A0C2] px-5 py-3.5 text-white">
+        <div className="flex shrink-0 items-center justify-between bg-gradient-to-r from-[#287094] to-[#46A0C2] px-4 py-3 text-white sm:px-5 sm:py-3.5">
           <div className="flex items-center gap-2">
             <Anchor className="h-5 w-5 text-[#FFE57F]" />
             <h2 className="text-lg font-black tracking-tight">Sạp Thuyền của Ship</h2>
@@ -57,7 +57,7 @@ export function ShipShopModal({
         </div>
 
         {/* Body */}
-        <div className="custom-scroll space-y-3 overflow-y-auto p-4">
+        <div className="custom-scroll min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain p-4">
           <div className="flex items-center gap-2.5 rounded-2xl border border-[#C6E1EE] bg-[#EDF7FB] px-3.5 py-2.5 text-xs font-bold text-[#225670]">
             <Ship className="h-4 w-4 shrink-0 text-[#2E82A8]" />
             <span>

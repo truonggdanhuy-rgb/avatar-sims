@@ -19,7 +19,7 @@ import {
 import {isDollHandheld} from '../data/hddollCatalog';
 import {buildBoxHeadHairOrHood3D} from './boxHairHats3d';
 import {buildDollPlushModel, DollPlushRig, updateDollPlushAnimation} from './dollPlush3d';
-import {clayMat, glossyClayMat, makeShadowed} from './materials';
+import {clayMat, createKhanRanTexture, glossyClayMat, makeShadowed} from './materials';
 import {buildPetModel, PetRig, updatePetAnimation} from './pets3d';
 
 export type HoldPose =
@@ -2081,7 +2081,8 @@ export function buildAvatarRig(
       config.bottom === 'picnic_chinos' ||
       config.bottom === 'vampire_slit_pants' ||
       config.bottom === 'pompom_pajama_pants' ||
-      config.bottom === 'midautumn_boy_pants';
+      config.bottom === 'midautumn_boy_pants' ||
+      config.bottom === 'quan_ba_ba';
     const legMat = isPeppaMascot ? peppaPinkMat : isTrousers ? bottomMat : skinMat;
     const hipCap = new THREE.Mesh(new THREE.SphereGeometry(0.078, 14, 12), legMat);
     legPivot.add(hipCap);
@@ -2109,7 +2110,8 @@ export function buildAvatarRig(
       config.bottom === 'picnic_chinos' ||
       config.bottom === 'vampire_slit_pants' ||
       config.bottom === 'pompom_pajama_pants' ||
-      config.bottom === 'midautumn_boy_pants'
+      config.bottom === 'midautumn_boy_pants' ||
+      config.bottom === 'quan_ba_ba'
     ) {
       const isSilkWide =
         config.bottom === 'tunic_pants' ||
@@ -2344,12 +2346,14 @@ export function buildAvatarRig(
       config.bottom === 'picnic_chinos' ||
       config.bottom === 'vampire_slit_pants' ||
       config.bottom === 'pompom_pajama_pants' ||
-      config.bottom === 'midautumn_boy_pants'
+      config.bottom === 'midautumn_boy_pants' ||
+      config.bottom === 'quan_ba_ba'
     ) {
       const isTunicPants =
         config.bottom === 'tunic_pants' ||
         config.bottom === 'silk_culottes' ||
-        config.bottom === 'midautumn_boy_pants';
+        config.bottom === 'midautumn_boy_pants' ||
+        config.bottom === 'quan_ba_ba';
       const isFlare =
         config.bottom === 'flare_jeans' || config.bottom === 'vampire_slit_pants';
       const shinTopR = isTunicPants ? 0.114 : 0.105;
@@ -2497,6 +2501,7 @@ export function buildAvatarRig(
       config.shoes !== 'pompom_slippers' &&
       config.shoes !== 'midautumn_girl_boots' &&
       config.shoes !== 'midautumn_boy_boots' &&
+      config.shoes !== 'dep_to_ong' &&
       !isAnimalCrocs
     ) {
       const effectiveSockMat =
@@ -2782,6 +2787,86 @@ export function buildAvatarRig(
         }
       }
       kneePivot.add(crocGroup);
+    } else if (config.shoes === 'dep_to_ong') {
+      // Authentic Vietnamese Dép Tổ Ong (ivory-cream EVA sole + thick arched strap perforated with honeycomb holes + bare toes/ankle)
+      const depGroup = new THREE.Group();
+      const evaMat = clayMat(config.shoeColor || '#F4EEDB', 0.66);
+      const strapMat = clayMat(shadeHex(config.shoeColor || '#F4EEDB', -0.04).getHex(), 0.64);
+      const soleEdgeMat = clayMat(shadeHex(config.shoeColor || '#F4EEDB', -0.14).getHex(), 0.72);
+      const holeMat = clayMat('#4C4032', 0.85);
+
+      // Bare ankle transition & bare foot resting inside sandal
+      const bareAnkle = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.056, 0.05, 0.085, 16),
+        skinMat,
+      );
+      bareAnkle.position.set(0, -0.205, -0.006);
+      depGroup.add(bareAnkle);
+
+      const bareFoot = new THREE.Mesh(
+        new RoundedBoxGeometry(0.128, 0.056, 0.212, 4, 0.026),
+        skinMat,
+      );
+      bareFoot.position.set(0, -0.246, 0.04);
+      depGroup.add(bareFoot);
+
+      // Sculpted bare toes peeking cleanly out the open front
+      const toeForefoot = new THREE.Mesh(
+        new THREE.SphereGeometry(0.064, 14, 10),
+        skinMat,
+      );
+      toeForefoot.scale.set(1.04, 0.44, 0.92);
+      toeForefoot.position.set(0, -0.252, 0.128);
+      depGroup.add(toeForefoot);
+
+      for (let t = -2; t <= 2; t++) {
+        const toeRadius = t === 0 ? 0.017 : 0.014 - Math.abs(t) * 0.0012;
+        const toe = new THREE.Mesh(new THREE.SphereGeometry(toeRadius, 8, 8), skinMat);
+        toe.position.set(t * 0.023, -0.256, 0.166 - Math.abs(t) * 0.006);
+        depGroup.add(toe);
+      }
+
+      // Flat wide cream EVA sole + beveled rubber edge
+      const mainSole = new THREE.Mesh(
+        new RoundedBoxGeometry(0.164, 0.028, 0.278, 4, 0.012),
+        evaMat,
+      );
+      mainSole.position.set(0, -0.278, 0.044);
+      const treadRim = new THREE.Mesh(
+        new RoundedBoxGeometry(0.168, 0.012, 0.282, 3, 0.006),
+        soleEdgeMat,
+      );
+      treadRim.position.set(0, -0.292, 0.044);
+      depGroup.add(mainSole, treadRim);
+
+      // Signature thick arched EVA upper strap across midfoot bridge
+      const strapArch = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.084, 0.088, 0.112, 20, 1, false, -Math.PI * 0.5, Math.PI),
+        strapMat,
+      );
+      strapArch.rotation.z = Math.PI / 2;
+      strapArch.rotation.y = Math.PI / 2;
+      strapArch.scale.set(1.06, 1, 0.72);
+      strapArch.position.set(0, -0.268, 0.036);
+      depGroup.add(strapArch);
+
+      // Honeycomb perforated breathing holes arranged in neat rows across top of strap
+      for (let row = -1; row <= 1; row++) {
+        const cols = row === 0 ? 5 : 4;
+        for (let col = 0; col < cols; col++) {
+          const u = (col / (cols - 1) - 0.5) * 1.15;
+          const ang = u;
+          const hx = Math.sin(ang) * 0.072;
+          const hy = -0.268 + Math.cos(ang) * 0.062;
+          const hz = 0.036 + row * 0.03;
+          const hole = new THREE.Mesh(new THREE.CylinderGeometry(0.0075, 0.0075, 0.006, 8), holeMat);
+          hole.position.set(hx, hy, hz);
+          hole.rotation.z = -ang;
+          depGroup.add(hole);
+        }
+      }
+
+      kneePivot.add(depGroup);
     } else {
       const isSneaker = config.shoes === 'sneakers' || config.shoes === 'platform_sneakers';
       const isRainBoot = config.shoes === 'rain_boots';
@@ -5205,6 +5290,88 @@ export function buildAvatarRig(
     );
     waistSash.position.set(0, -0.148, 0);
     torsoGroup.add(neckRing, collarGold, jadeOrb, goldKnot, tassel, waistSash);
+  } else if (config.top === 'ao_ba_ba_khan_ran') {
+    const placketMat = clayMat(shadeHex(config.topColor || '#C46A32', -0.06).getHex(), 0.68);
+    const pearlBtnMat = glossyClayMat('#FFFDF8', 0.22);
+    const collarMesh = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.112, 0.12, 0.034, 20),
+      topMat,
+    );
+    collarMesh.position.set(0, 0.194, 0);
+    torsoGroup.add(collarMesh);
+
+    // Front vertical Áo Bà Ba button placket + 4 pearl-white round buttons
+    const placket = new THREE.Mesh(
+      new RoundedBoxGeometry(0.032, 0.34, 0.012, 2, 0.004),
+      placketMat,
+    );
+    placket.position.set(0, 0.0, 0.206);
+    torsoGroup.add(placket);
+    [0.095, 0.03, -0.035, -0.1].forEach((by) => {
+      const btn = new THREE.Mesh(new THREE.SphereGeometry(0.0105, 8, 8), pearlBtnMat);
+      btn.scale.set(1, 1, 0.55);
+      btn.position.set(0, by, 0.214);
+      torsoGroup.add(btn);
+    });
+
+    // Two classic lower front hip patch pockets with top flaps
+    ([-1, 1] as const).forEach((s) => {
+      const pocket = new THREE.Mesh(
+        new RoundedBoxGeometry(0.096, 0.092, 0.016, 2, 0.005),
+        placketMat,
+      );
+      pocket.position.set(s * 0.112, -0.105, 0.205);
+      pocket.rotation.y = s * 0.18;
+      const flap = new THREE.Mesh(
+        new RoundedBoxGeometry(0.1, 0.024, 0.02, 2, 0.005),
+        topMat,
+      );
+      flap.position.set(s * 0.112, -0.056, 0.208);
+      flap.rotation.y = s * 0.18;
+      torsoGroup.add(pocket, flap);
+    });
+
+    // Black-and-white checkered Khăn Rằn draped around neck + two vertical chest tails with cotton fringe
+    const khanNeckMat = new THREE.MeshStandardMaterial({
+      color: '#FFFFFF',
+      map: createKhanRanTexture(4.5, 1.5),
+      roughness: 0.78,
+    });
+    const khanPanelMat = new THREE.MeshStandardMaterial({
+      color: '#FFFFFF',
+      map: createKhanRanTexture(2.2, 3.6),
+      roughness: 0.78,
+    });
+    const fringeMat = clayMat('#F4F1E8', 0.84);
+
+    const neckLoop = new THREE.Mesh(
+      new THREE.TorusGeometry(0.128, 0.026, 10, 24),
+      khanNeckMat,
+    );
+    neckLoop.rotation.x = Math.PI / 2 + 0.16;
+    neckLoop.position.set(0, 0.18, 0.012);
+    torsoGroup.add(neckLoop);
+
+    ([-1, 1] as const).forEach((s) => {
+      const panel = new THREE.Mesh(
+        new RoundedBoxGeometry(0.068, 0.28, 0.022, 3, 0.008),
+        khanPanelMat,
+      );
+      panel.position.set(s * 0.072, 0.036, 0.212);
+      panel.rotation.z = s * 0.05;
+      panel.rotation.y = s * 0.12;
+      panel.rotation.x = -0.06;
+      torsoGroup.add(panel);
+
+      const fringe = new THREE.Mesh(
+        new RoundedBoxGeometry(0.068, 0.028, 0.018, 2, 0.006),
+        fringeMat,
+      );
+      fringe.position.set(s * 0.078, -0.115, 0.22);
+      fringe.rotation.z = s * 0.05;
+      fringe.rotation.y = s * 0.12;
+      torsoGroup.add(fringe);
+    });
   }
 
   if (isPeppaMascot) {
@@ -6982,7 +7149,9 @@ export function buildAvatarRig(
                 ? clayMat('#2B2632', 0.62)
                 : config.top === 'varsity_jacket' || config.top === 'goose_pinafore_dress'
                   ? topMat
-                  : topDarkMat;
+                  : config.top === 'ao_ba_ba_khan_ran'
+                    ? topMat
+                    : topDarkMat;
         // Heartopia tailored folded ribbed sleeve cuff (replaces chunky donut rings)
         const wristCuff = new THREE.Mesh(
           new THREE.LatheGeometry(

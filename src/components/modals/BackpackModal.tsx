@@ -62,6 +62,7 @@ import {
   PetCatFaceIcon,
   RodAndNetIcon,
   SkateboardMountIcon,
+  TricycleMountIcon,
   WitchBroomMountIcon,
   WoodenRodIcon,
 } from '../FishingIcons';
@@ -147,7 +148,7 @@ export const BackpackModal: React.FC<BackpackModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="anim-pop flex max-h-[85vh] w-full max-w-md flex-col overflow-hidden rounded-3xl border-4 border-[#9C734B] bg-[#FAF3E8] text-[#4A3525] shadow-2xl"
+        className="anim-pop flex max-h-[92dvh] w-full max-w-md flex-col overflow-hidden rounded-3xl border-4 border-[#9C734B] bg-[#FAF3E8] text-[#4A3525] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -186,7 +187,7 @@ export const BackpackModal: React.FC<BackpackModalProps> = ({
         </div>
 
         {/* Scrollable Content */}
-        <div className="custom-scroll min-h-0 flex-1 overflow-y-auto p-4">
+        <div className="custom-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain p-4">
           {bagSubTab === 'list' && (
             <div className="space-y-3">
               <div className="rounded-2xl border border-[#E5D4BA] bg-white p-3.5">
@@ -1350,6 +1351,8 @@ export const BackpackModal: React.FC<BackpackModalProps> = ({
                               <DongThapLotusMountIcon className="h-11 w-11" />
                             ) : def.kind === 'witch_broom' ? (
                               <WitchBroomMountIcon className="h-11 w-11" />
+                            ) : def.kind === 'tricycle' ? (
+                              <TricycleMountIcon color={def.palette.primary} className="h-11 w-11" />
                             ) : (
                               <BicycleMountIcon className="h-11 w-11" />
                             )}

@@ -443,6 +443,59 @@ export function DongThapLotusMountIcon({className = 'w-11 h-11'}: {className?: s
 }
 
 /**
+ * Retro 3-Wheel Flower-Basket Tricycle Icon (supports Blue #3BC6F5 or Yellow #F6C945)
+ */
+export function TricycleMountIcon({
+  className = 'w-11 h-11',
+  color = '#3BC6F5',
+}: {
+  className?: string;
+  color?: string;
+}) {
+  return (
+    <svg viewBox="0 0 64 64" fill="none" className={className}>
+      {/* Ground shadow */}
+      <ellipse cx="32" cy="54.5" rx="24" ry="3.2" fill="#E3D7C3" opacity="0.65" />
+      {/* Rear Back Wheel (offset left/depth) */}
+      <circle cx="48" cy="43" r="8.2" fill="#FFFDF8" stroke="#28313D" strokeWidth="3.2" />
+      <circle cx="48" cy="43" r="2.2" fill="#94A3B8" />
+      {/* Rear Woven Rattan Flower Basket */}
+      <path d="M35 28 H55 L52 40 H38 Z" fill="#D59B62" stroke="#7A4B22" strokeWidth="1.8" strokeLinejoin="round" />
+      <path d="M37 32 H53 M38 36 H52" stroke="#9C6534" strokeWidth="1.2" strokeLinecap="round" />
+      {/* Yellow & Pink Flowers + Green Leaves overflowing basket */}
+      <path d="M37 28 L35 21 M44 27 L43 18 M50 27 L53 19 M41 28 L38 22" stroke="#4D9E39" strokeWidth="1.6" strokeLinecap="round" />
+      <circle cx="36" cy="22" r="3" fill="#FACC15" />
+      <circle cx="43" cy="19.5" r="3.4" fill="#FDE047" />
+      <circle cx="49.5" cy="21" r="2.9" fill="#F9A8D4" />
+      <circle cx="40" cy="24.5" r="2.6" fill="#FBCFE8" />
+      <circle cx="53" cy="23.5" r="2.4" fill="#FACC15" />
+      {/* Rear Near Wheel + Painted Fender */}
+      <circle cx="43" cy="46" r="9" fill="#FFFDF8" stroke="#28313D" strokeWidth="3.4" />
+      <circle cx="43" cy="46" r="2.4" fill="#64748B" />
+      <path d="M33 41 C35 34, 48 33, 52 41" stroke={color} strokeWidth="3.6" strokeLinecap="round" fill="none" />
+      {/* Front Wheel + Painted Fender */}
+      <circle cx="17" cy="45" r="9.6" fill="#FFFDF8" stroke="#28313D" strokeWidth="3.5" />
+      <circle cx="17" cy="45" r="2.6" fill="#64748B" />
+      <path d="M9 40 C12 32, 24 32, 26 40" stroke={color} strokeWidth="3.8" strokeLinecap="round" fill="none" />
+      {/* Tricycle Frame & Rear Axle */}
+      <path d="M17 45 L24 23 L33 39 L44 45" stroke={color} strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M24 27 L39 32 L33 40" stroke={color} strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
+      {/* Handlebar + Brown Grips */}
+      <path d="M24 23 L21 15 L17 14" stroke="#CBD5E1" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M14.5 14 H18.5" stroke="#5A3925" strokeWidth="3.4" strokeLinecap="round" />
+      {/* Classic Large Red Front Headlamp with Cream & Orange Bezel */}
+      <circle cx="13.5" cy="26" r="6.2" fill="#FFF3D6" stroke="#E07A2E" strokeWidth="2.4" />
+      <circle cx="13.2" cy="26" r="3.9" fill="#E62E3D" />
+      <circle cx="14.5" cy="24.6" r="1.1" fill="#FFFFFF" />
+      {/* Red Saddle */}
+      <path d="M28 24 C28 21, 35 21, 36 24.5 L30 25.5 Z" fill="#E62E3D" stroke="#9E1B28" strokeWidth="1.3" />
+      {/* Crank */}
+      <circle cx="32" cy="41" r="2.8" fill="#FDE047" stroke="#8C5E14" strokeWidth="1.3" />
+    </svg>
+  );
+}
+
+/**
  * Flying Witch Broomstick Icon with red bow, crescent moon pouch & cute Black Cat
  */
 export function WitchBroomMountIcon({className = 'w-11 h-11'}: {className?: string}) {

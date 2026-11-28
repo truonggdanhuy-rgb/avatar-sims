@@ -193,8 +193,8 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
       <div className="pointer-events-none absolute -bottom-10 -right-8 h-28 w-80 rounded-full bg-white/55 blur-md" />
 
       {/* Main Content Layout (compact-friendly for mobile landscape & expansive on desktop) */}
-      <div className="custom-scroll relative z-10 flex h-full w-full items-center overflow-y-auto px-5 py-4 sm:px-10 lg:px-16">
-        <div className="flex w-full max-w-6xl items-center justify-between gap-6">
+      <div className="custom-scroll relative z-10 flex h-full w-full overflow-y-auto overscroll-contain px-4 py-4 sm:px-10 lg:px-16">
+        <div className="my-auto flex w-full max-w-6xl items-center justify-between gap-6">
           {/* Left Column: Title Brand & Account Card */}
           <div className="w-full max-w-[430px] space-y-3 sm:space-y-4">
             {/* Editorial Kicker + Hero Title */}

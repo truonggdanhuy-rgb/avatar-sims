@@ -52,6 +52,7 @@ import {
   FishIllustration,
   LotusUmbrellaMountIcon,
   SkateboardMountIcon,
+  TricycleMountIcon,
   WitchBroomMountIcon,
 } from './FishingIcons';
 import {InsectIllustration} from './InsectIcons';
@@ -230,6 +231,7 @@ interface WorldCanvasProps {
   onOpenKoiShop: () => void;
   onOpenShipShop: () => void;
   onOpenTunShop: () => void;
+  onOpenEthnicShop: () => void;
   onOpenPeppaShop: () => void;
   onOpenCafeShop: () => void;
   onOpenMicrowave: () => void;
@@ -1383,6 +1385,7 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
   onOpenKoiShop,
   onOpenShipShop,
   onOpenTunShop,
+  onOpenEthnicShop,
   onOpenPeppaShop,
   onOpenCafeShop,
   onOpenMicrowave,
@@ -1638,6 +1641,7 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
     onOpenKoiShop,
     onOpenShipShop,
     onOpenTunShop,
+    onOpenEthnicShop,
     onOpenPeppaShop,
     onOpenCafeShop,
     onOpenMicrowave,
@@ -1699,6 +1703,7 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
     onOpenKoiShop,
     onOpenShipShop,
     onOpenTunShop,
+    onOpenEthnicShop,
     onOpenPeppaShop,
     onOpenCafeShop,
     onOpenMicrowave,
@@ -6340,6 +6345,20 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
             return;
           }
 
+          if (kind === 'mall_ethnic_shop') {
+            soundFX.tap();
+            if (stateRef.current.zone === 'mall' && mallState.floor === 2) {
+              showBubble('Hãy xuống thang cuốn về Tầng 1 để ghé Quầy Quần Áo Dân Tộc nhé!');
+              return;
+            }
+            startWalkTo(data.tx as number, data.tz as number, 'idle', undefined, () => {
+              soundFX.sparkle();
+              playerPos.rotY = Math.atan2(0.15 - playerPos.x, -21.45 - playerPos.z);
+              callbacksRef.current.onOpenEthnicShop();
+            });
+            return;
+          }
+
           if (kind === 'mall_display_car') {
             soundFX.tap();
             if (stateRef.current.zone === 'mall' && mallState.floor === 2) return;
@@ -10727,129 +10746,132 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
         </div>
       )}
 
-      {/* Top-Left Compact Smartphone Icon Button */}
+      {/* Top-Left Responsive Action Strip (Phone · Túi Đồ · Release Pet · Quick Mount) */}
       {!isEditingAny && (
-        <button
-          type="button"
-          onClick={() => {
-            soundFX.tap();
-            onOpenPhone();
-          }}
-          aria-label="Mở điện thoại"
-          className="phone-ui absolute top-2.5 left-2.5 z-30 flex h-11 w-11 items-center justify-center rounded-2xl border-2 border-[#3C3128] bg-[#FFF9EF]/95 text-[#3B2B1E] shadow-lg transition-transform hover:scale-105 active:scale-95"
-        >
-          <span
-            aria-hidden="true"
-            className="relative flex h-7 w-5 shrink-0 flex-col items-center justify-between rounded-[6px] border-[1.75px] border-[#2C2421] bg-gradient-to-b from-[#6CC4DE] to-[#56A888] p-[2px] shadow-xs"
+        <div className="phone-ui pointer-events-none absolute top-2.5 left-2.5 z-30 flex max-w-[calc(100vw-20px)] flex-wrap items-center gap-1.5 sm:gap-2">
+          {/* Compact Smartphone Icon Button */}
+          <button
+            type="button"
+            onClick={() => {
+              soundFX.tap();
+              onOpenPhone();
+            }}
+            aria-label="Mở điện thoại"
+            className="pointer-events-auto relative flex h-10 w-10 items-center justify-center rounded-2xl border-2 border-[#3C3128] bg-[#FFF9EF]/95 text-[#3B2B1E] shadow-lg transition-transform hover:scale-105 active:scale-95 sm:h-11 sm:w-11"
           >
-            <span className="h-[2px] w-2 rounded-full bg-[#2C2421]/75" />
-            <span className="grid grid-cols-2 gap-[2px]">
-              <span className="h-1 w-1 rounded-[1px] bg-white/95" />
-              <span className="h-1 w-1 rounded-[1px] bg-[#FFE596]" />
-              <span className="h-1 w-1 rounded-[1px] bg-[#FFD3DB]" />
-              <span className="h-1 w-1 rounded-[1px] bg-white/95" />
+            <span
+              aria-hidden="true"
+              className="relative flex h-6.5 w-4.5 shrink-0 flex-col items-center justify-between rounded-[6px] border-[1.75px] border-[#2C2421] bg-gradient-to-b from-[#6CC4DE] to-[#56A888] p-[2px] shadow-xs sm:h-7 sm:w-5"
+            >
+              <span className="h-[2px] w-2 rounded-full bg-[#2C2421]/75" />
+              <span className="grid grid-cols-2 gap-[2px]">
+                <span className="h-1 w-1 rounded-[1px] bg-white/95" />
+                <span className="h-1 w-1 rounded-[1px] bg-[#FFE596]" />
+                <span className="h-1 w-1 rounded-[1px] bg-[#FFD3DB]" />
+                <span className="h-1 w-1 rounded-[1px] bg-white/95" />
+              </span>
+              <span className="h-[2px] w-2.5 rounded-full bg-white/80" />
             </span>
-            <span className="h-[2px] w-2.5 rounded-full bg-white/80" />
-          </span>
-          {claimableLevelGiftsCount > 0 && (
-            <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full border border-[#FFF9EF] bg-[#EF4444] px-1 text-[9px] font-black text-white shadow-xs">
-              {claimableLevelGiftsCount}
-            </span>
-          )}
-        </button>
-      )}
+            {claimableLevelGiftsCount > 0 && (
+              <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full border border-[#FFF9EF] bg-[#EF4444] px-1 text-[9px] font-black text-white shadow-xs">
+                {claimableLevelGiftsCount}
+              </span>
+            )}
+          </button>
 
-      {/* Top-Left Standalone Backpack ('Túi Đồ') Button beside Phone */}
-      {!isEditingAny && (
-        <button
-          type="button"
-          onClick={() => {
-            soundFX.tap();
-            onOpenBag();
-          }}
-          aria-label="Mở Túi Đồ"
-          title="Túi Đồ"
-          className="phone-ui absolute top-2.5 left-[62px] z-30 flex h-11 w-11 items-center justify-center rounded-2xl border-2 border-[#3C3128] bg-[#FFF4E3]/95 text-[#8F5320] shadow-lg transition-transform hover:scale-105 active:scale-95"
-        >
-          <Backpack className="h-5 w-5" strokeWidth={2.2} />
-          {(fishingRod.equipped ||
-            bugNet.equipped ||
-            Boolean(equippedFoodId && (bbqFoods[equippedFoodId] ?? 0) > 0)) && (
-            <span className="absolute -top-1 -right-1 h-3 w-3 rounded-full border-2 border-[#FFF9EF] bg-[#45A168]" />
-          )}
-        </button>
-      )}
+          {/* Standalone Backpack ('Túi Đồ') Button */}
+          <button
+            type="button"
+            onClick={() => {
+              soundFX.tap();
+              onOpenBag();
+            }}
+            aria-label="Mở Túi Đồ"
+            title="Túi Đồ"
+            className="pointer-events-auto relative flex h-10 w-10 items-center justify-center rounded-2xl border-2 border-[#3C3128] bg-[#FFF4E3]/95 text-[#8F5320] shadow-lg transition-transform hover:scale-105 active:scale-95 sm:h-11 sm:w-11"
+          >
+            <Backpack className="h-5 w-5" strokeWidth={2.2} />
+            {(fishingRod.equipped ||
+              bugNet.equipped ||
+              Boolean(equippedFoodId && (bbqFoods[equippedFoodId] ?? 0) > 0)) && (
+              <span className="absolute -top-1 -right-1 h-3 w-3 rounded-full border-2 border-[#FFF9EF] bg-[#45A168]" />
+            )}
+          </button>
 
-      {/* Top-Left Release Pet ('X') Button beside Backpack when hugging / shoulder-perching a pet */}
-      {carriedPetId && activePet && !isEditingAny && (
-        <button
-          type="button"
-          onClick={() => {
-            soundFX.tap();
-            onReleasePet();
-          }}
-          aria-label={
-            PET_CATALOG[activePet.speciesId].moveType === 'fly'
-              ? 'Dừng bay quanh'
-              : 'Dừng đi quanh'
-          }
-          title={
-            PET_CATALOG[activePet.speciesId].moveType === 'fly'
-              ? 'Dừng bay quanh'
-              : 'Dừng đi quanh'
-          }
-          className="phone-ui anim-pop absolute top-2.5 left-[118px] z-30 flex h-11 items-center gap-1.5 rounded-2xl border-2 border-[#3C3128] bg-[#FFF2EA]/95 px-2.5 text-[#3B2B1E] shadow-lg transition-transform hover:scale-105 active:scale-95"
-        >
-          <PetSpeciesIcon speciesId={activePet.speciesId} className="h-6 w-6 shrink-0" />
-          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#DF5E56] text-white shadow-xs">
-            <X className="h-3.5 w-3.5 stroke-[3]" />
-          </span>
-        </button>
-      )}
-
-      {/* Top-Left Quick Mount / Dismount Button when player owns any mount */}
-      {ownedMounts.ownedIds.length > 0 &&
-        !isEditingAny &&
-        (() => {
-          const quickId =
-            ownedMounts.activeMountId ?? ownedMounts.lastMountId ?? ownedMounts.ownedIds[0];
-          const quickDef = getMountDefinition(quickId);
-          if (!quickDef) return null;
-          const isMountedHud = ownedMounts.activeMountId !== null;
-          return (
+          {/* Release Pet ('X') Button when hugging / shoulder-perching a pet */}
+          {carriedPetId && activePet && (
             <button
               type="button"
               onClick={() => {
                 soundFX.tap();
-                onToggleMount(quickId);
+                onReleasePet();
               }}
-              aria-label={isMountedHud ? `Xuống ${quickDef.name}` : `Cưỡi ${quickDef.name}`}
-              title={isMountedHud ? `Xuống ${quickDef.name}` : `Cưỡi ${quickDef.name}`}
-              className={`phone-ui anim-pop absolute top-2.5 z-30 flex h-11 items-center gap-1.5 rounded-2xl border-2 px-2.5 shadow-lg transition-transform hover:scale-105 active:scale-95 ${
-                carriedPetId && activePet ? 'left-[220px]' : 'left-[118px]'
-              } ${
-                isMountedHud
-                  ? 'border-[#2E7D55] bg-[#EAF9F0]/95 text-[#1F5E3F]'
-                  : 'border-[#3C3128] bg-[#FFF8EB]/95 text-[#4A3525]'
-              }`}
+              aria-label={
+                PET_CATALOG[activePet.speciesId].moveType === 'fly'
+                  ? 'Dừng bay quanh'
+                  : 'Dừng đi quanh'
+              }
+              title={
+                PET_CATALOG[activePet.speciesId].moveType === 'fly'
+                  ? 'Dừng bay quanh'
+                  : 'Dừng đi quanh'
+              }
+              className="pointer-events-auto anim-pop flex h-10 items-center gap-1.5 rounded-2xl border-2 border-[#3C3128] bg-[#FFF2EA]/95 px-2 text-[#3B2B1E] shadow-lg transition-transform hover:scale-105 active:scale-95 sm:h-11 sm:px-2.5"
             >
-              {quickDef.kind === 'skateboard' ? (
-                <SkateboardMountIcon className="h-6 w-6 shrink-0" />
-              ) : quickDef.kind === 'lotus_umbrella' ? (
-                <LotusUmbrellaMountIcon className="h-6 w-6 shrink-0" />
-              ) : quickDef.kind === 'dong_thap_lotus' ? (
-                <DongThapLotusMountIcon className="h-6 w-6 shrink-0" />
-              ) : quickDef.kind === 'witch_broom' ? (
-                <WitchBroomMountIcon className="h-6 w-6 shrink-0" />
-              ) : (
-                <BicycleMountIcon className="h-6 w-6 shrink-0" />
-              )}
-              <span className="text-[11px] font-black leading-none whitespace-nowrap">
-                {isMountedHud ? 'Xuống' : 'Cưỡi'}
+              <PetSpeciesIcon speciesId={activePet.speciesId} className="h-5 w-5 shrink-0 sm:h-6 sm:w-6" />
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#DF5E56] text-white shadow-xs sm:h-6 sm:w-6">
+                <X className="h-3 w-3 stroke-[3] sm:h-3.5 sm:w-3.5" />
               </span>
             </button>
-          );
-        })()}
+          )}
+
+          {/* Quick Mount / Dismount Button when player owns any mount */}
+          {ownedMounts.ownedIds.length > 0 &&
+            (() => {
+              const quickId =
+                ownedMounts.activeMountId ?? ownedMounts.lastMountId ?? ownedMounts.ownedIds[0];
+              const quickDef = getMountDefinition(quickId);
+              if (!quickDef) return null;
+              const isMountedHud = ownedMounts.activeMountId !== null;
+              return (
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundFX.tap();
+                    onToggleMount(quickId);
+                  }}
+                  aria-label={isMountedHud ? `Xuống ${quickDef.name}` : `Cưỡi ${quickDef.name}`}
+                  title={isMountedHud ? `Xuống ${quickDef.name}` : `Cưỡi ${quickDef.name}`}
+                  className={`pointer-events-auto anim-pop flex h-10 items-center gap-1.5 rounded-2xl border-2 px-2 shadow-lg transition-transform hover:scale-105 active:scale-95 sm:h-11 sm:px-2.5 ${
+                    isMountedHud
+                      ? 'border-[#2E7D55] bg-[#EAF9F0]/95 text-[#1F5E3F]'
+                      : 'border-[#3C3128] bg-[#FFF8EB]/95 text-[#4A3525]'
+                  }`}
+                >
+                  {quickDef.kind === 'skateboard' ? (
+                    <SkateboardMountIcon className="h-5 w-5 shrink-0 sm:h-6 sm:w-6" />
+                  ) : quickDef.kind === 'lotus_umbrella' ? (
+                    <LotusUmbrellaMountIcon className="h-5 w-5 shrink-0 sm:h-6 sm:w-6" />
+                  ) : quickDef.kind === 'dong_thap_lotus' ? (
+                    <DongThapLotusMountIcon className="h-5 w-5 shrink-0 sm:h-6 sm:w-6" />
+                  ) : quickDef.kind === 'witch_broom' ? (
+                    <WitchBroomMountIcon className="h-5 w-5 shrink-0 sm:h-6 sm:w-6" />
+                  ) : quickDef.kind === 'tricycle' ? (
+                    <TricycleMountIcon
+                      color={quickDef.palette.primary}
+                      className="h-5 w-5 shrink-0 sm:h-6 sm:w-6"
+                    />
+                  ) : (
+                    <BicycleMountIcon className="h-5 w-5 shrink-0 sm:h-6 sm:w-6" />
+                  )}
+                  <span className="text-[11px] font-black leading-none whitespace-nowrap">
+                    {isMountedHud ? 'Xuống' : 'Cưỡi'}
+                  </span>
+                </button>
+              );
+            })()}
+        </div>
+      )}
 
       {/* Compact Top-Left Held Food/Drink Quick-Eat Pill & Low-Health / Low-Energy Warnings */}
       {!isEditingAny &&
@@ -10928,8 +10950,10 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
               `Đơn Joyboy: Giao "${o.parcelName}" cho ${o.targetNpcName} (${o.locationHint}) · +${o.rewardCoins} Xu`,
             );
           }}
-          className={`phone-ui anim-pop absolute right-2.5 z-30 flex max-w-[200px] items-center gap-1.5 rounded-2xl border-2 border-[#C27829] bg-[#FFF6E3]/95 px-2.5 py-1.5 text-left text-[#593514] shadow-lg transition hover:scale-[1.02] active:scale-95 ${
-            zone === 'home' || zone === 'garden' ? 'top-12' : 'top-2.5'
+          className={`phone-ui anim-pop absolute right-2.5 z-30 flex max-w-[190px] items-center gap-1.5 rounded-2xl border-2 border-[#C27829] bg-[#FFF6E3]/95 px-2.5 py-1.5 text-left text-[#593514] shadow-lg transition hover:scale-[1.02] active:scale-95 ${
+            zone === 'home' || zone === 'garden' || zone === 'arcade'
+              ? 'top-13'
+              : 'top-14 sm:top-2.5'
           }`}
         >
           <Package className="h-4 w-4 shrink-0 text-[#D97724]" />

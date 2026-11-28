@@ -23,6 +23,7 @@ import {SettingsModal} from './components/modals/SettingsModal';
 import {ShipShopModal} from './components/modals/ShipShopModal';
 import {StarterCharacterModal} from './components/modals/StarterCharacterModal';
 import {TunShopModal} from './components/modals/TunShopModal';
+import {EthnicShopModal} from './components/modals/EthnicShopModal';
 import {WardrobeModal} from './components/modals/WardrobeModal';
 import {KoiShopModal} from './components/modals/KoiShopModal';
 import {BbqGrillModal} from './components/modals/BbqGrillModal';
@@ -487,6 +488,7 @@ function GameWorld({
   const [koiShopOpen, setKoiShopOpen] = useState(false);
   const [shipShopOpen, setShipShopOpen] = useState(false);
   const [tunShopOpen, setTunShopOpen] = useState(false);
+  const [ethnicShopOpen, setEthnicShopOpen] = useState(false);
   const [peppaShopOpen, setPeppaShopOpen] = useState(false);
   const [cafeShopOpen, setCafeShopOpen] = useState(false);
   const [activeApplianceModal, setActiveApplianceModal] = useState<KitchenApplianceId | null>(null);
@@ -2334,6 +2336,7 @@ function GameWorld({
     }
     if (next !== 'mall') {
       setTunShopOpen(false);
+      setEthnicShopOpen(false);
       setPeppaShopOpen(false);
     }
     if (next !== 'petshop') {
@@ -5009,6 +5012,7 @@ function GameWorld({
         onOpenKoiShop={() => setKoiShopOpen(true)}
         onOpenShipShop={() => setShipShopOpen(true)}
         onOpenTunShop={() => setTunShopOpen(true)}
+        onOpenEthnicShop={() => setEthnicShopOpen(true)}
         onOpenPeppaShop={() => setPeppaShopOpen(true)}
         onOpenCafeShop={() => setCafeShopOpen(true)}
         onOpenMicrowave={() => setActiveApplianceModal('microwave')}
@@ -5368,6 +5372,18 @@ function GameWorld({
             setBagOpen(true);
           }}
           onClose={() => setTunShopOpen(false)}
+        />
+      )}
+
+      {zone === 'mall' && ethnicShopOpen && (
+        <EthnicShopModal
+          avatar={avatar}
+          coins={stats.coins}
+          ownedIds={ownedIds}
+          onBuyItem={handleBuyShopItem}
+          onBuySet={handleBuyShopSet}
+          onEquipAvatar={handleEquipAvatar}
+          onClose={() => setEthnicShopOpen(false)}
         />
       )}
 

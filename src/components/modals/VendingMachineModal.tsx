@@ -94,10 +94,10 @@ export const VendingMachineModal: React.FC<VendingMachineModalProps> = ({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="anim-pop flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-3xl border-4 border-[#2D6E96] bg-[#F5FAFE] shadow-2xl"
+        className="anim-pop flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-3xl border-4 border-[#2D6E96] bg-[#F5FAFE] shadow-2xl"
       >
         {/* Header */}
-        <div className="flex items-center justify-between bg-gradient-to-r from-[#236792] via-[#2F84B5] to-[#419FD1] px-5 py-3.5 text-white">
+        <div className="flex shrink-0 items-center justify-between bg-gradient-to-r from-[#236792] via-[#2F84B5] to-[#419FD1] px-4 py-3 text-white sm:px-5 sm:py-3.5">
           <div className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/15">
               <CupSoda className="h-5 w-5 text-[#FFE57F]" />
@@ -130,7 +130,7 @@ export const VendingMachineModal: React.FC<VendingMachineModalProps> = ({
         </div>
 
         {/* Body */}
-        <div className="custom-scroll flex-1 space-y-3 overflow-y-auto p-4 text-[#233D4D]">
+        <div className="custom-scroll min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain p-4 text-[#233D4D]">
           <div className="flex items-center justify-between rounded-2xl border border-[#CFE3F0] bg-white px-3.5 py-2.5 text-xs font-bold">
             <div className="flex items-center gap-2">
               <UtensilsCrossed className="h-4 w-4 text-[#2C7CA8]" />

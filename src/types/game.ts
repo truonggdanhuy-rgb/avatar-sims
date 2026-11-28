@@ -112,7 +112,8 @@ export type TopStyle =
   | 'pompom_sleep_dress'
   | 'witch_cat_dress'
   | 'midautumn_girl_top'
-  | 'midautumn_boy_top';
+  | 'midautumn_boy_top'
+  | 'ao_ba_ba_khan_ran';
 
 export type BottomStyle =
   | 'pleated_skirt'
@@ -139,7 +140,8 @@ export type BottomStyle =
   | 'pompom_pajama_pants'
   | 'witch_cat_skirt'
   | 'midautumn_bloomers'
-  | 'midautumn_boy_pants';
+  | 'midautumn_boy_pants'
+  | 'quan_ba_ba';
 
 export type ShoeStyle =
   | 'sneakers'
@@ -162,7 +164,8 @@ export type ShoeStyle =
   | 'midautumn_girl_boots'
   | 'midautumn_boy_boots'
   | 'student_mary_socks'
-  | 'student_loafers';
+  | 'student_loafers'
+  | 'dep_to_ong';
 
 export type HeadItemStyle =
   | 'none'
@@ -204,6 +207,7 @@ export type HeadItemStyle =
   | 'hair_boy_flame'
   | 'hair_boy_buzz'
   | 'hair_boy_slick'
+  | 'hair_boy_khan_ran'
   | 'hair_girl_bob'
   | 'hair_girl_flower_pink'
   | 'hair_girl_twin_buns'
@@ -358,6 +362,7 @@ export interface ShopItem {
   price: number;
   patch: Partial<AvatarConfig>;
   blindboxOnly?: boolean;
+  ethnicShop?: boolean;
 }
 
 export interface ShopSet {
@@ -367,6 +372,7 @@ export interface ShopSet {
   price: number;
   itemIds: string[];
   patch: Partial<AvatarConfig>;
+  ethnicShop?: boolean;
 }
 
 export type CropType =
@@ -1000,6 +1006,7 @@ export type MountRank = 'B' | 'A' | 'S';
 export type MountKind =
   | 'skateboard'
   | 'bicycle'
+  | 'tricycle'
   | 'lotus_umbrella'
   | 'dong_thap_lotus'
   | 'witch_broom';
@@ -1007,6 +1014,8 @@ export type MountKind =
 export type MountId =
   | 'skateboard_classic'
   | 'bicycle_classic'
+  | 'tricycle_blue'
+  | 'tricycle_yellow'
   | 'lotus_umbrella'
   | 'dong_thap_lotus'
   | 'witch_broom';

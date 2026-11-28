@@ -57,7 +57,7 @@ export const ApplianceCookModal: React.FC<ApplianceCookModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="anim-pop flex max-h-[88vh] w-full max-w-lg flex-col overflow-hidden rounded-3xl border-4 border-[#5C8AA3] bg-[#F7FBFE] text-[#283B48] shadow-2xl"
+        className="anim-pop flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-3xl border-4 border-[#5C8AA3] bg-[#F7FBFE] text-[#283B48] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -120,7 +120,7 @@ export const ApplianceCookModal: React.FC<ApplianceCookModalProps> = ({
         </div>
 
         {/* Recipes List */}
-        <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-3.5 sm:p-4">
+        <div className="custom-scroll min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain p-3.5 sm:p-4">
           {recipes.map((rec) => {
             const isUnlocked = unlockedRecipes.includes(rec.id);
             const dishCount = dishes[rec.id] ?? 0;

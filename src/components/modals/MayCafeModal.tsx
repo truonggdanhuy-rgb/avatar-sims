@@ -121,7 +121,7 @@ export const MayCafeModal: React.FC<MayCafeModalProps> = ({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="anim-pop flex max-h-[88vh] w-full max-w-lg flex-col overflow-hidden rounded-3xl border-4 border-[#B97A4B] bg-[#FFFBF5] text-[#432B1B] shadow-2xl"
+        className="anim-pop flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-3xl border-4 border-[#B97A4B] bg-[#FFFBF5] text-[#432B1B] shadow-2xl"
       >
         {/* Header */}
         <div className="flex shrink-0 items-center justify-between border-b border-[#EED9C4] bg-gradient-to-r from-[#F9E7D2] via-[#FFF4E6] to-[#F9E7D2] px-4 py-3.5">
@@ -172,7 +172,7 @@ export const MayCafeModal: React.FC<MayCafeModalProps> = ({
         </div>
 
         {/* Menu List */}
-        <div className="custom-scroll min-h-0 flex-1 space-y-2.5 overflow-y-auto p-3.5 sm:p-4">
+        <div className="custom-scroll min-h-0 flex-1 space-y-2.5 overflow-y-auto overscroll-contain p-3.5 sm:p-4">
           {feedback && (
             <div
               className={`flex items-center gap-2 rounded-2xl border px-3.5 py-2.5 text-xs font-bold ${

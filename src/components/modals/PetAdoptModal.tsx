@@ -20,9 +20,9 @@ export const PetAdoptModal: React.FC<PetAdoptModalProps> = ({
 }) => {
   return (
     <div className="phone-ui fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-3">
-      <div className="flex max-h-[88vh] w-full max-w-md flex-col overflow-hidden rounded-3xl border-4 border-[#E5B88B] bg-[#FFF8EB] shadow-2xl">
+      <div className="flex max-h-[92dvh] w-full max-w-md flex-col overflow-hidden rounded-3xl border-4 border-[#E5B88B] bg-[#FFF8EB] shadow-2xl">
         {/* Header */}
-        <div className="flex items-center justify-between bg-gradient-to-r from-[#DF7E5C] to-[#EDA269] px-5 py-3.5 text-white">
+        <div className="flex shrink-0 items-center justify-between bg-gradient-to-r from-[#DF7E5C] to-[#EDA269] px-4 py-3 text-white sm:px-5 sm:py-3.5">
           <div className="flex items-center gap-2">
             <Heart className="h-5 w-5 fill-current" />
             <div>
@@ -49,7 +49,7 @@ export const PetAdoptModal: React.FC<PetAdoptModalProps> = ({
         </div>
 
         {/* Clean Pet Cards Only — No Descriptions */}
-        <div className="custom-scroll space-y-2.5 overflow-y-auto p-4">
+        <div className="custom-scroll min-h-0 flex-1 space-y-2.5 overflow-y-auto overscroll-contain p-4">
           {PET_LIST.map((spec) => {
             const ownedCount = ownedPets.filter((p) => p.speciesId === spec.id).length;
             const canAfford = coins >= spec.price;

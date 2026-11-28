@@ -103,21 +103,21 @@ export const StarterCharacterModal: React.FC<StarterCharacterModalProps> = ({
   };
 
   return (
-    <div className="absolute inset-0 z-50 flex items-center justify-center bg-stone-950/75 p-2 sm:p-4">
-      <div className="anim-pop flex max-h-[95dvh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border-4 border-[#9C734B] bg-[#FAF3E8] shadow-2xl">
+    <div className="phone-ui fixed inset-0 z-50 flex items-center justify-center bg-stone-950/75 p-1.5 sm:p-4">
+      <div className="anim-pop flex max-h-[94dvh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border-4 border-[#9C734B] bg-[#FAF3E8] shadow-2xl">
         {/* Header */}
-        <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[#E5D5BE] bg-[#F2E5D2] px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-[#6BA383] text-white shadow-xs">
-              <Sparkles className="h-5 w-5" />
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[#E5D5BE] bg-[#F2E5D2] px-3 py-2 sm:px-6 sm:py-3">
+          <div className="flex min-w-0 items-center gap-2">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#6BA383] text-white shadow-xs sm:h-9 sm:w-9 sm:rounded-2xl">
+              <Sparkles className="h-4 w-4 sm:h-5 sm:w-5" />
             </div>
-            <div>
-              <h1 className="font-display text-base font-bold text-[#4A3525] sm:text-lg">
+            <div className="min-w-0">
+              <h1 className="truncate font-display text-sm font-bold text-[#4A3525] sm:text-lg">
                 {accountUsername
                   ? `Tạo Nhân Vật · @${accountUsername}`
                   : 'Chào Mừng Đến Thị Trấn Mây'}
               </h1>
-              <p className="text-xs font-medium text-[#7A6048]">
+              <p className="hidden text-xs font-medium text-[#7A6048] sm:block">
                 {mode === 'create'
                   ? 'Chọn nhân vật Nam hoặc Nữ & đặt tên để bắt đầu hành trình'
                   : 'Dán mã lưu tài khoản từ máy cũ để tiếp tục hành trình của bạn'}
@@ -125,7 +125,7 @@ export const StarterCharacterModal: React.FC<StarterCharacterModalProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             {onBackToTitle && (
               <button
                 type="button"
@@ -133,7 +133,7 @@ export const StarterCharacterModal: React.FC<StarterCharacterModalProps> = ({
                   soundFX.tap();
                   onBackToTitle();
                 }}
-                className="flex items-center gap-1.5 rounded-xl border border-[#D8C2A6] bg-white px-3 py-2 text-xs font-extrabold text-[#5B422E] transition-colors hover:bg-[#F7EFE2] active:scale-95"
+                className="flex items-center gap-1 rounded-xl border border-[#D8C2A6] bg-white px-2.5 py-1.5 text-[11px] font-extrabold text-[#5B422E] transition-colors hover:bg-[#F7EFE2] active:scale-95 sm:px-3 sm:py-2 sm:text-xs"
               >
                 <span>Đổi tài khoản</span>
               </button>
@@ -147,7 +147,7 @@ export const StarterCharacterModal: React.FC<StarterCharacterModalProps> = ({
                   setRestoreMessage(null);
                   setMode((prev) => (prev === 'create' ? 'restore' : 'create'));
                 }}
-                className={`flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-extrabold transition-all active:scale-95 ${
+                className={`flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-[11px] font-extrabold transition-all active:scale-95 sm:gap-1.5 sm:px-3 sm:py-2 sm:text-xs ${
                   mode === 'restore'
                     ? 'border border-[#D8C2A6] bg-white text-[#5B422E]'
                     : 'bg-[#2F6296] text-white shadow-xs hover:bg-[#275380]'
@@ -235,18 +235,18 @@ export const StarterCharacterModal: React.FC<StarterCharacterModalProps> = ({
         ) : (
         <form
           onSubmit={handleSubmit}
-          className="flex min-h-0 flex-1 flex-col overflow-y-auto md:flex-row md:overflow-hidden"
+          className="custom-scroll flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain min-[520px]:flex-row min-[520px]:overflow-hidden"
         >
           {/* Left: Live 3D Stage */}
-          <div className="relative flex h-64 shrink-0 flex-col items-center justify-center border-b border-[#E5D5BE] bg-gradient-to-b from-[#FFFDF8] to-[#EFE1CC] md:h-auto md:w-[340px] md:border-r md:border-b-0">
+          <div className="relative flex h-44 shrink-0 flex-col items-center justify-center overflow-hidden border-b border-[#E5D5BE] bg-gradient-to-b from-[#FFFDF8] to-[#EFE1CC] min-[520px]:h-auto min-[520px]:w-[235px] min-[520px]:border-r min-[520px]:border-b-0 sm:w-[270px] md:w-[320px]">
             <AvatarPreview3D avatar={previewAvatar} className="h-full w-full" />
-            <div className="pointer-events-none absolute bottom-2.5 rounded-xl border border-[#DFC7A5] bg-[#FFF8EB] px-3 py-1 text-[11px] font-bold text-[#5B422E] shadow-xs">
+            <div className="pointer-events-none absolute bottom-2 rounded-xl border border-[#DFC7A5] bg-[#FFF8EB]/95 px-2.5 py-0.5 text-[10.5px] font-bold text-[#5B422E] shadow-xs sm:bottom-2.5 sm:px-3 sm:py-1 sm:text-[11px]">
               {previewAvatar.name} · Kéo để xoay 360°
             </div>
           </div>
 
           {/* Right: Nam / Nữ Cards + Name Input + Confirm */}
-          <div className="custom-scroll flex flex-1 flex-col justify-between gap-4 overflow-y-auto p-4 sm:p-5">
+          <div className="custom-scroll flex shrink-0 flex-col justify-between gap-3.5 p-3.5 min-[520px]:min-h-0 min-[520px]:flex-1 min-[520px]:overflow-y-auto min-[520px]:overscroll-contain sm:gap-4 sm:p-5">
             <div className="space-y-4">
               {/* Two Character Gender Cards */}
               <div>

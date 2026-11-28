@@ -71,7 +71,7 @@ export const PeppaShopModal: React.FC<PeppaShopModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="anim-pop flex max-h-[88vh] w-full max-w-xl flex-col overflow-hidden rounded-3xl border-4 border-[#DB6391] bg-[#FFF9FB] text-[#3A1E2B] shadow-2xl"
+        className="anim-pop flex max-h-[92dvh] w-full max-w-xl flex-col overflow-hidden rounded-3xl border-4 border-[#DB6391] bg-[#FFF9FB] text-[#3A1E2B] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -194,7 +194,7 @@ export const PeppaShopModal: React.FC<PeppaShopModalProps> = ({
         )}
 
         {/* Content List */}
-        <div className="custom-scroll min-h-0 flex-1 space-y-2.5 overflow-y-auto p-3.5 sm:p-4">
+        <div className="custom-scroll min-h-0 flex-1 space-y-2.5 overflow-y-auto overscroll-contain p-3.5 sm:p-4">
           {tab === 'ingredients'
             ? PEPPA_INGREDIENT_LIST.map((ing) => {
                 const owned = ingredients[ing.id] ?? 0;

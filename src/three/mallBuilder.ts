@@ -1,11 +1,12 @@
 import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import {TUN_AVATAR} from '../data/avatarCatalog';
+import {CAU_BA_MIEN_TAY_AVATAR, TUN_AVATAR} from '../data/avatarCatalog';
 import {AvatarConfig, TimeOfDay} from '../types/game';
 import {buildAvatarRig, updateAvatarRigAnimation} from './avatar3d';
 import {
   clayMat,
   createCheckerFloorTexture,
+  createKhanRanTexture,
   glossyClayMat,
   mergeStaticGroupByMaterial,
 } from './materials';
@@ -399,7 +400,7 @@ function buildSculptedBow(mat: THREE.Material, scale = 1): THREE.Group {
   return bow;
 }
 
-type MallIconKind = 'boba' | 'bag' | 'gift' | 'cloud_star' | 'fashion' | 'mart' | 'japanese';
+type MallIconKind = 'boba' | 'bag' | 'gift' | 'cloud_star' | 'fashion' | 'mart' | 'japanese' | 'ethnic';
 
 function buildSculptedMallIcon(kind: MallIconKind, scale = 1): THREE.Group {
   const g = new THREE.Group();
@@ -491,6 +492,21 @@ function buildSculptedMallIcon(kind: MallIconKind, scale = 1): THREE.Group {
     const pip = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.06, 8), goldMat);
     pip.position.y = 0.19;
     g.add(brim, dome, ribbon, pip);
+  } else if (kind === 'ethnic') {
+    const hatMat = clayMat('#E8C784', 0.65);
+    const terracottaMat = glossyClayMat('#C46A32', 0.42);
+    const khanMat = new THREE.MeshStandardMaterial({
+      color: '#FFFFFF',
+      map: createKhanRanTexture(2, 2),
+      roughness: 0.72,
+    });
+    const shirt = new THREE.Mesh(new RoundedBoxGeometry(0.36, 0.32, 0.14, 3, 0.04), terracottaMat);
+    shirt.position.set(0, -0.09, 0);
+    const scarf = new THREE.Mesh(new RoundedBoxGeometry(0.14, 0.28, 0.16, 2, 0.025), khanMat);
+    scarf.position.set(0, -0.06, 0.02);
+    const nonLa = new THREE.Mesh(new THREE.ConeGeometry(0.26, 0.16, 16), hatMat);
+    nonLa.position.set(0, 0.15, 0.02);
+    g.add(shirt, scarf, nonLa);
   } else {
     const basket = new THREE.Mesh(new RoundedBoxGeometry(0.48, 0.28, 0.24, 3, 0.04), glossyClayMat('#DDA86D', 0.45));
     basket.position.y = -0.1;
@@ -1388,7 +1404,7 @@ export function buildMallInteriorScene(): SubzoneWorld {
   }[] = [
     {bx: -24, name: 'CARTOON DECOR', accent: '#B89CF5', pill: '#F4EEFF', fg: '#543A8C', awningA: '#C7B0FA', awningB: '#FFFDFB', icon: 'cloud_star'},
     {bx: -12, name: 'NHÀ HÀNG NHẬT', accent: '#E06D53', pill: '#FFF2EB', fg: '#7A2714', awningA: '#EB8267', awningB: '#FFF8F2', icon: 'japanese'},
-    {bx: 0, name: '', accent: '#549EE0', pill: '#E9F4FF', fg: '#1F5588', awningA: '#6AB2EC', awningB: '#FFFFFF', icon: 'cloud_star'},
+    {bx: 0, name: 'QUẦN ÁO DÂN TỘC', accent: '#C46A32', pill: '#FFF5E8', fg: '#6E2E10', awningA: '#D97B40', awningB: '#FFF8ED', icon: 'ethnic'},
     {bx: 12, name: 'ẨM THỰC & CHỢ', accent: '#5CB88A', pill: '#E8FAF0', fg: '#1E6945', awningA: '#70C99B', awningB: '#FFFDF8', icon: 'mart'},
     {bx: 24, name: 'KHU VUI CHƠI', accent: '#F28CA3', pill: '#FFEAF0', fg: '#9A3150', awningA: '#F59BB0', awningB: '#FFF9FB', icon: 'gift'},
   ];
@@ -3328,6 +3344,157 @@ export function buildMallInteriorScene(): SubzoneWorld {
   lobbyDecor.add(promoGroup);
   colliders.push({type: 'circle', id: 'mall_f1_promo_totem', x: 5.6, z: 18.8, r: 0.85});
 
+  // ---------- 7F. QUẦY QUẦN ÁO DÂN TỘC (TẦNG 1 KHU MỚI - NORTH-CENTER BAY: x=-4.4..+4.4, z=-24.4..-19.4) ----------
+  const ethnicPad = new THREE.Mesh(
+    new RoundedBoxGeometry(8.2, 0.04, 4.8, 2, 0.015),
+    clayMat('#F3DFC4', 0.64),
+  );
+  ethnicPad.position.set(0, 0.02, -21.8);
+  const ethnicTrim = new THREE.Mesh(
+    new RoundedBoxGeometry(7.85, 0.014, 4.45, 2, 0.01),
+    clayMat('#C46A32', 0.62),
+  );
+  ethnicTrim.position.set(0, 0.042, -21.8);
+  lobbyDecor.add(ethnicPad, ethnicTrim);
+
+  // Left Mannequin Wooden Podium + Full-Size 3D Mannequin wearing Set Cậu Ba Miền Tây!
+  const mannequinPodX = -1.95;
+  const mannequinPodZ = -21.65;
+  const mannequinPod = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.86, 0.94, 0.24, 24),
+    honeyOakMat,
+  );
+  mannequinPod.position.set(mannequinPodX, 0.14, mannequinPodZ);
+  const mannequinPodRim = new THREE.Mesh(
+    new THREE.TorusGeometry(0.86, 0.032, 8, 28),
+    clayMat('#C46A32', 0.45),
+  );
+  mannequinPodRim.rotation.x = Math.PI / 2;
+  mannequinPodRim.position.set(mannequinPodX, 0.26, mannequinPodZ);
+  lobbyDecor.add(mannequinPod, mannequinPodRim);
+
+  const ethnicMannequinRig = buildAvatarRig(CAU_BA_MIEN_TAY_AVATAR);
+  ethnicMannequinRig.root.position.set(mannequinPodX, 0.26, mannequinPodZ);
+  ethnicMannequinRig.root.rotation.y = 0.24;
+  group.add(ethnicMannequinRig.root);
+
+  // Center Traditional Wooden Counter + Khăn Rằn Runner + Folded Outfit Display + Signboard
+  const ethnicCounter = new THREE.Mesh(
+    new RoundedBoxGeometry(2.35, 0.92, 0.94, 3, 0.05),
+    warmWoodMat,
+  );
+  ethnicCounter.position.set(0.3, 0.48, -21.45);
+  const ethnicCounterTop = new THREE.Mesh(
+    new RoundedBoxGeometry(2.46, 0.08, 1.04, 2, 0.03),
+    creamFoamMat,
+  );
+  ethnicCounterTop.position.set(0.3, 0.96, -21.45);
+  const ethnicKhanRunner = new THREE.Mesh(
+    new RoundedBoxGeometry(0.95, 0.018, 1.08, 2, 0.008),
+    new THREE.MeshStandardMaterial({
+      color: '#FFFFFF',
+      map: createKhanRanTexture(2.5, 3),
+      roughness: 0.78,
+    }),
+  );
+  ethnicKhanRunner.position.set(0.3, 1.01, -21.45);
+
+  // Mini bamboo Nón Lá + folded terracotta Áo Bà Ba stack atop counter
+  const miniNonLa = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.14, 18), clayMat('#E9C98A', 0.68));
+  miniNonLa.position.set(-0.42, 1.08, -21.42);
+  const foldedAo = new THREE.Mesh(
+    new RoundedBoxGeometry(0.38, 0.1, 0.28, 2, 0.02),
+    clayMat('#C46A32', 0.58),
+  );
+  foldedAo.position.set(0.88, 1.05, -21.45);
+  const foldedDep = new THREE.Mesh(
+    new RoundedBoxGeometry(0.24, 0.05, 0.18, 2, 0.015),
+    clayMat('#F4EEDB', 0.65),
+  );
+  foldedDep.position.set(0.3, 1.045, -21.42);
+  lobbyDecor.add(ethnicCounter, ethnicCounterTop, ethnicKhanRunner, miniNonLa, foldedAo, foldedDep);
+
+  // Right Wooden Garment Rack Hanging 2 Terracotta Áo Bà Ba + Checkered Khăn Rằn Sets
+  const rackX = 2.45;
+  const rackZ = -22.25;
+  [-0.85, 0.85].forEach((ox) => {
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 1.86, 8), espressoBrownMat);
+    leg.position.set(rackX + ox, 0.95, rackZ);
+    const foot = new THREE.Mesh(new RoundedBoxGeometry(0.14, 0.06, 0.56, 2, 0.02), espressoBrownMat);
+    foot.position.set(rackX + ox, 0.05, rackZ);
+    lobbyDecor.add(leg, foot);
+  });
+  const rackBar = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 1.85, 10), goldMat);
+  rackBar.rotation.z = Math.PI / 2;
+  rackBar.position.set(rackX, 1.82, rackZ);
+  lobbyDecor.add(rackBar);
+
+  [-0.42, 0.42].forEach((hx) => {
+    const hangerHook = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.14, 6), goldMat);
+    hangerHook.position.set(rackX + hx, 1.75, rackZ);
+    const coatBody = new THREE.Mesh(
+      new RoundedBoxGeometry(0.52, 0.64, 0.11, 2, 0.03),
+      clayMat('#C46A32', 0.58),
+    );
+    coatBody.position.set(rackX + hx, 1.38, rackZ);
+    const hangScarf = new THREE.Mesh(
+      new RoundedBoxGeometry(0.16, 0.5, 0.13, 2, 0.02),
+      new THREE.MeshStandardMaterial({
+        color: '#FFFFFF',
+        map: createKhanRanTexture(1.5, 3),
+        roughness: 0.78,
+      }),
+    );
+    hangScarf.position.set(rackX + hx, 1.44, rackZ + 0.01);
+    lobbyDecor.add(hangerHook, coatBody, hangScarf);
+  });
+
+  // Standing Wooden Canopy Arch Sign for "QUẦN ÁO DÂN TỘC" at booth edge
+  const ethnicSignTex = createStorefrontSignTexture(
+    'QUẦN ÁO DÂN TỘC',
+    '#C46A32',
+    '#FFF5E8',
+    '#6E2E10',
+    disposables,
+    isDisposed,
+  );
+  const ethnicSignBoard = new THREE.Mesh(
+    new RoundedBoxGeometry(3.4, 0.72, 0.12, 3, 0.14),
+    clayMat('#C46A32', 0.45),
+  );
+  ethnicSignBoard.position.set(0.3, 2.38, -21.45);
+  const ethnicSignFace = new THREE.Mesh(
+    new THREE.PlaneGeometry(3.15, 0.58),
+    new THREE.MeshBasicMaterial({map: ethnicSignTex}),
+  );
+  ethnicSignFace.position.set(0.3, 2.38, -21.38);
+  [-1.25, 1.85].forEach((px) => {
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.055, 1.45, 8), espressoBrownMat);
+    post.position.set(px, 1.68, -21.45);
+    lobbyDecor.add(post);
+  });
+  lobbyDecor.add(ethnicSignBoard);
+  group.add(ethnicSignFace);
+
+  colliders.push({type: 'circle', id: 'mall_f1_ethnic_mannequin', x: mannequinPodX, z: mannequinPodZ, r: 0.98});
+  colliders.push({type: 'box', id: 'mall_f1_ethnic_counter', x: 0.3, z: -21.45, hw: 1.32, hd: 0.62});
+  colliders.push({type: 'box', id: 'mall_f1_ethnic_rack', x: rackX, z: rackZ, hw: 0.98, hd: 0.42});
+
+  addMallProxy(
+    group,
+    [6.6, 2.8, 3.2],
+    [0.15, 1.35, -21.65],
+    {kind: 'mall_ethnic_shop', tx: 0.1, tz: -18.8},
+    clickTargets,
+  );
+  labelAnchors.push({
+    id: 'mall_ethnic_shop',
+    label: 'Quầy Quần Áo Dân Tộc · Cậu Ba Miền Tây',
+    worldPos: new THREE.Vector3(0.15, 2.95, -21.45),
+    isNpc: true,
+    maxLabelDist: 6.2,
+  });
+
   mergeStaticGroupByMaterial(lobbyDecor);
   group.add(lobbyDecor);
 
@@ -3388,6 +3555,7 @@ export function buildMallInteriorScene(): SubzoneWorld {
 
     updateAvatarRigAnimation(tunRig, 'idle', elapsed, false);
     updateAvatarRigAnimation(baristaRig, 'idle', elapsed + 1.35, false);
+    updateAvatarRigAnimation(ethnicMannequinRig, 'idle', elapsed + 0.65, false);
     const isNight = timeOfDay === 'night';
     warmLampMat.emissiveIntensity = isNight ? 1.1 : 0.36;
     ceilingLightMat.emissiveIntensity = isNight ? 1.15 : 0.85;
