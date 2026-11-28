@@ -696,20 +696,6 @@ export const SHOP_ITEMS: ShopItem[] = [
     patch: {top: 'picnic_shirt', topColor: '#E84F5E'},
   },
   {
-    id: 'top_vampire_prince',
-    category: 'tops',
-    name: 'Áo Hoàng Tử Ma Cà Rồng',
-    price: 490,
-    patch: {top: 'vampire_prince_coat', topColor: '#6D2F45'},
-  },
-  {
-    id: 'top_vampire_lady',
-    category: 'tops',
-    name: 'Váy Quý Tộc Ma Cà Rồng',
-    price: 520,
-    patch: {top: 'vampire_lady_dress', topColor: '#C0566F'},
-  },
-  {
     id: 'top_goose_pinafore',
     category: 'tops',
     name: 'Váy Yếm Ngỗng Xanh Rêu',
@@ -738,13 +724,6 @@ export const SHOP_ITEMS: ShopItem[] = [
     patch: {top: 'pompom_sleep_dress', topColor: '#9A4834'},
   },
   // === BST MÈO ĐEN & TRUNG THU ĐOÀN VIÊN ===
-  {
-    id: 'top_witch_cat_dress',
-    category: 'tops',
-    name: 'Đầm Phù Thủy Mèo Đen',
-    price: 390,
-    patch: {top: 'witch_cat_dress', topColor: '#8E6FB0'},
-  },
   {
     id: 'top_midautumn_girl',
     category: 'tops',
@@ -980,13 +959,6 @@ export const SHOP_ITEMS: ShopItem[] = [
     patch: {bottom: 'picnic_chinos', bottomColor: '#F3DFC4'},
   },
   {
-    id: 'bot_vampire_slit',
-    category: 'bottoms',
-    name: 'Quần Xẻ Tà Đai Đỏ Ma Cà Rồng',
-    price: 270,
-    patch: {bottom: 'vampire_slit_pants', bottomColor: '#1E1D24'},
-  },
-  {
     id: 'bot_goose_shorts',
     category: 'bottoms',
     name: 'Quần Bí Xanh Rêu Bé Ngỗng',
@@ -999,13 +971,6 @@ export const SHOP_ITEMS: ShopItem[] = [
     name: 'Quần Pyjama Pompompurin Nâu',
     price: 195,
     patch: {bottom: 'pompom_pajama_pants', bottomColor: '#9A4834'},
-  },
-  {
-    id: 'bot_witch_cat_skirt',
-    category: 'bottoms',
-    name: 'Váy Xòe Mèo Đen',
-    price: 240,
-    patch: {bottom: 'witch_cat_skirt', bottomColor: '#232028'},
   },
   {
     id: 'bot_midautumn_bloomers',
@@ -1100,13 +1065,6 @@ export const SHOP_ITEMS: ShopItem[] = [
     name: 'Hộp Quà Nơ Yêu Thương',
     price: 225,
     patch: {boxHeadSkin: 'parcel_love', boxHeadColor: '#FCE2E8'},
-  },
-  {
-    id: 'box_witch_rune',
-    category: 'hair',
-    name: 'Đầu Hộp Phù Thủy Huyền Bí',
-    price: 235,
-    patch: {boxHeadSkin: 'witch_rune', boxHeadColor: '#2B2438'},
   },
   {
     id: 'box_pompom_pudding',
@@ -1416,13 +1374,6 @@ export const SHOP_ITEMS: ShopItem[] = [
     patch: {headItem: 'picnic_bonnet', headItemColor: '#E84F5E'},
   },
   {
-    id: 'head_vampire_bow',
-    category: 'head',
-    name: 'Nơ Nhung Đỏ Ma Cà Rồng',
-    price: 210,
-    patch: {headItem: 'vampire_giant_bow', headItemColor: '#B81D2C'},
-  },
-  {
     id: 'head_sunflower_hat',
     category: 'head',
     name: 'Mũ Vành Hoa Hướng Dương',
@@ -1442,13 +1393,6 @@ export const SHOP_ITEMS: ShopItem[] = [
     name: 'Mũ Trùm Tai Dài Pompompurin',
     price: 255,
     patch: {headItem: 'pompom_ear_hood', headItemColor: '#FFE885'},
-  },
-  {
-    id: 'head_witch_giant_bow',
-    category: 'head',
-    name: 'Nơ Đỏ Mèo Đen',
-    price: 220,
-    patch: {headItem: 'witch_giant_bow', headItemColor: '#DF2B32'},
   },
 
   // ========== 5. PHỤ KIỆN ==========
@@ -1514,13 +1458,6 @@ export const SHOP_ITEMS: ShopItem[] = [
     name: 'Máy Ảnh Retro Cầm Hai Tay',
     price: 260,
     patch: {accessory: 'camera_strap', accessoryColor: '#3B3438'},
-  },
-  {
-    id: 'acc_vampire_cross_earring',
-    category: 'accessories',
-    name: 'Khuyên Tai Thập Giá Gothic',
-    price: 165,
-    patch: {accessory: 'vampire_cross_earring', accessoryColor: '#25232A'},
   },
 
   // ========== 5B. BALO / CÁNH ==========
@@ -1793,13 +1730,6 @@ export const SHOP_ITEMS: ShopItem[] = [
     patch: {shoes: 'rain_boots', shoeColor: '#F5E7C6'},
   },
   {
-    id: 'shoe_vampire_boots',
-    category: 'shoes',
-    name: 'Bốt Khóa Đỏ Ma Cà Rồng',
-    price: 255,
-    patch: {shoes: 'vampire_buckle_boots', shoeColor: '#1E1D24'},
-  },
-  {
     id: 'shoe_goose_slippers',
     category: 'shoes',
     name: 'Dép Lê Bé Ngỗng Xanh Rêu',
@@ -1812,13 +1742,6 @@ export const SHOP_ITEMS: ShopItem[] = [
     name: 'Dép Bông Pompompurin Vàng',
     price: 180,
     patch: {shoes: 'pompom_slippers', shoeColor: '#F8D45C'},
-  },
-  {
-    id: 'shoe_witch_mary_janes',
-    category: 'shoes',
-    name: 'Giày Búp Bê Mèo Đen',
-    price: 195,
-    patch: {shoes: 'witch_mary_janes', shoeColor: '#242026'},
   },
   {
     id: 'shoe_midautumn_girl_boots',
@@ -2126,34 +2049,6 @@ export const SHOP_SETS: ShopSet[] = [
       shoeColor: '#242126',
       accessory: 'glasses',
       accessoryColor: '#5E4638',
-      handheld: 'none',
-    },
-  },
-  {
-    id: 'set_witch_pretty',
-    name: 'Set Pháp Sư Xinh Xắn',
-    subtitle: 'Đầu hộp phù thủy · Nơ đỏ lớn · Đầm phù thủy · Giày mèo đen',
-    price: 960,
-    itemIds: [
-      'box_witch_rune',
-      'head_witch_giant_bow',
-      'top_witch_cat_dress',
-      'bot_witch_cat_skirt',
-      'shoe_witch_mary_janes',
-    ],
-    patch: {
-      boxHeadSkin: 'witch_rune',
-      boxHeadColor: '#2B2438',
-      headItem: 'witch_giant_bow',
-      headItemColor: '#DF2B32',
-      top: 'witch_cat_dress',
-      topColor: '#232028',
-      bottom: 'witch_cat_skirt',
-      bottomColor: '#232028',
-      backpack: 'none',
-      shoes: 'witch_mary_janes',
-      shoeColor: '#242026',
-      accessory: 'none',
       handheld: 'none',
     },
   },
