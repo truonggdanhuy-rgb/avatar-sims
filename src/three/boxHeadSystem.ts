@@ -50,7 +50,7 @@ function getBoxLuminance(hex: string): number {
 export function isFullCrownHat(headItem: HeadItemStyle | undefined, isPeppaMascot: boolean): boolean {
   if (isPeppaMascot) return true;
   if (!headItem || headItem === 'none') return false;
-  if (headItem.startsWith('hair_')) return true;
+  if (headItem.startsWith('hair_') || headItem.startsWith('newhair_')) return true;
   return (
     headItem === 'cap' ||
     headItem === 'rainbow_cap' ||

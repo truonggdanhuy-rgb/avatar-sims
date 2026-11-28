@@ -1785,6 +1785,47 @@ export const GarmentPreview: React.FC<GarmentPreviewProps> = ({
             </g>
           );
         }
+        if (style.startsWith('newhair_')) {
+          const isBuns = style.includes('_buns');
+          const isLong = style.includes('_long');
+          const isBob = style.includes('_bob');
+          const isSide = style.includes('_sidepart');
+          const flowerCol = style.endsWith('_yellow') ? '#FB7185' : '#FFD34E';
+          return (
+            <g>
+              {boxGhost}
+              {isBuns && (
+                <g>
+                  <circle cx="26" cy="23" r="8" fill={col} stroke={outline} strokeWidth="2" />
+                  <circle cx="54" cy="23" r="8" fill={col} stroke={outline} strokeWidth="2" />
+                </g>
+              )}
+              {style.includes('_boy_spiky') && (
+                <path d="M22 39 L19 26 L27 25 L26 16 L35 21 L41 13 L46 21 L55 17 L53 26 L61 27 L58 39 L53 33 L27 33 Z" fill={col} stroke={outline} strokeWidth="2" strokeLinejoin="round" />
+              )}
+              {isSide && (
+                <g>
+                  <path d="M21 40 C19 25, 29 17, 44 18 C56 19, 61 28, 58 40 L54 34 C46 37, 36 33, 30 35 L25 38 Z" fill={col} stroke={outline} strokeWidth="2" strokeLinejoin="round" />
+                  <path d="M29 24 Q41 28 52 24" stroke={hi} strokeWidth="2" fill="none" strokeLinecap="round" />
+                </g>
+              )}
+              {isBob && (
+                <path d="M21 56 C18 30, 24 19, 40 19 C56 19, 62 30, 59 56 L53 56 L53 36 Q40 31 27 36 L27 56 Z" fill={col} stroke={outline} strokeWidth="2" strokeLinejoin="round" />
+              )}
+              {isLong && (
+                <g>
+                  <path d="M20 68 C17 30, 24 18, 40 18 C56 18, 63 30, 60 68 L53 68 L53 36 Q40 31 27 36 L27 68 Z" fill={col} stroke={outline} strokeWidth="2" strokeLinejoin="round" />
+                  <circle cx="53" cy="33" r="4.2" fill={flowerCol} stroke={outline} strokeWidth="1.4" />
+                  <circle cx="53" cy="33" r="1.5" fill="#F08A3C" />
+                </g>
+              )}
+              {isBuns && (
+                <path d="M21 48 C19 29, 27 20, 40 20 C53 20, 61 29, 59 48 L54 48 L54 36 Q40 31 26 36 L26 48 Z" fill={col} stroke={outline} strokeWidth="2" strokeLinejoin="round" />
+              )}
+              {boxFaceDots}
+            </g>
+          );
+        }
         if (style === 'hair_boy_buzz') {
           return (
             <g>

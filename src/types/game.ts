@@ -225,6 +225,19 @@ export type HeadItemStyle =
   | 'bunny_hood_hat'
   | 'hair_cat_ears_brown'
   | 'panda_hood_hat'
+  | 'newhair_boy_spiky'
+  | 'newhair_boy_sidepart'
+  | 'newhair_girl_bob_black'
+  | 'newhair_girl_bob_pink'
+  | 'newhair_girl_bob_purple'
+  | 'newhair_girl_bob_yellow'
+  | 'newhair_girl_long_flower_black'
+  | 'newhair_girl_long_flower_pink'
+  | 'newhair_girl_long_flower_yellow'
+  | 'newhair_girl_buns_black'
+  | 'newhair_girl_buns_purple'
+  | 'newhair_girl_buns_pink'
+  | 'newhair_girl_buns_yellow'
   | 'frog_hood_hat';
 
 export type AccessoryStyle =

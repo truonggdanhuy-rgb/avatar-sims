@@ -11,6 +11,7 @@ import {
   createBoxHeadbandCurveGeometry,
 } from './boxHeadSystem';
 import {clayMat, createKhanRanTexture, glossyClayMat} from './materials';
+import {buildNewHair, isNewHair} from './newHairV2';
 
 function shadeColor(hex: string, delta: number): string {
   const c = new THREE.Color(hex);
@@ -354,6 +355,7 @@ export function buildBoxHeadHairOrHood3D(
   headItem: HeadItemStyle,
   headItemColor: string,
 ): THREE.Group | null {
+  if (isNewHair(headItem)) return buildNewHair(headItem, headItemColor);
   const grp = new THREE.Group();
   const baseCol = headItemColor || '#6B4834';
   const hairMat = clayMat(baseCol, 0.68);
