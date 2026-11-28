@@ -704,7 +704,11 @@ function GameWorld({
             merged.expression = LEGACY_EXPR_MAP[rawExpr] ?? DEFAULT_AVATAR.expression;
           }
           const rawHeadItem = String(merged.headItem ?? '');
-          if (rawHeadItem === 'hair_clip' || rawHeadItem === 'flower_pin') {
+          if (
+            rawHeadItem === 'hair_clip' ||
+            rawHeadItem === 'flower_pin' ||
+            rawHeadItem.startsWith('hair_')
+          ) {
             merged.headItem = 'none';
           }
           if (String(merged.accessory ?? '') === 'gingham_neckerchief') {
