@@ -4,6 +4,7 @@ import {
   Calendar,
   Coins,
   Gamepad2,
+  Home,
   MapPin,
   PawPrint,
   Send,
@@ -14,7 +15,7 @@ import {
 } from 'lucide-react';
 import {getMountDefinition} from '../data/mountCatalog';
 import {PET_CATALOG} from '../data/petCatalog';
-import {MAX_PLAYER_LEVEL} from '../data/levelCatalog';
+import {MAX_PLAYER_LEVEL} from '../data/progressionCatalog';
 import {OnlinePlayerMeta, ZoneId} from '../types/game';
 import {soundFX} from '../utils/sound';
 
@@ -49,6 +50,7 @@ interface RemotePlayerArcMenuProps {
     currency: 'coins' | 'coinGame',
     amount: number,
   ) => {ok: boolean; message: string};
+  onInviteToHome?: (target: OnlinePlayerMeta) => {ok: boolean; message: string};
   onClose: () => void;
 }
 
@@ -59,17 +61,19 @@ export const RemotePlayerArcMenu: React.FC<RemotePlayerArcMenuProps> = ({
   myCoins,
   myCoinGame,
   onSendGift,
+  onInviteToHome,
   onClose,
 }) => {
-  const [activePanel, setActivePanel] = useState<'none' | 'action_notice' | 'profile' | 'gift'>(
-    'none',
-  );
+  const [activePanel, setActivePanel] = useState<
+    'none' | 'action_notice' | 'invite_notice' | 'profile' | 'gift'
+  >('none');
   const [giftCurrency, setGiftCurrency] = useState<'coins' | 'coinGame'>('coins');
   const [giftAmountInput, setGiftAmountInput] = useState<string>('50');
   const [giftStatus, setGiftStatus] = useState<{ok: boolean; text: string} | null>(null);
+  const [inviteStatus, setInviteStatus] = useState<{ok: boolean; text: string} | null>(null);
 
-  const mainRadius = 60;
-  const getArcPos = (idx: number, total: number, radius: number, spanDeg = 128) => {
+  const mainRadius = 64;
+  const getArcPos = (idx: number, total: number, radius: number, spanDeg = 148) => {
     const startDeg = -90 - spanDeg / 2;
     const deg = total === 1 ? -90 : startDeg + (idx / (total - 1)) * spanDeg;
     const rad = (deg * Math.PI) / 180;
@@ -77,6 +81,14 @@ export const RemotePlayerArcMenu: React.FC<RemotePlayerArcMenuProps> = ({
       x: Math.cos(rad) * radius,
       y: Math.sin(rad) * radius,
     };
+  };
+
+  const triggerInvite = () => {
+    if (!onInviteToHome) return;
+    const res = onInviteToHome(player);
+    setInviteStatus({ok: res.ok, text: res.message});
+    if (res.ok) soundFX.sparkle();
+    else soundFX.tap();
   };
 
   const actions = [
@@ -96,6 +108,21 @@ export const RemotePlayerArcMenu: React.FC<RemotePlayerArcMenuProps> = ({
       },
     },
     {
+      key: 'invite_home',
+      title: 'Mời về nhà tham quan decor',
+      bgClass:
+        activePanel === 'invite_notice'
+          ? 'bg-[#217A58] text-white ring-2 ring-[#DCFCE7]'
+          : 'bg-[#2E9D72] text-white',
+      badge: 'Mời về nhà',
+      badgeClass: 'border-[#2E9D72]/60 bg-[#EFFCF5]/95 text-[#1A6B4A]',
+      icon: <Home className="h-4 w-4" />,
+      onClick: () => {
+        triggerInvite();
+        setActivePanel('invite_notice');
+      },
+    },
+    {
       key: 'profile',
       title: 'Xem thông tin cư dân',
       bgClass:
@@ -107,6 +134,7 @@ export const RemotePlayerArcMenu: React.FC<RemotePlayerArcMenuProps> = ({
       icon: <UserRound className="h-4 w-4" />,
       onClick: () => {
         soundFX.tap();
+        setInviteStatus(null);
         setActivePanel((p) => (p === 'profile' ? 'none' : 'profile'));
       },
     },
@@ -165,7 +193,7 @@ export const RemotePlayerArcMenu: React.FC<RemotePlayerArcMenuProps> = ({
         </button>
 
         {actions.map((act, idx) => {
-          const pos = getArcPos(idx, actions.length, mainRadius, 128);
+          const pos = getArcPos(idx, actions.length, mainRadius, 148);
           return (
             <div
               key={act.key}
@@ -195,6 +223,15 @@ export const RemotePlayerArcMenu: React.FC<RemotePlayerArcMenuProps> = ({
             <div className="text-[11px] font-black text-[#B85814]">Hành Động Chung</div>
             <p className="mt-1 text-[10px] font-semibold leading-relaxed text-[#6F4E37]">
               Hiện chưa có hành động tương tác giữa người chơi ở bản cập nhật này.
+            </p>
+          </div>
+        )}
+
+        {activePanel === 'invite_notice' && inviteStatus && (
+          <div className="anim-pop absolute top-7 left-0 w-[232px] -translate-x-1/2 rounded-xl border-2 border-[#2E9D72]/80 bg-[#F4FFF8]/96 p-2.5 text-center text-[#1B4332] shadow-xl">
+            <div className="text-[11px] font-black text-[#1E7A56]">Mời Về Nhà</div>
+            <p className="mt-1 text-[10px] font-semibold leading-relaxed">
+              {inviteStatus.text}
             </p>
           </div>
         )}
@@ -258,10 +295,10 @@ export const RemotePlayerArcMenu: React.FC<RemotePlayerArcMenuProps> = ({
                 <div className="flex items-center justify-between gap-2">
                   <span className="flex items-center gap-1.5 text-[#7A6048]">
                     <Award className="h-3.5 w-3.5 text-[#D9821E]" />
-                    <span>Cấp độ</span>
+                    <span>Level nhân vật</span>
                   </span>
                   <span className="font-black text-[#4A3525] tabular-nums">
-                    Cấp {player.level} / {MAX_PLAYER_LEVEL}
+                    Level {player.level} / {MAX_PLAYER_LEVEL}
                   </span>
                 </div>
 
@@ -318,18 +355,43 @@ export const RemotePlayerArcMenu: React.FC<RemotePlayerArcMenuProps> = ({
                 </div>
               </div>
 
-              <button
-                type="button"
-                onClick={() => {
-                  soundFX.tap();
-                  setGiftStatus(null);
-                  setActivePanel('gift');
-                }}
-                className="flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-xl bg-[#E8A52B] px-3 py-2 text-xs font-black text-white shadow-xs transition-transform active:scale-95"
-              >
-                <Coins className="h-4 w-4" />
-                <span>Tặng Xu Cho {player.name}</span>
-              </button>
+              <div className="grid grid-cols-2 gap-2">
+                {onInviteToHome && (
+                  <button
+                    type="button"
+                    onClick={triggerInvite}
+                    className="flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl bg-[#2E9D72] px-2.5 py-2 text-xs font-black text-white shadow-xs transition-transform active:scale-95"
+                  >
+                    <Home className="h-4 w-4" />
+                    <span>Mời về nhà</span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundFX.tap();
+                    setGiftStatus(null);
+                    setActivePanel('gift');
+                  }}
+                  className={`flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl bg-[#E8A52B] px-2.5 py-2 text-xs font-black text-white shadow-xs transition-transform active:scale-95 ${
+                    onInviteToHome ? '' : 'col-span-2'
+                  }`}
+                >
+                  <Coins className="h-4 w-4" />
+                  <span>Tặng Xu</span>
+                </button>
+              </div>
+              {inviteStatus && (
+                <p
+                  className={`rounded-xl px-3 py-2 text-[11px] font-bold leading-relaxed ${
+                    inviteStatus.ok
+                      ? 'bg-[#EAF8EE] text-[#226843]'
+                      : 'bg-[#FDF0ED] text-[#A8382B]'
+                  }`}
+                >
+                  {inviteStatus.text}
+                </p>
+              )}
             </div>
           </div>
         </div>

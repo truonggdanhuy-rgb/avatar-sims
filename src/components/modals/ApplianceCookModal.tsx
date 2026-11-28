@@ -104,11 +104,11 @@ export const ApplianceCookModal: React.FC<ApplianceCookModalProps> = ({
           <div className="flex items-center gap-2">
             <span className="inline-flex items-center gap-1 rounded-lg bg-[#E0F2FE] px-2 py-0.5 text-[#175B8A]">
               <Zap className="h-3.5 w-3.5" />
-              Thể lực: {Math.round(energy)}/100
+              Năng lượng: {Math.round(energy)}/100
             </span>
             <span className="inline-flex items-center gap-1 rounded-lg bg-[#FFF1DC] px-2 py-0.5 text-[#9C5814]">
               <Utensils className="h-3.5 w-3.5" />
-              Độ no: {Math.round(hunger)}/100
+              Sức khỏe: {Math.round(hunger)}/100
             </span>
           </div>
           {feedback && (
@@ -166,10 +166,10 @@ export const ApplianceCookModal: React.FC<ApplianceCookModalProps> = ({
                 {/* Dish Stats */}
                 <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[10px] font-extrabold">
                   <span className="inline-flex items-center gap-0.5 rounded-md bg-[#E2F2FE] px-1.5 py-0.5 text-[#175B8A]">
-                    <Zap className="h-3 w-3" />+{rec.energyRestore} Thể lực
+                    <Zap className="h-3 w-3" />+{rec.energyRestore} Năng lượng
                   </span>
                   <span className="inline-flex items-center gap-0.5 rounded-md bg-[#FFF2DD] px-1.5 py-0.5 text-[#9C5814]">
-                    <Utensils className="h-3 w-3" />+{rec.hungerRestore} Độ no
+                    <Utensils className="h-3 w-3" />+{rec.hungerRestore} Sức khỏe
                   </span>
                   <span className="rounded-md bg-[#F2ECFF] px-1.5 py-0.5 text-[#5D3F9E]">
                     Bán {rec.sellPrice} Xu

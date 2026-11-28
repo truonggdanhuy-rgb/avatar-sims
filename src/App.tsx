@@ -1,3 +1,4 @@
+import {Home, X} from 'lucide-react';
 import {useEffect, useRef, useState} from 'react';
 import {BackpackModal, BagSubTab} from './components/modals/BackpackModal';
 import {BoutiqueModal} from './components/modals/BoutiqueModal';
@@ -42,7 +43,6 @@ import {OrientationAndFullscreenGuard} from './components/OrientationAndFullscre
 import {TitleScreen} from './components/TitleScreen';
 import {WorldCanvas} from './components/WorldCanvas';
 import {getSupabaseConfig} from './config/supabase';
-import {MAY_CAFE_ITEMS, MayCafeItemId} from './data/mayCafeCatalog';
 import {
   createInitialPeppaDishes,
   createInitialPeppaIngredients,
@@ -64,6 +64,8 @@ import {
   BBQ_FOOD_CATALOG,
   createInitialBbqFoods,
   HANDHELD_CONSUMABLE_LIST,
+  MAY_CAFE_ITEMS,
+  MayCafeItemId,
 } from './data/foodCatalog';
 import {
   applyPetCureCare,
@@ -149,26 +151,24 @@ import {
 import {FARM_DECOR_BY_ID} from './data/farmDecorCatalog';
 import {
   addPlayerExp,
+  CHECK_IN_REWARDS,
   computeArcadeWinExp,
   computeFarmOrderExp,
   computeFishCatchExp,
   computeInsectCatchExp,
-  createInitialPlayerLevel,
-  getClaimableMilestoneCount,
-  LEVEL_MILESTONE_REWARDS,
-  normalizePlayerLevel,
-} from './data/levelCatalog';
-import {
-  CHECK_IN_REWARDS,
   createEmptyDailyQuests,
   createInitialCheckInState,
   createInitialJoyboyDeliveryState,
   createInitialPlayerActions,
+  createInitialPlayerLevel,
+  getClaimableMilestoneCount,
   getTodayDateKey,
+  LEVEL_MILESTONE_REWARDS,
   MAX_JOYBOY_DELIVERIES_PER_DAY,
   normalizeDailyQuests,
   normalizeJoyboyDeliveryState,
   normalizePlayerActions,
+  normalizePlayerLevel,
   PLAYER_ACTION_CATALOG,
   rollJoyboyDeliveryOrder,
 } from './data/progressionCatalog';
@@ -208,6 +208,10 @@ import {
   FurnitureDisplayItem,
   GameStats,
   GardenPlotState,
+  HomeHouseSnapshot,
+  HomeInviteEvent,
+  HomeInviteReplyEvent,
+  HomeSyncEvent,
   InsectDexRecord,
   InsectSpeciesId,
   JoyboyDeliveryState,
@@ -242,9 +246,10 @@ import {
   encodeAccountTransferCode,
   encodeAccountTransferCodeSync,
   extractSavePreview,
+  finalizePlayerName,
+  sanitizePlayerNameInput,
 } from './utils/accountSave';
-import {townMultiplayer} from './utils/multiplayerClient';
-import {finalizePlayerName, sanitizePlayerNameInput} from './utils/playerName';
+import {getLocalMultiplayerClientId, townMultiplayer} from './utils/multiplayerClient';
 import {soundFX} from './utils/sound';
 import {
   RememberedAccount,
@@ -1457,6 +1462,21 @@ function GameWorld({
     kind: 'exp' | 'levelup' | 'gift';
   } | null>(null);
   const worldToastTimerRef = useRef<number | null>(null);
+  const [visitingHome, setVisitingHome] = useState<{
+    hostPlayerId: string;
+    hostName: string;
+    snapshot: HomeHouseSnapshot;
+  } | null>(null);
+  const [incomingHomeInvite, setIncomingHomeInvite] = useState<HomeInviteEvent | null>(null);
+  const ownerHouseEnvRef = useRef<{
+    houseLightsOn: boolean;
+    openDoors: Record<string, boolean>;
+    lampStates: Record<string, boolean>;
+  }>({
+    houseLightsOn: true,
+    openDoors: {},
+    lampStates: {},
+  });
 
   const [bugNet, setBugNet] = useState<BugNetState>(() => {
     try {
@@ -2254,13 +2274,30 @@ function GameWorld({
     return () => window.clearTimeout(timer);
   }, [lastSavedAt, hasCreatedCharacter, activeAccount, isSessionConflicted, onSaveToServer]);
 
-  // Gentle passive hunger decay (-1 every 130 seconds for relaxed pacing)
+  // Gentle passive need decay (Sức khỏe -1 every ~130s; Năng lượng & Vui -1 every ~260s)
   useEffect(() => {
+    let tickStep = 0;
     const id = window.setInterval(() => {
+      tickStep += 1;
       setStats((prev) => {
-        const cur = prev.hunger ?? 100;
-        if (cur <= 0) return prev;
-        return {...prev, hunger: Math.max(0, cur - 1)};
+        const curHunger = prev.hunger ?? 100;
+        const nextHunger = Math.max(0, curHunger - 1);
+        const dropSlow = tickStep % 2 === 0;
+        const nextEnergy = dropSlow ? Math.max(5, prev.energy - 1) : prev.energy;
+        const nextMood = dropSlow ? Math.max(5, prev.mood - 1) : prev.mood;
+        if (
+          nextHunger === curHunger &&
+          nextEnergy === prev.energy &&
+          nextMood === prev.mood
+        ) {
+          return prev;
+        }
+        return {
+          ...prev,
+          hunger: nextHunger,
+          energy: nextEnergy,
+          mood: nextMood,
+        };
       });
     }, 130000);
     return () => window.clearInterval(id);
@@ -2269,6 +2306,7 @@ function GameWorld({
   const handleZoneChange = (next: ZoneId) => {
     setZone(next);
     if (next !== 'home') {
+      setVisitingHome(null);
       returnToFurnitureModalRef.current = false;
       setFurnitureModalOpen(false);
       setActiveDisplayFurnitureId(null);
@@ -2449,7 +2487,7 @@ function GameWorld({
     setStats((prev) => ({
       ...prev,
       coinGame: Math.max(0, (prev.coinGame ?? 0) + amount),
-      mood: Math.min(100, prev.mood + 3),
+      mood: Math.min(100, prev.mood + 6),
     }));
   };
 
@@ -2846,9 +2884,9 @@ function GameWorld({
         (m) => m.level > res.oldLevel && m.level <= res.newLevel,
       );
       showWorldToast(
-        `Lên Cấp ${res.newLevel}! (+${res.gainedExp} EXP)`,
+        `Lên Level ${res.newLevel}! (+${res.gainedExp} EXP)`,
         unlockedMilestone
-          ? `Có quà mốc Cấp ${unlockedMilestone.level} trong Điện Thoại!`
+          ? `Có quà mốc Level ${unlockedMilestone.level} trong Điện Thoại!`
           : sourceLabel,
         'levelup',
       );
@@ -2877,7 +2915,7 @@ function GameWorld({
     }));
     forceImmediateCloudSyncRef.current = true;
     showWorldToast(
-      `Nhận Quà Cấp ${level}!`,
+      `Nhận Quà Level ${level}!`,
       `+${reward.rewardCoins.toLocaleString('vi-VN')} Xu Vàng & +${reward.rewardCoinGame.toLocaleString('vi-VN')} Xu Game`,
       'gift',
     );
@@ -2889,6 +2927,10 @@ function GameWorld({
   ): number => {
     const label =
       gameId === 'parkour_climb' ? 'Hoàn thành Parkour 3D' : 'Hoàn thành Vượt Ngại Vật 3D';
+    setStats((prev) => ({
+      ...prev,
+      mood: Math.min(100, prev.mood + 12),
+    }));
     return awardPlayerExp(computeArcadeWinExp(gameId, bonusUnits), label);
   };
 
@@ -3710,7 +3752,7 @@ function GameWorld({
       };
     }
     if ((stats.hunger ?? 100) >= 100) {
-      return {ok: false, message: 'Bạn đã no căng rồi (100% Độ no)!'};
+      return {ok: false, message: 'Sức khỏe của bạn đang đầy 100% rồi!'};
     }
     const nextCount = count - 1;
     setBbqFoods((prev) => ({...prev, [foodId]: nextCount}));
@@ -3723,7 +3765,7 @@ function GameWorld({
       mood: Math.min(100, prev.mood + 3),
     }));
     const verb = def.kind === 'drink' ? 'Đã uống' : 'Đã ăn';
-    return {ok: true, message: `${verb} ${def.name}! (+${def.hungerRestore}% Độ no)`};
+    return {ok: true, message: `${verb} ${def.name}! (+${def.hungerRestore}% Sức khỏe)`};
   };
 
   // === SIÊU THỊ MINI CỦA PEPPA & BẾP GIA DỤNG (LÒ VI SÓNG / LÒ NƯỚNG MINI) ===
@@ -3744,7 +3786,7 @@ function GameWorld({
     const def = MAY_CAFE_ITEMS[itemId];
     if (!def) return {ok: false, message: 'Món không tồn tại trong thực đơn Quán Cà Phê Mây.'};
     if (stats.energy >= 100 && (stats.hunger ?? 100) >= 100) {
-      return {ok: false, message: 'Thể lực & Độ no của bạn đang đầy 100% rồi!'};
+      return {ok: false, message: 'Năng lượng & Sức khỏe của bạn đang đầy 100% rồi!'};
     }
     if (stats.coins < def.price) {
       return {ok: false, message: `Không đủ xu (cần ${def.price} xu).`};
@@ -3758,7 +3800,7 @@ function GameWorld({
     }));
     return {
       ok: true,
-      message: `Thưởng thức ${def.name}! (+${def.energyRestore}% Thể lực, +${def.hungerRestore}% Độ no)`,
+      message: `Thưởng thức ${def.name}! (+${def.energyRestore}% Năng lượng, +${def.hungerRestore}% Sức khỏe)`,
     };
   };
 
@@ -3811,7 +3853,7 @@ function GameWorld({
       return {ok: false, message: 'Bạn chưa có món này trong túi.'};
     }
     if (stats.energy >= 100 && (stats.hunger ?? 100) >= 100) {
-      return {ok: false, message: 'Thể lực và Độ no đều đã đầy 100% rồi!'};
+      return {ok: false, message: 'Năng lượng và Sức khỏe đều đã đầy 100% rồi!'};
     }
     setPeppaDishes((prev) => ({
       ...prev,
@@ -3825,7 +3867,7 @@ function GameWorld({
     }));
     return {
       ok: true,
-      message: `Thưởng thức ${def.name}! (+${def.energyRestore} Thể lực, +${def.hungerRestore} Độ no)`,
+      message: `Thưởng thức ${def.name}! (+${def.energyRestore}% Năng lượng, +${def.hungerRestore}% Sức khỏe)`,
     };
   };
 
@@ -3912,6 +3954,7 @@ function GameWorld({
   };
 
   const handleBuyFurnitureItem = (item: FurnitureCatalogItem) => {
+    if (visitingHome) return;
     if (stats.coins < item.price) return;
     setStats((prev) => ({
       ...prev,
@@ -4153,6 +4196,7 @@ function GameWorld({
   };
 
   const handlePlaceFurniture = (catalogId: string) => {
+    if (visitingHome) return;
     const available = furnitureInventory[catalogId] || 0;
     const cat = FURNITURE_BY_ID[catalogId];
     if (available <= 0 || !cat) return;
@@ -4219,6 +4263,7 @@ function GameWorld({
     rotY?: number,
     y?: number,
   ) => {
+    if (visitingHome) return;
     setPlacedFurniture((prev) => {
       const target = prev.find((item) => item.instanceId === instanceId);
       if (!target) return prev;
@@ -4291,6 +4336,7 @@ function GameWorld({
   };
 
   const handleRotateFurniture = (instanceId: string) => {
+    if (visitingHome) return;
     setPlacedFurniture((prev) =>
       prev.map((item) => {
         if (item.instanceId !== instanceId) return item;
@@ -4305,6 +4351,7 @@ function GameWorld({
   };
 
   const handleStowFurniture = (instanceId: string) => {
+    if (visitingHome) return;
     const target = placedFurniture.find((item) => item.instanceId === instanceId);
     if (!target) return;
     setPlacedFurniture((prev) => {
@@ -4332,6 +4379,7 @@ function GameWorld({
     furnitureId: string,
     nextItems: FurnitureDisplayItem[],
   ) => {
+    if (visitingHome) return;
     setPlacedFurniture((prev) =>
       prev.map((item) =>
         item.instanceId === furnitureId ? {...item, displayItems: nextItems} : item,
@@ -4363,6 +4411,7 @@ function GameWorld({
   };
 
   const handleToggleEditFurniture = () => {
+    if (visitingHome) return;
     const closingEdit = editFurnitureMode;
     setEditFurnitureMode((prev) => {
       const next = !prev;
@@ -4516,7 +4565,7 @@ function GameWorld({
     }
     setStats((prev) => ({
       ...prev,
-      mood: Math.min(100, prev.mood + 4),
+      mood: Math.min(100, prev.mood + 8),
     }));
     markQuestDone('pet');
     return {ok: true, gainedXp: playRes.gainedXp, message: playRes.message};
@@ -4609,6 +4658,16 @@ function GameWorld({
     ? FURNITURE_BY_ID[activeDisplayFurniture.catalogId] ?? null
     : null;
 
+  const effectivePlacedFurniture =
+    zone === 'home' && visitingHome ? visitingHome.snapshot.placedFurniture : placedFurniture;
+
+  const localHomeHostId: string | null =
+    zone === 'home'
+      ? visitingHome
+        ? visitingHome.hostPlayerId
+        : getLocalMultiplayerClientId()
+      : null;
+
   const localMultiplayerMeta: OnlinePlayerMeta = {
     id: '',
     accountId,
@@ -4617,6 +4676,7 @@ function GameWorld({
     level: playerLevel.level,
     joinedAt: accountCreatedAt,
     zone,
+    homeHostId: localHomeHostId,
     avatar,
     activeMountId: ownedMounts.activeMountId,
     equippedTool: fishingRod.equipped ? 'wooden_rod' : bugNet.equipped ? 'wooden_net' : null,
@@ -4640,6 +4700,25 @@ function GameWorld({
 
   const latestMultiplayerMetaRef = useRef<OnlinePlayerMeta>(localMultiplayerMeta);
   latestMultiplayerMetaRef.current = localMultiplayerMeta;
+
+  const latestOwnSnapshotRef = useRef<HomeHouseSnapshot>({
+    placedFurniture,
+    houseLightsOn: ownerHouseEnvRef.current.houseLightsOn,
+    openDoors: ownerHouseEnvRef.current.openDoors,
+    lampStates: ownerHouseEnvRef.current.lampStates,
+  });
+  latestOwnSnapshotRef.current = {
+    placedFurniture,
+    houseLightsOn: ownerHouseEnvRef.current.houseLightsOn,
+    openDoors: {...ownerHouseEnvRef.current.openDoors},
+    lampStates: {...ownerHouseEnvRef.current.lampStates},
+  };
+
+  const latestAvatarNameRef = useRef(avatar.name);
+  latestAvatarNameRef.current = avatar.name;
+
+  const visitingHomeRef = useRef(visitingHome);
+  visitingHomeRef.current = visitingHome;
 
   useEffect(() => {
     if (!hasCreatedCharacter) {
@@ -4666,8 +4745,37 @@ function GameWorld({
         'gift',
       );
     });
+    const unsubInvite = townMultiplayer.subscribeHomeInvite((invite: HomeInviteEvent) => {
+      soundFX.sparkle();
+      setIncomingHomeInvite(invite);
+    });
+    const unsubReply = townMultiplayer.subscribeHomeReply((reply: HomeInviteReplyEvent) => {
+      if (reply.accepted) {
+        soundFX.sparkle();
+        showWorldToast(
+          `${reply.fromName} đã đồng ý đến thăm nhà!`,
+          'Hãy vào Nhà của bạn để đón khách nhé',
+          'gift',
+        );
+        townMultiplayer.sendHomeSync(latestAvatarNameRef.current, latestOwnSnapshotRef.current);
+      } else {
+        showWorldToast(`${reply.fromName} chưa rảnh ghé nhà lúc này.`, undefined, 'exp');
+      }
+    });
+    const unsubHomeSync = townMultiplayer.subscribeHomeSync((sync: HomeSyncEvent) => {
+      const curVisit = visitingHomeRef.current;
+      if (!curVisit || sync.hostPlayerId !== curVisit.hostPlayerId) return;
+      setVisitingHome({
+        hostPlayerId: sync.hostPlayerId,
+        hostName: sync.hostName || curVisit.hostName,
+        snapshot: sync.snapshot,
+      });
+    });
     return () => {
       unsubGift();
+      unsubInvite();
+      unsubReply();
+      unsubHomeSync();
       townMultiplayer.stop();
       if (worldToastTimerRef.current !== null) {
         window.clearTimeout(worldToastTimerRef.current);
@@ -4682,6 +4790,7 @@ function GameWorld({
   }, [
     hasCreatedCharacter,
     zone,
+    localHomeHostId,
     avatar,
     playerLevel.level,
     ownedMounts.activeMountId,
@@ -4694,6 +4803,109 @@ function GameWorld({
     accountCreatedAt,
     activeAccount?.displayUsername,
   ]);
+
+  useEffect(() => {
+    if (!hasCreatedCharacter || visitingHome) return;
+    townMultiplayer.sendHomeSync(avatar.name, {
+      placedFurniture,
+      houseLightsOn: ownerHouseEnvRef.current.houseLightsOn,
+      openDoors: {...ownerHouseEnvRef.current.openDoors},
+      lampStates: {...ownerHouseEnvRef.current.lampStates},
+    });
+  }, [hasCreatedCharacter, visitingHome, avatar.name, placedFurniture]);
+
+  const handleOwnerHouseEnvChange = (env: {
+    houseLightsOn: boolean;
+    openDoors: Record<string, boolean>;
+    lampStates: Record<string, boolean>;
+  }) => {
+    ownerHouseEnvRef.current = env;
+    if (!hasCreatedCharacter || visitingHome) return;
+    townMultiplayer.sendHomeSync(avatar.name, {
+      placedFurniture,
+      houseLightsOn: env.houseLightsOn,
+      openDoors: {...env.openDoors},
+      lampStates: {...env.lampStates},
+    });
+  };
+
+  const handleInvitePlayerToHome = (
+    target: OnlinePlayerMeta,
+  ): {ok: boolean; message: string} => {
+    const myClientId = getLocalMultiplayerClientId();
+    if (target.id === myClientId) {
+      return {ok: false, message: 'Không thể tự mời chính mình.'};
+    }
+    const snapshot: HomeHouseSnapshot = {
+      placedFurniture,
+      houseLightsOn: ownerHouseEnvRef.current.houseLightsOn,
+      openDoors: {...ownerHouseEnvRef.current.openDoors},
+      lampStates: {...ownerHouseEnvRef.current.lampStates},
+    };
+    soundFX.sparkle();
+    townMultiplayer.sendHomeInvite({
+      fromAccountId: accountId,
+      fromUsername: activeAccount?.displayUsername ?? null,
+      fromName: avatar.name,
+      toPlayerId: target.id,
+      toAccountId: target.accountId,
+      toUsername: target.username ?? null,
+      toName: target.name,
+      snapshot,
+    });
+    showWorldToast(
+      `Đã gửi lời mời về nhà tới ${target.name}!`,
+      'Chờ bạn ấy phản hồi nhé',
+      'gift',
+    );
+    return {
+      ok: true,
+      message: `Đã gửi lời mời về nhà cho ${target.name}!`,
+    };
+  };
+
+  const handleRespondHomeInvite = (accept: boolean) => {
+    if (!incomingHomeInvite) return;
+    const inv = incomingHomeInvite;
+    setIncomingHomeInvite(null);
+    townMultiplayer.sendHomeReply({
+      inviteId: inv.inviteId,
+      toPlayerId: inv.fromPlayerId,
+      fromName: avatar.name,
+      accepted: accept,
+    });
+    if (!accept) {
+      soundFX.tap();
+      return;
+    }
+    soundFX.sparkle();
+    setReturnToFurnitureModalFalse();
+    setFurnitureModalOpen(false);
+    setActiveDisplayFurnitureId(null);
+    setActiveApplianceModal(null);
+    setEditFurnitureMode(false);
+    setSelectedFurnitureId(null);
+    setVisitingHome({
+      hostPlayerId: inv.fromPlayerId,
+      hostName: inv.fromName,
+      snapshot: inv.snapshot,
+    });
+    setZone('home');
+    showWorldToast(
+      `Đang ghé thăm nhà của ${inv.fromName}`,
+      'Chế độ chỉ xem · Tự do tham quan mọi góc phòng!',
+      'gift',
+    );
+  };
+
+  const setReturnToFurnitureModalFalse = () => {
+    returnToFurnitureModalRef.current = false;
+  };
+
+  const handleLeaveVisitedHome = () => {
+    setVisitingHome(null);
+    handleZoneChange('town');
+  };
 
   const handleSendPlayerGift = (
     target: OnlinePlayerMeta,
@@ -4766,9 +4978,9 @@ function GameWorld({
         bugSprayCount={farmInventory.supplies.bugSpray}
         waterCount={waterCan}
         wellWater={wellWater}
-        placedFurniture={placedFurniture}
-        editFurnitureMode={editFurnitureMode}
-        selectedFurnitureId={selectedFurnitureId}
+        placedFurniture={effectivePlacedFurniture}
+        editFurnitureMode={visitingHome ? false : editFurnitureMode}
+        selectedFurnitureId={visitingHome ? null : selectedFurnitureId}
         placedFarmDecor={placedFarmDecor}
         editFarmDecorMode={editFarmDecorMode}
         selectedFarmDecorId={selectedFarmDecorId}
@@ -4834,6 +5046,7 @@ function GameWorld({
         onStowFurniture={handleStowFurniture}
         tourCameraTarget={tourCameraTarget}
         onOpenFurnitureDisplay={(fid) => {
+          if (visitingHome) return;
           setEditFurnitureMode(false);
           setSelectedFurnitureId(null);
           setActiveDisplayFurnitureId(fid);
@@ -4892,6 +5105,21 @@ function GameWorld({
           setCoinGameShopOpen(true);
         }}
         claimableLevelGiftsCount={getClaimableMilestoneCount(playerLevel)}
+        homeHostId={localHomeHostId}
+        isVisitingHome={Boolean(zone === 'home' && visitingHome)}
+        visitingHomeOwnerName={visitingHome?.hostName ?? null}
+        visitingHomeEnvState={
+          visitingHome
+            ? {
+                houseLightsOn: visitingHome.snapshot.houseLightsOn,
+                openDoors: visitingHome.snapshot.openDoors,
+                lampStates: visitingHome.snapshot.lampStates,
+              }
+            : null
+        }
+        onLeaveVisitedHome={handleLeaveVisitedHome}
+        onInvitePlayerToHome={handleInvitePlayerToHome}
+        onOwnerHouseEnvChange={handleOwnerHouseEnvChange}
         onSendPlayerGift={handleSendPlayerGift}
       />
 
@@ -4904,7 +5132,7 @@ function GameWorld({
         />
       )}
 
-      {furnitureModalOpen && zone === 'home' && (
+      {furnitureModalOpen && zone === 'home' && !visitingHome && (
         <FurnitureModal
           inventory={furnitureInventory}
           placed={placedFurniture}
@@ -4915,7 +5143,7 @@ function GameWorld({
         />
       )}
 
-      {zone === 'home' && activeDisplayFurniture && activeDisplayCatalog && (
+      {zone === 'home' && !visitingHome && activeDisplayFurniture && activeDisplayCatalog && (
         <FurnitureDisplayModal
           furniture={activeDisplayFurniture}
           catalog={activeDisplayCatalog}
@@ -5198,6 +5426,12 @@ function GameWorld({
           onEarnCoinGame={handleEarnCoinGame}
           onEarnCoins={addCoins}
           onCompleteActionGame={handleCompleteActionGame}
+          onBoostMood={() =>
+            setStats((prev) => ({
+              ...prev,
+              mood: Math.min(100, prev.mood + 6),
+            }))
+          }
           onSelectGame={setActiveArcadeGame}
           onClose={() => setActiveArcadeGame(null)}
         />
@@ -5432,6 +5666,53 @@ function GameWorld({
           {worldToast.subtitle && (
             <span className="text-[11px] font-bold opacity-85">{worldToast.subtitle}</span>
           )}
+        </div>
+      )}
+
+      {hasCreatedCharacter && incomingHomeInvite && (
+        <div className="phone-ui fixed inset-x-0 top-14 z-50 flex justify-center px-3">
+          <div className="anim-pop w-full max-w-[340px] rounded-2xl border-2 border-[#FF85B3] bg-[#FFF8FB] p-3.5 text-[#54223B] shadow-2xl">
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#FFE0EE] text-[#E04F8D]">
+                  <Home className="h-4 w-4" />
+                </span>
+                <div>
+                  <div className="text-xs font-black">Lời mời về nhà!</div>
+                  <div className="text-[11px] font-bold text-[#7F4A65]">
+                    <span className="font-black text-[#D43F80]">
+                      {incomingHomeInvite.fromName}
+                    </span>{' '}
+                    mời bạn ghé thăm nhà ({incomingHomeInvite.snapshot.placedFurniture.length} đồ
+                    decor).
+                  </div>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => handleRespondHomeInvite(false)}
+                className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#F7DCE8] text-[#7D3A5B]"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+            <div className="mt-2.5 flex gap-2">
+              <button
+                type="button"
+                onClick={() => handleRespondHomeInvite(false)}
+                className="flex-1 rounded-xl border border-[#DFB9CB] bg-white py-1.5 text-[11px] font-extrabold text-[#7D4B63] transition active:scale-95"
+              >
+                Để sau
+              </button>
+              <button
+                type="button"
+                onClick={() => handleRespondHomeInvite(true)}
+                className="flex-1 rounded-xl bg-gradient-to-r from-[#FF6CAB] to-[#E64D8E] py-1.5 text-[11px] font-black text-white shadow-sm transition active:scale-95"
+              >
+                Đến thăm nhà
+              </button>
+            </div>
+          </div>
         </div>
       )}
 

@@ -22,7 +22,8 @@ import {
 } from 'lucide-react';
 import {ArcadeGameId, AvatarConfig} from '../../types/game';
 import {soundFX} from '../../utils/sound';
-import {ObstacleRushGame, ParkourClimbGame} from './ArcadeActionGames';
+import {ObstacleRush3DGame as ObstacleRushGame} from './ObstacleRush3DGame';
+import {Parkour3DGame as ParkourClimbGame} from './Parkour3DGame';
 
 interface ArcadeMiniGameModalProps {
   gameId: ArcadeGameId;
@@ -38,6 +39,7 @@ interface ArcadeMiniGameModalProps {
     gameId: 'parkour_climb' | 'obstacle_rush',
     bonusUnits: number,
   ) => number;
+  onBoostMood?: (delta?: number) => void;
   onSelectGame: (next: ArcadeGameId) => void;
   onClose: () => void;
 }
@@ -770,7 +772,8 @@ const ClawBallGame: React.FC<{
   onUseFreeClawToday: () => void;
   onSpendCoins: (amt: number) => boolean;
   onEarnCoinGame: (amt: number) => void;
-}> = ({coins, hasFreeClawToday, onUseFreeClawToday, onSpendCoins, onEarnCoinGame}) => {
+  onBoostMood?: (delta?: number) => void;
+}> = ({coins, hasFreeClawToday, onUseFreeClawToday, onSpendCoins, onEarnCoinGame, onBoostMood}) => {
   type ClawPhase = 'idle' | 'aiming' | 'dropping' | 'lifting' | 'delivering' | 'result';
   const [phase, setPhase] = useState<ClawPhase>('idle');
   const [clawX, setClawX] = useState(52);
@@ -787,6 +790,8 @@ const ClawBallGame: React.FC<{
   const joyPadRef = useRef<HTMLDivElement | null>(null);
   const onEarnCoinGameRef = useRef(onEarnCoinGame);
   onEarnCoinGameRef.current = onEarnCoinGame;
+  const onBoostMoodRef = useRef(onBoostMood);
+  onBoostMoodRef.current = onBoostMood;
 
   // Manual joystick movement loop during 'aiming'
   useEffect(() => {
@@ -845,6 +850,7 @@ const ClawBallGame: React.FC<{
         if (!nearest) {
           setWonCg(0);
           setResultText('Gắp hụt! Hãy gạt cần để đưa càng đúng tâm quả bóng ?.');
+          onBoostMoodRef.current?.(4);
           setPhase('result');
           return;
         }
@@ -859,6 +865,7 @@ const ClawBallGame: React.FC<{
             setSlippedMsg(false);
             setWonCg(0);
             setResultText('Ôi! Bóng ? tuột khỏi càng gắp giữa chừng!');
+            onBoostMoodRef.current?.(4);
             setPhase('result');
           }, 420);
           return;
@@ -2245,6 +2252,7 @@ export const ArcadeMiniGameModal: React.FC<ArcadeMiniGameModalProps> = ({
   onEarnCoinGame,
   onEarnCoins,
   onCompleteActionGame,
+  onBoostMood,
   onClose,
 }) => {
   const meta = GAME_META[gameId];
@@ -2340,6 +2348,7 @@ export const ArcadeMiniGameModal: React.FC<ArcadeMiniGameModalProps> = ({
               onUseFreeClawToday={onUseFreeClawToday}
               onSpendCoins={onSpendCoins}
               onEarnCoinGame={onEarnCoinGame}
+              onBoostMood={onBoostMood}
             />
           )}
           {gameId === 'rhythm_dance' && <RhythmDanceGame onEarnCoinGame={onEarnCoinGame} />}

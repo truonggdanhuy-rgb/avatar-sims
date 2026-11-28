@@ -372,56 +372,72 @@ export function LotusUmbrellaMountIcon({className = 'w-11 h-11'}: {className?: s
 export function DongThapLotusMountIcon({className = 'w-11 h-11'}: {className?: string}) {
   return (
     <svg viewBox="0 0 64 64" fill="none" className={className}>
-      {/* Soft luminous pink aura halo */}
-      <circle cx="32" cy="25" r="22" fill="#FF8AC8" opacity="0.24" />
-      <circle cx="32" cy="25" r="15" fill="#FFC2E3" opacity="0.32" />
-      {/* Golden & rose sparkles */}
-      <path d="M10 13 L11.5 16 L14.5 17.5 L11.5 19 L10 22 L8.5 19 L5.5 17.5 L8.5 16 Z" fill="#FDE047" />
-      <path d="M53 11 L54 13.2 L56.2 14.2 L54 15.2 L53 17.4 L52 15.2 L49.8 14.2 L52 13.2 Z" fill="#FF9ED2" />
-      <circle cx="13" cy="47" r="2" fill="#F9A8D4" />
+      {/* Soft luminous pink aura & trailing mist */}
+      <circle cx="32" cy="24" r="23" fill="#FF8AC8" opacity="0.24" />
+      <circle cx="32" cy="24" r="15" fill="#FFD6EB" opacity="0.38" />
+      <path d="M12 29 Q24 38 40 35" stroke="#FF9ED2" strokeWidth="2.4" strokeLinecap="round" opacity="0.45" />
+      {/* Golden & pink sparkles */}
+      <path d="M9 13 L10.5 16 L13.5 17.5 L10.5 19 L9 22 L7.5 19 L4.5 17.5 L7.5 16 Z" fill="#FDE047" />
+      <path d="M54 11 L55 13.2 L57.2 14.2 L55 15.2 L54 17.4 L53 15.2 L50.8 14.2 L53 13.2 Z" fill="#FF9ED2" />
+      <circle cx="14" cy="46" r="2" fill="#F9A8D4" />
       <circle cx="51" cy="45" r="2" fill="#FDE047" />
-      {/* Longer graceful green stem & calyx sepals */}
-      <path d="M32 36 C32 45, 29 52, 26.5 59" stroke="#54B956" strokeWidth="3.8" strokeLinecap="round" />
-      <path d="M23 34 H41 L35.5 40 H28.5 Z" fill="#479E32" stroke="#166534" strokeWidth="1.4" strokeLinejoin="round" />
-      {/* Wide-blooming outer pink lotus petals */}
+      {/* Slender curved bright-green lotus stem & calyx */}
+      <path d="M32 34 C32 44, 28.5 52, 26 59" stroke="#65CF43" strokeWidth="3.5" strokeLinecap="round" />
+      <path d="M24 33 H40 L35 38.5 H29 Z" fill="#52BA36" stroke="#1F7A28" strokeWidth="1.2" strokeLinejoin="round" />
+      {/* Wide-blooming saucer outer petals (pearly white interior, rosy-pink rim) */}
       <path
-        d="M32 35 C17 37, 4 30, 5 18 C13 18, 23 23, 32 35 Z"
-        fill="#FF98C9"
-        stroke="#BE185D"
-        strokeWidth="1.6"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M32 35 C47 37, 60 30, 59 18 C51 18, 41 23, 32 35 Z"
-        fill="#FF98C9"
-        stroke="#BE185D"
-        strokeWidth="1.6"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M32 35 C20 32, 12 20, 17 11 C24 14, 29 22, 32 35 Z"
-        fill="#FFB4D8"
-        stroke="#DB2777"
-        strokeWidth="1.6"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M32 35 C44 32, 52 20, 47 11 C40 14, 35 22, 32 35 Z"
-        fill="#FFB4D8"
-        stroke="#DB2777"
-        strokeWidth="1.6"
-        strokeLinejoin="round"
-      />
-      {/* Central radiant pearl-pink petal */}
-      <path
-        d="M32 36 C24 27, 24 14, 32 7 C40 14, 40 27, 32 36 Z"
-        fill="#FFF5FA"
-        stroke="#DB2777"
+        d="M32 34 C15 36, 3 27, 4 15 C14 16, 24 23, 32 34 Z"
+        fill="#FFF7FB"
+        stroke="#FF66B2"
         strokeWidth="1.8"
         strokeLinejoin="round"
       />
-      {/* Golden stamen glow */}
-      <circle cx="32" cy="29.5" r="3" fill="#FDE047" />
+      <path
+        d="M32 34 C49 36, 61 27, 60 15 C50 16, 40 23, 32 34 Z"
+        fill="#FFF7FB"
+        stroke="#FF66B2"
+        strokeWidth="1.8"
+        strokeLinejoin="round"
+      />
+      {/* Mid-outer open cupped petals */}
+      <path
+        d="M32 34 C18 32, 9 19, 13 9 C22 12, 28 21, 32 34 Z"
+        fill="#FFF9FC"
+        stroke="#FF78BE"
+        strokeWidth="1.7"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M32 34 C46 32, 55 19, 51 9 C42 12, 36 21, 32 34 Z"
+        fill="#FFF9FC"
+        stroke="#FF78BE"
+        strokeWidth="1.7"
+        strokeLinejoin="round"
+      />
+      {/* Front & center blooming petals */}
+      <path
+        d="M32 34 C22 29, 18 16, 24 8 C29 14, 32 23, 32 34 Z"
+        fill="#FFFFFF"
+        stroke="#FF85C4"
+        strokeWidth="1.6"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M32 34 C42 29, 46 16, 40 8 C35 14, 32 23, 32 34 Z"
+        fill="#FFFFFF"
+        stroke="#FF85C4"
+        strokeWidth="1.6"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M32 34 C25 25, 25 14, 32 7 C39 14, 39 25, 32 34 Z"
+        fill="#FFFFFF"
+        stroke="#FF8BC8"
+        strokeWidth="1.7"
+        strokeLinejoin="round"
+      />
+      {/* Golden seedpod stamen glow peeking in center */}
+      <circle cx="32" cy="28" r="2.8" fill="#FDE047" />
     </svg>
   );
 }

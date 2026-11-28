@@ -14,6 +14,7 @@ import {
   Fish,
   Flame,
   Gamepad2,
+  Home,
   Lightbulb,
   LightbulbOff,
   Move,
@@ -353,6 +354,21 @@ interface WorldCanvasProps {
   onOpenFurnitureDisplay: (furnitureId: string) => void;
   onStartAnnaTour: () => void;
   claimableLevelGiftsCount?: number;
+  homeHostId?: string | null;
+  isVisitingHome?: boolean;
+  visitingHomeOwnerName?: string | null;
+  visitingHomeEnvState?: {
+    houseLightsOn: boolean;
+    openDoors: Record<string, boolean>;
+    lampStates: Record<string, boolean>;
+  } | null;
+  onLeaveVisitedHome?: () => void;
+  onInvitePlayerToHome?: (target: OnlinePlayerMeta) => {ok: boolean; message: string};
+  onOwnerHouseEnvChange?: (env: {
+    houseLightsOn: boolean;
+    openDoors: Record<string, boolean>;
+    lampStates: Record<string, boolean>;
+  }) => void;
   onSendPlayerGift?: (
     target: OnlinePlayerMeta,
     currency: 'coins' | 'coinGame',
@@ -1441,6 +1457,13 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
   onOpenFurnitureDisplay,
   onStartAnnaTour,
   claimableLevelGiftsCount = 0,
+  homeHostId = null,
+  isVisitingHome = false,
+  visitingHomeOwnerName = null,
+  visitingHomeEnvState = null,
+  onLeaveVisitedHome,
+  onInvitePlayerToHome,
+  onOwnerHouseEnvChange,
   onSendPlayerGift,
 }) => {
   const mountRef = useRef<HTMLDivElement | null>(null);
@@ -1572,6 +1595,9 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
     carriedPetId,
     equippedFoodId,
     tourCameraTarget,
+    homeHostId,
+    isVisitingHome,
+    visitingHomeEnvState,
   });
   stateRef.current = {
     zone,
@@ -1600,6 +1626,9 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
     carriedPetId,
     equippedFoodId,
     tourCameraTarget,
+    homeHostId,
+    isVisitingHome,
+    visitingHomeEnvState,
   };
 
   const callbacksRef = useRef({
@@ -1659,6 +1688,8 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
     onOpenVendingMachine,
     onOpenFurnitureDisplay,
     onStartAnnaTour,
+    onInvitePlayerToHome,
+    onOwnerHouseEnvChange,
     onSendPlayerGift,
   });
   callbacksRef.current = {
@@ -1718,6 +1749,8 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
     onOpenVendingMachine,
     onOpenFurnitureDisplay,
     onStartAnnaTour,
+    onInvitePlayerToHome,
+    onOwnerHouseEnvChange,
     onSendPlayerGift,
   };
 
@@ -1890,7 +1923,26 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
     editFurnitureMode,
     placedFarmDecor,
     editFarmDecorMode,
+    homeHostId,
+    isVisitingHome,
   ]);
+
+  useEffect(() => {
+    if (zone !== 'home' || !isVisitingHome || !visitingHomeEnvState) return;
+    houseLightsOnRef.current = visitingHomeEnvState.houseLightsOn;
+    setHouseLightsOn(visitingHomeEnvState.houseLightsOn);
+    activeSubzoneRef.current?.setHouseLightsOn?.(visitingHomeEnvState.houseLightsOn);
+    lampStatesRef.current = {...visitingHomeEnvState.lampStates};
+    for (const [lampId, on] of Object.entries(visitingHomeEnvState.lampStates)) {
+      activeSubzoneRef.current?.setLampOn?.(lampId, on);
+    }
+    openDoorsRef.current = {...visitingHomeEnvState.openDoors};
+    for (const door of activeDoorsRef.current) {
+      if (door.id in visitingHomeEnvState.openDoors) {
+        door.setOpen(Boolean(visitingHomeEnvState.openDoors[door.id]));
+      }
+    }
+  }, [zone, isVisitingHome, visitingHomeEnvState]);
 
   useEffect(() => {
     if (isBoatingRef.current) return;
@@ -2158,6 +2210,181 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
     };
     syncMountRigTriggerRef.current = syncMountRig;
     syncMountRig(stateRef.current.ownedMounts.activeMountId);
+
+    // === SMOOTH PINK SMOKE TRAIL FOR RANK S DONG THAP LOTUS MOUNT ===
+    const pinkSmokeCanvas = document.createElement('canvas');
+    pinkSmokeCanvas.width = 128;
+    pinkSmokeCanvas.height = 128;
+    const pinkSmokeCtx = pinkSmokeCanvas.getContext('2d');
+    if (pinkSmokeCtx) {
+      const grad = pinkSmokeCtx.createRadialGradient(64, 64, 4, 64, 64, 62);
+      grad.addColorStop(0, 'rgba(255, 244, 251, 0.94)');
+      grad.addColorStop(0.32, 'rgba(255, 168, 218, 0.72)');
+      grad.addColorStop(0.68, 'rgba(255, 114, 194, 0.26)');
+      grad.addColorStop(1, 'rgba(255, 114, 194, 0)');
+      pinkSmokeCtx.fillStyle = grad;
+      pinkSmokeCtx.fillRect(0, 0, 128, 128);
+    }
+    const pinkSmokeTex = new THREE.CanvasTexture(pinkSmokeCanvas);
+    pinkSmokeTex.colorSpace = THREE.SRGBColorSpace;
+    pinkSmokeTex.needsUpdate = true;
+
+    interface PinkSmokeParticle {
+      sprite: THREE.Sprite;
+      mat: THREE.SpriteMaterial;
+      active: boolean;
+      age: number;
+      maxAge: number;
+      vx: number;
+      vy: number;
+      vz: number;
+      startScale: number;
+      endScale: number;
+      baseOpacity: number;
+    }
+    const PINK_SMOKE_POOL_SIZE = 110;
+    const pinkSmokePool: PinkSmokeParticle[] = [];
+    for (let i = 0; i < PINK_SMOKE_POOL_SIZE; i++) {
+      const mat = new THREE.SpriteMaterial({
+        map: pinkSmokeTex,
+        transparent: true,
+        opacity: 0,
+        depthWrite: false,
+        blending: THREE.NormalBlending,
+      });
+      const sprite = new THREE.Sprite(mat);
+      sprite.visible = false;
+      sprite.renderOrder = 5;
+      scene.add(sprite);
+      pinkSmokePool.push({
+        sprite,
+        mat,
+        active: false,
+        age: 0,
+        maxAge: 0.7,
+        vx: 0,
+        vy: 0,
+        vz: 0,
+        startScale: 0.36,
+        endScale: 1.15,
+        baseOpacity: 0.56,
+      });
+    }
+    let pinkSmokeCursor = 0;
+    let lastLocalSmokePos: {x: number; y: number; z: number; has: boolean} = {
+      x: 0,
+      y: 0,
+      z: 0,
+      has: false,
+    };
+    const lastRemoteSmokePos = new Map<string, {x: number; y: number; z: number}>();
+
+    const spawnPinkSmokePuff = (
+      wx: number,
+      wy: number,
+      wz: number,
+      vx: number,
+      vy: number,
+      vz: number,
+      startScale = 0.38,
+      endScale = 1.18,
+      baseOpacity = 0.56,
+      maxAge = 0.72,
+    ) => {
+      const p = pinkSmokePool[pinkSmokeCursor];
+      pinkSmokeCursor = (pinkSmokeCursor + 1) % PINK_SMOKE_POOL_SIZE;
+      p.active = true;
+      p.age = 0;
+      p.maxAge = maxAge;
+      p.vx = vx;
+      p.vy = vy;
+      p.vz = vz;
+      p.startScale = startScale;
+      p.endScale = endScale;
+      p.baseOpacity = baseOpacity;
+      p.sprite.position.set(wx, wy, wz);
+      p.sprite.scale.set(startScale, startScale, 1);
+      p.mat.opacity = baseOpacity;
+      p.sprite.visible = true;
+    };
+
+    const emitSmokeRibbon = (
+      prev: {x: number; y: number; z: number} | undefined,
+      curX: number,
+      curY: number,
+      curZ: number,
+      rotY: number,
+      speed: number,
+    ): {x: number; y: number; z: number} => {
+      const backX = -Math.sin(rotY);
+      const backZ = -Math.cos(rotY);
+      const emitX = curX + backX * 0.48;
+      const emitY = curY + 0.96;
+      const emitZ = curZ + backZ * 0.48;
+      if (!prev) {
+        spawnPinkSmokePuff(
+          emitX,
+          emitY,
+          emitZ,
+          backX * 0.45,
+          0.18,
+          backZ * 0.45,
+          0.38,
+          1.12,
+          0.54,
+          0.68,
+        );
+        return {x: emitX, y: emitY, z: emitZ};
+      }
+      const dist = Math.hypot(emitX - prev.x, emitY - prev.y, emitZ - prev.z);
+      if (dist < 0.16) return prev;
+      const steps = Math.min(4, Math.max(1, Math.floor(dist / 0.17)));
+      const spdFactor = THREE.MathUtils.clamp(speed / 12, 0.35, 1.2);
+      for (let s = 1; s <= steps; s++) {
+        const t = s / steps;
+        const jx = (Math.random() - 0.5) * 0.12;
+        const jy = (Math.random() - 0.5) * 0.08;
+        const jz = (Math.random() - 0.5) * 0.12;
+        spawnPinkSmokePuff(
+          THREE.MathUtils.lerp(prev.x, emitX, t) + jx,
+          THREE.MathUtils.lerp(prev.y, emitY, t) + jy,
+          THREE.MathUtils.lerp(prev.z, emitZ, t) + jz,
+          backX * (0.35 + spdFactor * 0.35) + (Math.random() - 0.5) * 0.14,
+          0.16 + Math.random() * 0.14,
+          backZ * (0.35 + spdFactor * 0.35) + (Math.random() - 0.5) * 0.14,
+          0.34 + Math.random() * 0.08,
+          1.08 + spdFactor * 0.35,
+          0.52 + spdFactor * 0.12,
+          0.66 + Math.random() * 0.14,
+        );
+      }
+      return {x: emitX, y: emitY, z: emitZ};
+    };
+
+    const updatePinkSmokeTrail = (dt: number) => {
+      for (let i = 0; i < PINK_SMOKE_POOL_SIZE; i++) {
+        const p = pinkSmokePool[i];
+        if (!p.active) continue;
+        p.age += dt;
+        if (p.age >= p.maxAge) {
+          p.active = false;
+          p.sprite.visible = false;
+          p.mat.opacity = 0;
+          continue;
+        }
+        const t = p.age / p.maxAge;
+        p.sprite.position.x += p.vx * dt;
+        p.sprite.position.y += p.vy * dt;
+        p.sprite.position.z += p.vz * dt;
+        p.vx *= Math.max(0, 1 - dt * 1.8);
+        p.vz *= Math.max(0, 1 - dt * 1.8);
+        const sc = THREE.MathUtils.lerp(p.startScale, p.endScale, Math.pow(t, 0.72));
+        p.sprite.scale.set(sc, sc, 1);
+        const fadeIn = Math.min(1, t / 0.12);
+        const fadeOut = Math.pow(Math.max(0, 1 - t), 1.65);
+        p.mat.opacity = p.baseOpacity * fadeIn * fadeOut;
+      }
+    };
 
     let playPetTimer = 0;
     let happyActionTimer = 0;
@@ -2721,6 +2948,15 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
       return el;
     };
 
+    const canSeeRemoteInCurrentZone = (zNow: ZoneId, ent: RemotePlayerEntity): boolean => {
+      if (!ent.hasInitialPose || ent.meta.zone !== zNow) return false;
+      if (zNow === 'home') {
+        const myHost = stateRef.current.homeHostId;
+        return Boolean(myHost && ent.meta.homeHostId === myHost);
+      }
+      return isPublicMultiplayerZone(zNow);
+    };
+
     const refreshClickTargetsWithPet = () => {
       const base = activeTown
         ? [...activeTown.clickTargets, playerProxy]
@@ -2730,11 +2966,10 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
       if (petCompanion.proxy) {
         base.push(petCompanion.proxy);
       }
-      if (isPublicMultiplayerZone(stateRef.current.zone)) {
-        for (const ent of remoteEntities.values()) {
-          if (ent.visibleInZone) {
-            base.push(ent.clickProxy);
-          }
+      const zNow = stateRef.current.zone;
+      for (const ent of remoteEntities.values()) {
+        if (canSeeRemoteInCurrentZone(zNow, ent) && ent.visibleInZone) {
+          base.push(ent.clickProxy);
         }
       }
       currentClickTargets = base;
@@ -2940,7 +3175,11 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
     const applyRemotePosePacket = (pkt: OnlinePlayerPosePacket) => {
       const ent = remoteEntities.get(pkt.id);
       if (!ent) return;
-      ent.meta = {...ent.meta, zone: pkt.zone};
+      ent.meta = {
+        ...ent.meta,
+        zone: pkt.zone,
+        ...(pkt.homeHostId !== undefined ? {homeHostId: pkt.homeHostId} : {}),
+      };
       ent.vx = pkt.vx;
       ent.vy = pkt.vy;
       ent.vz = pkt.vz;
@@ -3158,6 +3397,7 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
       }
     };
 
+    let lastActionMoodBoostAt = 0;
     triggerPlayerActionRef.current = (actionId: ActionId) => {
       const def = PLAYER_ACTION_CATALOG[actionId];
       if (!def) return;
@@ -3201,6 +3441,14 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
       happyActionTimer = def.durationSec;
       playerPos.pose = 'happy_jump';
       soundFX.sparkle();
+      const nowAt = performance.now();
+      if (nowAt - lastActionMoodBoostAt >= 4000) {
+        lastActionMoodBoostAt = nowAt;
+        callbacksRef.current.onBoostMood();
+        showBubble(`${def.name}! (+Vui)`);
+      } else {
+        showBubble(def.name);
+      }
     };
 
     const selectionRing = new THREE.Mesh(
@@ -3396,11 +3644,20 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
         controls.minPolarAngle = z === 'island' ? Math.PI * 0.12 : Math.PI * 0.16;
         controls.maxPolarAngle =
           z === 'island' ? Math.PI * 0.62 : z === 'mall' ? Math.PI * 0.48 : Math.PI * 0.45;
+        if (z === 'home' && stateRef.current.isVisitingHome && stateRef.current.visitingHomeEnvState) {
+          houseLightsOnRef.current = stateRef.current.visitingHomeEnvState.houseLightsOn;
+          setHouseLightsOn(stateRef.current.visitingHomeEnvState.houseLightsOn);
+          openDoorsRef.current = {...stateRef.current.visitingHomeEnvState.openDoors};
+          lampStatesRef.current = {...stateRef.current.visitingHomeEnvState.lampStates};
+        }
         activeSubzone = buildSubzoneScene(z, {
           plots: pl,
           fishingState: legacyFs,
           placedFurniture: z === 'home' ? pf : undefined,
-          editFurnitureMode: z === 'home' ? stateRef.current.editFurnitureMode : undefined,
+          editFurnitureMode:
+            z === 'home' && !stateRef.current.isVisitingHome
+              ? stateRef.current.editFurnitureMode
+              : undefined,
           placedFarmDecor: z === 'garden' ? stateRef.current.placedFarmDecor : undefined,
           editFarmDecorMode: z === 'garden' ? stateRef.current.editFarmDecorMode : undefined,
           openDoors: z === 'home' ? openDoorsRef.current : undefined,
@@ -4796,7 +5053,7 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
 
           if (kind === 'remote_player' && typeof data.playerId === 'string') {
             const ent = remoteEntities.get(data.playerId);
-            if (ent && ent.visibleInZone && isPublicMultiplayerZone(stateRef.current.zone)) {
+            if (ent && ent.visibleInZone && canSeeRemoteInCurrentZone(stateRef.current.zone, ent)) {
               soundFX.tap();
               selectedRemoteRef.current = {playerId: ent.id};
               const cw = container?.clientWidth || window.innerWidth || 800;
@@ -5049,6 +5306,11 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
           }
 
           if (kind === 'wardrobe') {
+            if (stateRef.current.isVisitingHome) {
+              soundFX.tap();
+              showBubble('Bạn đang thăm nhà — chỉ xem đồ decor thôi nhé!');
+              return;
+            }
             soundFX.tap();
             startWalkTo(data.tx as number, data.tz as number, 'idle', undefined, () => {
               soundFX.sparkle();
@@ -5058,6 +5320,11 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
           }
 
           if (kind === 'microwave') {
+            if (stateRef.current.isVisitingHome) {
+              soundFX.tap();
+              showBubble('Bạn đang thăm nhà — chỉ xem đồ decor thôi nhé!');
+              return;
+            }
             soundFX.tap();
             startWalkTo(data.tx as number, data.tz as number, 'idle', undefined, () => {
               soundFX.sparkle();
@@ -5067,6 +5334,11 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
           }
 
           if (kind === 'mini_oven') {
+            if (stateRef.current.isVisitingHome) {
+              soundFX.tap();
+              showBubble('Bạn đang thăm nhà — chỉ xem đồ decor thôi nhé!');
+              return;
+            }
             soundFX.tap();
             startWalkTo(data.tx as number, data.tz as number, 'idle', undefined, () => {
               soundFX.sparkle();
@@ -5153,6 +5425,11 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
           }
 
           if (kind === 'lamp') {
+            if (stateRef.current.isVisitingHome) {
+              soundFX.tap();
+              showBubble('Bạn đang thăm nhà — chỉ xem đồ decor thôi nhé!');
+              return;
+            }
             const fid = data.furnitureId as string;
             const label = (data.label as string) || 'Đèn';
             const doToggleLamp = () => {
@@ -5166,6 +5443,11 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
                 nearbyLampKeyRef.current = `${matched.id}:${nextOn}`;
                 setNearbyLamp({...matched, isOn: nextOn});
               }
+              callbacksRef.current.onOwnerHouseEnvChange?.({
+                houseLightsOn: houseLightsOnRef.current,
+                openDoors: {...openDoorsRef.current},
+                lampStates: {...lampStatesRef.current},
+              });
               soundFX.tap();
               showBubble(nextOn ? `Đã bật ${label}!` : `Đã tắt ${label}.`);
             };
@@ -5472,6 +5754,11 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
             kind === 'aquarium_display' ||
             kind === 'insect_display'
           ) {
+            if (stateRef.current.isVisitingHome) {
+              soundFX.tap();
+              showBubble('Bạn đang thăm nhà — chỉ xem đồ trưng bày thôi nhé!');
+              return;
+            }
             soundFX.tap();
             const furnId = data.furnitureId as string;
             startWalkTo(data.tx as number, data.tz as number, 'idle', undefined, () => {
@@ -5547,14 +5834,24 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
             const doorId = data.doorId as string;
             const door = activeDoorsRef.current.find((d) => d.id === doorId);
             if (door) {
-              const dist = Math.hypot(playerPos.x - door.x, playerPos.z - door.z);
-              if (dist < 2.65) {
+              const toggleDoorNow = () => {
                 const nextOpen = !door.isOpen;
                 door.setOpen(nextOpen);
                 openDoorsRef.current[door.id] = nextOpen;
+                if (!stateRef.current.isVisitingHome) {
+                  callbacksRef.current.onOwnerHouseEnvChange?.({
+                    houseLightsOn: houseLightsOnRef.current,
+                    openDoors: {...openDoorsRef.current},
+                    lampStates: {...lampStatesRef.current},
+                  });
+                }
                 soundFX.enterDoor();
                 nearbyDoorKeyRef.current = `${door.id}:${nextOpen}`;
                 setNearbyDoor({id: door.id, label: door.label, isOpen: nextOpen});
+              };
+              const dist = Math.hypot(playerPos.x - door.x, playerPos.z - door.z);
+              if (dist < 2.65) {
+                toggleDoorNow();
               } else {
                 soundFX.tap();
                 const dx = playerPos.x - door.x;
@@ -5565,14 +5862,7 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
                   door.z + (dz / len) * 1.15,
                   'idle',
                   undefined,
-                  () => {
-                    const nextOpen = !door.isOpen;
-                    door.setOpen(nextOpen);
-                    openDoorsRef.current[door.id] = nextOpen;
-                    soundFX.enterDoor();
-                    nearbyDoorKeyRef.current = `${door.id}:${nextOpen}`;
-                    setNearbyDoor({id: door.id, label: door.label, isOpen: nextOpen});
-                  },
+                  toggleDoorNow,
                 );
               }
             }
@@ -8791,6 +9081,25 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
         mountRig.lotusPivot.position.copy(_lotusHandWorldVec);
       }
 
+      if (
+        ridingMountActive &&
+        curMountDef?.kind === 'dong_thap_lotus' &&
+        moveHorizSpeed > 0.25 &&
+        prevSentZone === z
+      ) {
+        const nextSmoke = emitSmokeRibbon(
+          lastLocalSmokePos.has ? lastLocalSmokePos : undefined,
+          playerRig.root.position.x,
+          playerRig.root.position.y,
+          playerRig.root.position.z,
+          playerRig.root.rotation.y,
+          moveHorizSpeed,
+        );
+        lastLocalSmokePos = {...nextSmoke, has: true};
+      } else {
+        lastLocalSmokePos.has = false;
+      }
+
       // Keep walking orbit pet cleanly grounded on hills, plaza, Skydeck, or elevator floor
       if (playerRig.heldPetRig && PET_CATALOG[playerRig.heldPetRig.speciesId].moveType === 'walk') {
         let petGy = 0.02;
@@ -9131,7 +9440,10 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
         prevSentZ = curZ;
         prevSentZone = z;
 
-        if (isPublicMultiplayerZone(z)) {
+        const canSyncMultiplayerNow =
+          isPublicMultiplayerZone(z) || (z === 'home' && Boolean(stateRef.current.homeHostId));
+
+        if (canSyncMultiplayerNow) {
           const mallFloorNow: 1 | 2 =
             z === 'mall'
               ? mallState.floor
@@ -9142,6 +9454,7 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
           townMultiplayer.sendPose(
             {
               zone: z,
+              homeHostId: z === 'home' ? (stateRef.current.homeHostId ?? null) : null,
               x: curX,
               y: curY,
               z: curZ,
@@ -9180,12 +9493,10 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
           );
         }
 
-        const isPublicZoneNow = isPublicMultiplayerZone(z);
         let clickTargetVisibilityChanged = false;
 
         for (const ent of remoteEntities.values()) {
-          const shouldBeVisible =
-            isPublicZoneNow && ent.hasInitialPose && ent.meta.zone === z;
+          const shouldBeVisible = canSeeRemoteInCurrentZone(z, ent);
 
           if (ent.visibleInZone !== shouldBeVisible) {
             ent.visibleInZone = shouldBeVisible;
@@ -9200,6 +9511,7 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
             if (ent.petRig) ent.petRig.root.visible = false;
             if (ent.nameDom) ent.nameDom.style.display = 'none';
             if (ent.petNameDom) ent.petNameDom.style.display = 'none';
+            lastRemoteSmokePos.delete(ent.id);
             continue;
           }
 
@@ -9427,6 +9739,24 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
             ent.mountRig.lotusPivot.position.copy(_remoteLotusHandVec);
           }
 
+          if (
+            remoteMountVisible &&
+            rMountDef?.kind === 'dong_thap_lotus' &&
+            ent.speed > 0.25
+          ) {
+            const nextRS = emitSmokeRibbon(
+              lastRemoteSmokePos.get(ent.id),
+              ent.x,
+              ent.y,
+              ent.z,
+              ent.rotY,
+              ent.speed,
+            );
+            lastRemoteSmokePos.set(ent.id, nextRS);
+          } else {
+            lastRemoteSmokePos.delete(ent.id);
+          }
+
           // Remote Companion Pet interpolation + animation
           if (ent.petRig && ent.meta.companionPet) {
             ent.petRig.root.visible = true;
@@ -9480,6 +9810,7 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
         }
       }
 
+      updatePinkSmokeTrail(delta);
       renderer.render(scene, camera);
 
       // Project crisp native DOM nameplates every frame (ONLY visible on close zoom <= 14.5..17.5m)
@@ -9934,7 +10265,7 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
 
         if (selectedRemoteRef.current) {
           const ent = remoteEntities.get(selectedRemoteRef.current.playerId);
-          if (!ent || !ent.visibleInZone || !isPublicMultiplayerZone(z)) {
+          if (!ent || !ent.visibleInZone || !canSeeRemoteInCurrentZone(z, ent)) {
             selectedRemoteRef.current = null;
             setRemoteArcMenuPos(null);
           } else {
@@ -10018,6 +10349,11 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
       });
       activeTown?.dispose();
       activeSubzone?.dispose();
+      for (const p of pinkSmokePool) {
+        scene.remove(p.sprite);
+        p.mat.dispose();
+      }
+      pinkSmokeTex.dispose();
       selectionRing.geometry.dispose();
       (selectionRing.material as THREE.Material).dispose();
       envTex.dispose();
@@ -10035,16 +10371,33 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
     const nextOpen = !door.isOpen;
     door.setOpen(nextOpen);
     openDoorsRef.current[door.id] = nextOpen;
+    if (!stateRef.current.isVisitingHome) {
+      callbacksRef.current.onOwnerHouseEnvChange?.({
+        houseLightsOn: houseLightsOnRef.current,
+        openDoors: {...openDoorsRef.current},
+        lampStates: {...lampStatesRef.current},
+      });
+    }
     soundFX.enterDoor();
     nearbyDoorKeyRef.current = `${door.id}:${nextOpen}`;
     setNearbyDoor({id: door.id, label: door.label, isOpen: nextOpen});
   };
 
   const handleToggleHouseLights = () => {
+    if (stateRef.current.isVisitingHome) {
+      soundFX.tap();
+      showBubble('Bạn đang thăm nhà — chỉ xem đồ decor thôi nhé!');
+      return;
+    }
     const nextOn = !houseLightsOnRef.current;
     houseLightsOnRef.current = nextOn;
     setHouseLightsOn(nextOn);
     activeSubzoneRef.current?.setHouseLightsOn?.(nextOn);
+    callbacksRef.current.onOwnerHouseEnvChange?.({
+      houseLightsOn: nextOn,
+      openDoors: {...openDoorsRef.current},
+      lampStates: {...lampStatesRef.current},
+    });
     soundFX.tap();
     showBubble(
       nextOn
@@ -10054,10 +10407,20 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
   };
 
   const handleToggleNearbyLamp = () => {
+    if (stateRef.current.isVisitingHome) {
+      soundFX.tap();
+      showBubble('Bạn đang thăm nhà — chỉ xem đồ decor thôi nhé!');
+      return;
+    }
     if (!nearbyLamp) return;
     const nextOn = !nearbyLamp.isOn;
     lampStatesRef.current[nearbyLamp.id] = nextOn;
     activeSubzoneRef.current?.setLampOn?.(nearbyLamp.id, nextOn);
+    callbacksRef.current.onOwnerHouseEnvChange?.({
+      houseLightsOn: houseLightsOnRef.current,
+      openDoors: {...openDoorsRef.current},
+      lampStates: {...lampStatesRef.current},
+    });
     soundFX.tap();
     nearbyLampKeyRef.current = `${nearbyLamp.id}:${nextOn}`;
     setNearbyLamp({...nearbyLamp, isOn: nextOn});
@@ -10065,6 +10428,11 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
   };
 
   const handleOpenNearbyAppliance = () => {
+    if (stateRef.current.isVisitingHome) {
+      soundFX.tap();
+      showBubble('Bạn đang thăm nhà — chỉ xem đồ decor thôi nhé!');
+      return;
+    }
     if (!nearbyAppliance) return;
     if (nearbyAppliance.kind === 'microwave') {
       soundFX.sparkle();
@@ -10251,25 +10619,31 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
         )}
 
       {/* Radial Arc Menu when tapping another online player */}
-      {remoteArcMenuPos && isPublicMultiplayerZone(zone) && (
-        <RemotePlayerArcMenu
-          player={remoteArcMenuPos.player}
-          screenX={remoteArcMenuPos.x}
-          screenY={remoteArcMenuPos.y}
-          myCoins={stats.coins}
-          myCoinGame={stats.coinGame ?? 0}
-          onSendGift={(target, currency, amount) => {
-            if (callbacksRef.current.onSendPlayerGift) {
-              return callbacksRef.current.onSendPlayerGift(target, currency, amount);
+      {remoteArcMenuPos &&
+        (isPublicMultiplayerZone(zone) || (zone === 'home' && Boolean(homeHostId))) && (
+          <RemotePlayerArcMenu
+            player={remoteArcMenuPos.player}
+            screenX={remoteArcMenuPos.x}
+            screenY={remoteArcMenuPos.y}
+            myCoins={stats.coins}
+            myCoinGame={stats.coinGame ?? 0}
+            onInviteToHome={
+              !isVisitingHome && callbacksRef.current.onInvitePlayerToHome
+                ? (target) => callbacksRef.current.onInvitePlayerToHome!(target)
+                : undefined
             }
-            return {ok: false, message: 'Tính năng tặng xu chưa sẵn sàng.'};
-          }}
-          onClose={() => {
-            selectedRemoteRef.current = null;
-            setRemoteArcMenuPos(null);
-          }}
-        />
-      )}
+            onSendGift={(target, currency, amount) => {
+              if (callbacksRef.current.onSendPlayerGift) {
+                return callbacksRef.current.onSendPlayerGift(target, currency, amount);
+              }
+              return {ok: false, message: 'Tính năng tặng xu chưa sẵn sàng.'};
+            }}
+            onClose={() => {
+              selectedRemoteRef.current = null;
+              setRemoteArcMenuPos(null);
+            }}
+          />
+        )}
 
       {/* May Mall Panoramic Glass Elevator Action HUD */}
       {zone === 'town' && mallElevatorHud !== 'none' && (
@@ -10477,10 +10851,11 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
           );
         })()}
 
-      {/* Compact Top-Left Held Food/Drink Quick-Eat Pill & Low-Hunger (<5%) Speed Warning */}
+      {/* Compact Top-Left Held Food/Drink Quick-Eat Pill & Low-Health / Low-Energy Warnings */}
       {!isEditingAny &&
         ((equippedFoodId && (bbqFoods[equippedFoodId] ?? 0) > 0) ||
-          (stats.hunger ?? 100) < HUNGER_HUNGRY_THRESHOLD) && (
+          (stats.hunger ?? 100) < HUNGER_HUNGRY_THRESHOLD ||
+          stats.energy < 20) && (
           <div className="phone-ui absolute top-[62px] left-2.5 z-30 flex max-w-[calc(100vw-20px)] flex-col items-start gap-1.5">
             {equippedFoodId && (bbqFoods[equippedFoodId] ?? 0) > 0 && (() => {
               const heldDef = BBQ_FOOD_CATALOG[equippedFoodId];
@@ -10525,8 +10900,17 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
                 <Utensils className="h-3.5 w-3.5 shrink-0" />
                 <span>
                   {(stats.hunger ?? 100) < HUNGER_NEAR_EMPTY_THRESHOLD
-                    ? `Đói gần cạn (${Math.round(stats.hunger ?? 0)}%) · Đi chậm! Hãy mở Túi đồ ăn thức ăn`
-                    : `Đang đói (${Math.round(stats.hunger ?? 0)}%) · Đi chậm`}
+                    ? `Sức khỏe yếu (${Math.round(stats.hunger ?? 0)}%) · Đi chậm! Hãy mở Túi ăn uống`
+                    : `Sức khỏe thấp (${Math.round(stats.hunger ?? 0)}%) · Cần ăn uống`}
+                </span>
+              </div>
+            )}
+
+            {stats.energy < 20 && (
+              <div className="anim-pop flex max-w-full items-center gap-1.5 rounded-xl border border-[#5483A8] bg-[#EEF7FF]/95 px-2.5 py-1 text-[11px] leading-snug font-extrabold text-[#1E4F75] shadow-md">
+                <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#2E7EB8]" />
+                <span>
+                  Buồn ngủ ({Math.round(stats.energy)}%) · Về nhà ngủ giường để hồi Năng lượng
                 </span>
               </div>
             )}
@@ -10560,8 +10944,30 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
         </button>
       )}
 
-      {/* Compact collapsible top-right arrow toolbar inside House */}
-      {zone === 'home' && (
+      {/* Visitor Banner or Collapsible Top-Right Tools inside House */}
+      {zone === 'home' && isVisitingHome && (
+        <div className="phone-ui absolute top-2.5 right-2.5 z-30 flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5 rounded-xl border-2 border-[#FF85B3] bg-[#FFF2F7]/95 px-2.5 py-1 text-[11px] font-extrabold text-[#6E2646] shadow-md">
+            <Home className="h-3.5 w-3.5 shrink-0 text-[#E04F8D]" />
+            <span className="max-w-[155px] truncate">
+              Thăm nhà {visitingHomeOwnerName || 'Bạn'} · Chỉ xem
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              soundFX.tap();
+              onLeaveVisitedHome?.();
+            }}
+            className="flex min-h-[30px] items-center gap-1 rounded-xl border-2 border-[#B95D3B] bg-[#DF7B57] px-2.5 py-1 text-[11px] font-black text-white shadow-md transition-transform active:scale-95"
+          >
+            <DoorOpen className="h-3.5 w-3.5" />
+            <span>Rời nhà</span>
+          </button>
+        </div>
+      )}
+
+      {zone === 'home' && !isVisitingHome && (
         <div className="absolute top-2.5 right-2.5 z-30 flex items-center gap-1.5">
           {(homeToolsOpen || editFurnitureMode) && (
             <div className="anim-pop flex items-center gap-1.5">
@@ -10708,64 +11114,66 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
       )}
 
       {/* Proximity Door, Lamp & Kitchen Appliance Controls inside House */}
-      {zone === 'home' && !editFurnitureMode && (nearbyDoor || nearbyLamp || nearbyAppliance) && (
-        <div className="phone-ui absolute bottom-5 left-1/2 z-30 flex -translate-x-1/2 flex-wrap items-center justify-center gap-2">
-          {nearbyAppliance && (
-            <button
-              type="button"
-              onClick={handleOpenNearbyAppliance}
-              className="anim-pop flex min-h-[42px] items-center gap-2 rounded-2xl border-2 border-[#C8642E] bg-[#FFF2E5] px-4 py-2 text-xs font-extrabold text-[#6E2D12] shadow-lg transition-transform hover:scale-105 active:scale-95"
-            >
-              {nearbyAppliance.kind === 'mini_oven' ? (
-                <Flame className="h-4 w-4 text-[#D97736]" />
-              ) : (
-                <ChefHat className="h-4 w-4 text-[#3D8BAE]" />
-              )}
-              <span>
-                {nearbyAppliance.kind === 'kitchen_counter'
-                  ? 'Nấu ăn'
-                  : `Nấu ăn · ${nearbyAppliance.name}`}
-              </span>
-            </button>
-          )}
+      {zone === 'home' &&
+        !editFurnitureMode &&
+        (nearbyDoor || (!isVisitingHome && (nearbyLamp || nearbyAppliance))) && (
+          <div className="phone-ui absolute bottom-5 left-1/2 z-30 flex -translate-x-1/2 flex-wrap items-center justify-center gap-2">
+            {!isVisitingHome && nearbyAppliance && (
+              <button
+                type="button"
+                onClick={handleOpenNearbyAppliance}
+                className="anim-pop flex min-h-[42px] items-center gap-2 rounded-2xl border-2 border-[#C8642E] bg-[#FFF2E5] px-4 py-2 text-xs font-extrabold text-[#6E2D12] shadow-lg transition-transform hover:scale-105 active:scale-95"
+              >
+                {nearbyAppliance.kind === 'mini_oven' ? (
+                  <Flame className="h-4 w-4 text-[#D97736]" />
+                ) : (
+                  <ChefHat className="h-4 w-4 text-[#3D8BAE]" />
+                )}
+                <span>
+                  {nearbyAppliance.kind === 'kitchen_counter'
+                    ? 'Nấu ăn'
+                    : `Nấu ăn · ${nearbyAppliance.name}`}
+                </span>
+              </button>
+            )}
 
-          {nearbyLamp && (
-            <button
-              type="button"
-              onClick={handleToggleNearbyLamp}
-              className={`anim-pop flex min-h-[42px] items-center gap-2 rounded-2xl border-2 px-4 py-2 text-xs font-bold shadow-lg transition-transform active:scale-95 ${
-                nearbyLamp.isOn
-                  ? 'border-[#C9963B] bg-[#FFF8EB] text-[#4A3525]'
-                  : 'border-[#5F7396] bg-[#24324E] text-[#FFE8A3]'
-              }`}
-            >
-              {nearbyLamp.isOn ? (
-                <LightbulbOff className="h-4 w-4 text-[#C26A38]" />
-              ) : (
-                <Lightbulb className="h-4 w-4 text-[#FFD166]" />
-              )}
-              <span>{nearbyLamp.isOn ? `Tắt ${nearbyLamp.name}` : `Bật ${nearbyLamp.name}`}</span>
-            </button>
-          )}
+            {!isVisitingHome && nearbyLamp && (
+              <button
+                type="button"
+                onClick={handleToggleNearbyLamp}
+                className={`anim-pop flex min-h-[42px] items-center gap-2 rounded-2xl border-2 px-4 py-2 text-xs font-bold shadow-lg transition-transform active:scale-95 ${
+                  nearbyLamp.isOn
+                    ? 'border-[#C9963B] bg-[#FFF8EB] text-[#4A3525]'
+                    : 'border-[#5F7396] bg-[#24324E] text-[#FFE8A3]'
+                }`}
+              >
+                {nearbyLamp.isOn ? (
+                  <LightbulbOff className="h-4 w-4 text-[#C26A38]" />
+                ) : (
+                  <Lightbulb className="h-4 w-4 text-[#FFD166]" />
+                )}
+                <span>{nearbyLamp.isOn ? `Tắt ${nearbyLamp.name}` : `Bật ${nearbyLamp.name}`}</span>
+              </button>
+            )}
 
-          {nearbyDoor && (
-            <button
-              type="button"
-              onClick={handleToggleNearbyDoor}
-              className="anim-pop flex min-h-[42px] items-center gap-2 rounded-2xl border-2 border-[#7A5230] bg-[#FFF8EB] px-4 py-2 text-xs font-bold text-[#4A3525] shadow-lg transition-transform active:scale-95"
-            >
-              {nearbyDoor.isOpen ? (
-                <DoorClosed className="h-4 w-4 text-[#B95D3B]" />
-              ) : (
-                <DoorOpen className="h-4 w-4 text-[#4B8A66]" />
-              )}
-              <span>
-                {nearbyDoor.isOpen ? `Đóng ${nearbyDoor.label}` : `Mở ${nearbyDoor.label}`}
-              </span>
-            </button>
-          )}
-        </div>
-      )}
+            {nearbyDoor && (
+              <button
+                type="button"
+                onClick={handleToggleNearbyDoor}
+                className="anim-pop flex min-h-[42px] items-center gap-2 rounded-2xl border-2 border-[#7A5230] bg-[#FFF8EB] px-4 py-2 text-xs font-bold text-[#4A3525] shadow-lg transition-transform active:scale-95"
+              >
+                {nearbyDoor.isOpen ? (
+                  <DoorClosed className="h-4 w-4 text-[#B95D3B]" />
+                ) : (
+                  <DoorOpen className="h-4 w-4 text-[#4B8A66]" />
+                )}
+                <span>
+                  {nearbyDoor.isOpen ? `Đóng ${nearbyDoor.label}` : `Mở ${nearbyDoor.label}`}
+                </span>
+              </button>
+            )}
+          </div>
+        )}
 
       {/* Proximity Actions beside Pond in Garden (Scatter Feed + River Fishing) */}
       {zone === 'garden' && nearPond && !editFarmDecorMode && (

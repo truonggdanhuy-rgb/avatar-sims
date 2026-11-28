@@ -6,8 +6,12 @@ import {
   StarterCharacterOption,
 } from '../../data/avatarCatalog';
 import {AvatarConfig} from '../../types/game';
-import {AccountSavePreview, decodeAccountTransferCode} from '../../utils/accountSave';
-import {finalizePlayerName, sanitizePlayerNameInput} from '../../utils/playerName';
+import {
+  AccountSavePreview,
+  decodeAccountTransferCode,
+  finalizePlayerName,
+  sanitizePlayerNameInput,
+} from '../../utils/accountSave';
 import {soundFX} from '../../utils/sound';
 import {AvatarPreview3D} from '../AvatarPreview3D';
 

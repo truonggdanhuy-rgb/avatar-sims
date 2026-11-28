@@ -4,7 +4,7 @@ import {
   getFarmItemCount,
   getFarmItemName,
 } from '../../data/farmCatalog';
-import {computeFarmOrderExp} from '../../data/levelCatalog';
+import {computeFarmOrderExp} from '../../data/progressionCatalog';
 import {FarmInventory, FarmOrder} from '../../types/game';
 import {soundFX} from '../../utils/sound';
 import {FarmItemIcon} from '../FarmItemIcon';

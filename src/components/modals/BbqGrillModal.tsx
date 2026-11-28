@@ -80,7 +80,7 @@ export const BbqGrillModal: React.FC<BbqGrillModalProps> = ({
             <div>
               <h2 className="text-base font-black tracking-tight">Lò Nướng BBQ Cắm Trại</h2>
               <p className="text-[11px] font-bold text-amber-100">
-                Chế biến đồ ăn cầm tay · Hồi +20% đến +30% Độ no tùy món
+                Chế biến đồ ăn cầm tay · Hồi +20% đến +30% Sức khỏe tùy món
               </p>
             </div>
           </div>
@@ -109,7 +109,7 @@ export const BbqGrillModal: React.FC<BbqGrillModalProps> = ({
           <div className="flex items-center justify-between rounded-2xl border border-[#E7D4B6] bg-white px-3.5 py-2.5 text-xs font-bold">
             <div className="flex items-center gap-2">
               <UtensilsCrossed className="h-4 w-4 text-[#C9632B]" />
-              <span>Độ no hiện tại:</span>
+              <span>Sức khỏe hiện tại:</span>
               <span className="font-black text-[#B8571D] tabular-nums">{Math.round(hunger)}%</span>
             </div>
             <button
@@ -151,7 +151,7 @@ export const BbqGrillModal: React.FC<BbqGrillModalProps> = ({
                       </p>
                       <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[10px] font-extrabold">
                         <span className="rounded-md bg-[#E8F6EC] px-2 py-0.5 text-[#286F40]">
-                          +{food.hungerRestore}% Độ no
+                          +{food.hungerRestore}% Sức khỏe
                         </span>
                         <span className="rounded-md bg-[#EAF3FA] px-2 py-0.5 text-[#27608B]">
                           Cầm tay 3D

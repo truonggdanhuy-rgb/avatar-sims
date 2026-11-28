@@ -1310,39 +1310,45 @@ function createDongThapPetalGeometry(
   maxWidth: number,
   cupDepth: number,
   outwardCurl: number,
-  baseColorHex: string,
-  tipColorHex: string,
+  centerColorHex: string,
+  edgePinkHex: string,
+  tipPinkHex = edgePinkHex,
 ): THREE.BufferGeometry {
-  const segU = 10;
-  const segV = 14;
+  const segU = 12;
+  const segV = 16;
   const positions: number[] = [];
   const colors: number[] = [];
   const indices: number[] = [];
-  const baseC = new THREE.Color(baseColorHex);
-  const midC = new THREE.Color(baseColorHex).lerp(new THREE.Color(tipColorHex), 0.45);
-  const tipC = new THREE.Color(tipColorHex);
+  const centerC = new THREE.Color(centerColorHex);
+  const edgeC = new THREE.Color(edgePinkHex);
+  const tipC = new THREE.Color(tipPinkHex);
+  const rowC = new THREE.Color();
   const tmpC = new THREE.Color();
 
   for (let iv = 0; iv <= segV; iv++) {
     const v = iv / segV; // 0 = base at receptacle, 1 = pointed lotus tip
-    // Graceful pointed Dong Thap lotus boat-petal width profile
-    const widthProfile = Math.sin(Math.pow(v, 0.72) * Math.PI) * (1 - 0.1 * v);
-    const halfW = maxWidth * 0.5 * Math.max(0.055, widthProfile);
+    // Plump lotus petal silhouette: broad rounded belly tapering gracefully to a soft pointed tip
+    const widthProfile =
+      Math.sin(Math.pow(v, 0.58) * Math.PI) * (1.04 - 0.08 * v);
+    const halfW = maxWidth * 0.5 * Math.max(0.06, widthProfile);
     const y = v * length;
-    // Sweeping outward blossom arch with delicate upturned petal tip
+    // Open outward arch with delicate upturned rim near the tip (not curling closed)
     const zCurve =
-      Math.sin(v * Math.PI * 0.8) * outwardCurl - Math.pow(v, 2.3) * outwardCurl * 0.42;
+      Math.sin(v * Math.PI * 0.72) * outwardCurl - Math.pow(v, 2.4) * outwardCurl * 0.25;
 
-    if (v < 0.55) {
-      tmpC.copy(baseC).lerp(midC, v / 0.55);
-    } else {
-      tmpC.copy(midC).lerp(tipC, (v - 0.55) / 0.45);
-    }
+    // Gentle pink warmth toward the tip
+    const tipBlend = Math.pow(Math.max(0, (v - 0.25) / 0.75), 1.45) * 0.55;
+    rowC.copy(centerC).lerp(tipC, tipBlend);
 
     for (let iu = 0; iu <= segU; iu++) {
       const u = (iu / segU) * 2 - 1; // -1..1 across petal width
       const x = u * halfW;
       const bowlZ = (1 - u * u) * cupDepth * Math.sin(v * Math.PI);
+      // Pearly-white glowing belly transitioning to soft sakura-pink edges & pointed tip
+      const edgeFactor = Math.pow(Math.abs(u), 1.45) * (0.35 + 0.65 * Math.sin(v * Math.PI * 0.92));
+      const tipEdgeBoost = Math.pow(v, 2.2) * 0.42;
+      const pinkAmt = Math.min(1, edgeFactor * 0.88 + tipEdgeBoost);
+      tmpC.copy(rowC).lerp(edgeC, pinkAmt);
       positions.push(x, y, zCurve + bowlZ);
       colors.push(tmpC.r, tmpC.g, tmpC.b);
     }
@@ -1388,90 +1394,90 @@ function buildDongThapLotusRig(def: MountDefinition): MountRig {
   const lotusPivot = new THREE.Group();
   root.add(lotusPivot);
 
-  const stemMat = trackMat(makeStandard('#5EC445', 0.4, 0.04));
-  const stemDarkMat = trackMat(makeStandard('#3D8E2E', 0.46, 0.04));
+  const stemMat = trackMat(makeStandard('#68D34A', 0.36, 0.04));
+  const stemDarkMat = trackMat(makeStandard('#449B31', 0.44, 0.04));
   const podGoldMat = trackMat(
     new THREE.MeshStandardMaterial({
       color: '#FDE047',
       emissive: '#F59E0B',
-      emissiveIntensity: 0.5,
+      emissiveIntensity: 0.55,
       roughness: 0.24,
-      metalness: 0.16,
+      metalness: 0.14,
     }),
   );
   const stamenMat = trackMat(
     new THREE.MeshStandardMaterial({
       color: '#FFFBEB',
       emissive: '#FBBF24',
-      emissiveIntensity: 0.68,
+      emissiveIntensity: 0.72,
       roughness: 0.22,
     }),
   );
 
-  // Longer, gracefully arched green lotus stem held cleanly in hand (0,0,0) rising to giant flower at y = 1.15
+  // Graceful curved bright-green lotus stem held in hand rising to giant blooming blossom
   const stemCurve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(0.018, -0.34, 0.022),
+    new THREE.Vector3(0.018, -0.34, 0.024),
     new THREE.Vector3(0, 0, 0),
-    new THREE.Vector3(0.022, 0.56, -0.032),
-    new THREE.Vector3(0.028, 1.15, -0.045),
+    new THREE.Vector3(0.022, 0.58, -0.03),
+    new THREE.Vector3(0.03, 1.18, -0.048),
   ]);
   const stemMesh = new THREE.Mesh(
-    trackGeo(new THREE.TubeGeometry(stemCurve, 26, 0.023, 12, false)),
+    trackGeo(new THREE.TubeGeometry(stemCurve, 26, 0.022, 12, false)),
     stemMat,
   );
-  const stemTipCap = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(0.023, 8, 8)), stemDarkMat);
-  stemTipCap.position.set(0.018, -0.34, 0.022);
+  const stemTipCap = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(0.022, 8, 8)), stemDarkMat);
+  stemTipCap.position.set(0.018, -0.34, 0.024);
   const stemCollar = new THREE.Mesh(
-    trackGeo(new THREE.CylinderGeometry(0.034, 0.025, 0.09, 12)),
+    trackGeo(new THREE.CylinderGeometry(0.032, 0.024, 0.08, 12)),
     stemDarkMat,
   );
   stemCollar.position.set(0.008, -0.04, 0.008);
   lotusPivot.add(stemMesh, stemTipCap, stemCollar);
 
-  // Grand Luminous Wide-Blooming Sen Dong Thap Blossom (~1.90m full span!)
+  // Grand Luminous Wide-Blooming Sen Dong Thap Blossom (~2.2m open saucer!)
   const blossomGroup = new THREE.Group();
-  blossomGroup.position.set(0.028, 1.16, -0.045);
+  blossomGroup.position.set(0.03, 1.19, -0.048);
   lotusPivot.add(blossomGroup);
 
-  // Real Pink PointLight illuminating the lotus petals, character, and nearby world!
-  const pinkGlowLight = new THREE.PointLight('#FF78C4', 1.65, 5.4, 1.7);
-  pinkGlowLight.position.set(0, 0.28, 0);
+  // Real Pink PointLight illuminating the lotus petals, character, and nearby world
+  const pinkGlowLight = new THREE.PointLight('#FF7EC8', 1.85, 6.2, 1.65);
+  pinkGlowLight.position.set(0, 0.34, 0);
   blossomGroup.add(pinkGlowLight);
 
-  // Sculpted green lotus receptacle cup & 8 wide calyx sepals
+  // Sculpted green lotus receptacle cup & calyx sepals
   const cupMesh = new THREE.Mesh(
-    trackGeo(new THREE.CylinderGeometry(0.145, 0.034, 0.145, 18)),
+    trackGeo(new THREE.CylinderGeometry(0.145, 0.032, 0.135, 18)),
     stemMat,
   );
-  cupMesh.position.y = 0.045;
+  cupMesh.position.y = 0.04;
   blossomGroup.add(cupMesh);
 
   const sepalGeo = trackGeo(
-    createDongThapPetalGeometry(0.26, 0.11, 0.022, 0.032, '#69CC4C', '#3B952C'),
+    createDongThapPetalGeometry(0.26, 0.12, 0.02, 0.04, '#7BE05B', '#3E9A2F', '#358826'),
   );
   const sepalMat = trackMat(
     new THREE.MeshStandardMaterial({
       vertexColors: true,
-      roughness: 0.42,
+      roughness: 0.4,
       side: THREE.DoubleSide,
     }),
   );
   for (let i = 0; i < 8; i++) {
     const ang = (i / 8) * Math.PI * 2;
     const sepal = new THREE.Mesh(sepalGeo, sepalMat);
-    sepal.position.set(Math.sin(ang) * 0.1, 0.08, Math.cos(ang) * 0.1);
+    sepal.position.set(Math.sin(ang) * 0.095, 0.072, Math.cos(ang) * 0.095);
     sepal.rotation.y = ang;
-    sepal.rotation.x = 1.28;
+    sepal.rotation.x = 1.38;
     blossomGroup.add(sepal);
   }
 
-  // Silky luminous sakura-pink-to-pearl-white petal materials with warm pink emissive glow
+  // Luminous pearly-white petals edged with soft sakura pink glow
   const petalOuterMat = trackMat(
     new THREE.MeshStandardMaterial({
       vertexColors: true,
-      emissive: '#FF70B8',
-      emissiveIntensity: 0.36,
-      roughness: 0.26,
+      emissive: '#FF86C8',
+      emissiveIntensity: 0.28,
+      roughness: 0.22,
       metalness: 0.02,
       side: THREE.DoubleSide,
     }),
@@ -1479,9 +1485,9 @@ function buildDongThapLotusRig(def: MountDefinition): MountRig {
   const petalMidMat = trackMat(
     new THREE.MeshStandardMaterial({
       vertexColors: true,
-      emissive: '#FF92C9',
-      emissiveIntensity: 0.38,
-      roughness: 0.24,
+      emissive: '#FFA2D6',
+      emissiveIntensity: 0.3,
+      roughness: 0.2,
       metalness: 0.02,
       side: THREE.DoubleSide,
     }),
@@ -1489,97 +1495,97 @@ function buildDongThapLotusRig(def: MountDefinition): MountRig {
   const petalInnerMat = trackMat(
     new THREE.MeshStandardMaterial({
       vertexColors: true,
-      emissive: '#FFD0E8',
-      emissiveIntensity: 0.42,
-      roughness: 0.22,
+      emissive: '#FFD6EC',
+      emissiveIntensity: 0.34,
+      roughness: 0.18,
       metalness: 0.02,
       side: THREE.DoubleSide,
     }),
   );
 
-  // Tier 1: Wide-Blooming Outer Skirt (10 grand sweeping petals spanning ~1.92m!)
+  // Tier 1: Wide-Open Sweeping Outer Saucer (10 grand plump petals spanning ~2.25m!)
   const outerGeo = trackGeo(
-    createDongThapPetalGeometry(0.88, 0.44, 0.088, 0.145, '#FFF5FA', '#FF5AA6'),
+    createDongThapPetalGeometry(0.98, 0.56, 0.092, 0.155, '#FFF8FC', '#FF66B5', '#FF55AA'),
   );
   for (let i = 0; i < 10; i++) {
     const ang = (i / 10) * Math.PI * 2;
     const petal = new THREE.Mesh(outerGeo, petalOuterMat);
-    petal.position.set(Math.sin(ang) * 0.115, 0.095, Math.cos(ang) * 0.115);
+    petal.position.set(Math.sin(ang) * 0.125, 0.085, Math.cos(ang) * 0.125);
     petal.rotation.y = ang;
-    petal.rotation.x = 1.18 + (i % 2) * 0.08;
+    petal.rotation.x = 1.32 + (i % 2) * 0.06;
     blossomGroup.add(petal);
   }
 
-  // Tier 2: Mid-Outer Blooming Crown (9 rich arched petals)
+  // Tier 2: Mid-Outer Open Crown (9 wide arched pearly-pink petals)
   const midOuterGeo = trackGeo(
-    createDongThapPetalGeometry(0.74, 0.37, 0.08, 0.115, '#FFF7FB', '#FF78B9'),
+    createDongThapPetalGeometry(0.84, 0.48, 0.086, 0.125, '#FFF9FD', '#FF7CC2', '#FF6CB8'),
   );
   for (let i = 0; i < 9; i++) {
-    const ang = (i / 9) * Math.PI * 2 + 0.19;
+    const ang = (i / 9) * Math.PI * 2 + 0.18;
     const petal = new THREE.Mesh(midOuterGeo, petalMidMat);
-    petal.position.set(Math.sin(ang) * 0.095, 0.11, Math.cos(ang) * 0.095);
+    petal.position.set(Math.sin(ang) * 0.102, 0.105, Math.cos(ang) * 0.102);
     petal.rotation.y = ang;
-    petal.rotation.x = 0.84 + (i % 2) * 0.05;
+    petal.rotation.x = 1.0 + (i % 2) * 0.05;
     blossomGroup.add(petal);
   }
 
-  // Tier 3: Mid-Inner Radiant Cup (8 cupped luminous petals)
+  // Tier 3: Mid-Inner Luminous Cup (8 cupped open petals)
   const midInnerGeo = trackGeo(
-    createDongThapPetalGeometry(0.56, 0.29, 0.072, 0.08, '#FFFAFC', '#FF9ACE'),
+    createDongThapPetalGeometry(0.66, 0.38, 0.075, 0.095, '#FFFCFE', '#FF94CE', '#FF82C4'),
   );
   for (let i = 0; i < 8; i++) {
     const ang = (i / 8) * Math.PI * 2 + 0.36;
     const petal = new THREE.Mesh(midInnerGeo, petalMidMat);
-    petal.position.set(Math.sin(ang) * 0.075, 0.125, Math.cos(ang) * 0.075);
+    petal.position.set(Math.sin(ang) * 0.082, 0.122, Math.cos(ang) * 0.082);
     petal.rotation.y = ang;
-    petal.rotation.x = 0.5;
+    petal.rotation.x = 0.7 + (i % 2) * 0.04;
     blossomGroup.add(petal);
   }
 
-  // Tier 4: Heart Crown (6 glowing pearl-pink upright cradling petals)
+  // Tier 4: Inner Open Heart Petals (6 upright flared petals framing golden heart)
   const innerGeo = trackGeo(
-    createDongThapPetalGeometry(0.39, 0.22, 0.06, 0.042, '#FFFFFF', '#FFBEDF'),
+    createDongThapPetalGeometry(0.47, 0.28, 0.06, 0.06, '#FFFFFF', '#FFB2DD', '#FF9CD3'),
   );
   for (let i = 0; i < 6; i++) {
     const ang = (i / 6) * Math.PI * 2 + 0.52;
     const petal = new THREE.Mesh(innerGeo, petalInnerMat);
-    petal.position.set(Math.sin(ang) * 0.052, 0.135, Math.cos(ang) * 0.052);
+    petal.position.set(Math.sin(ang) * 0.058, 0.135, Math.cos(ang) * 0.058);
     petal.rotation.y = ang;
-    petal.rotation.x = 0.22;
+    petal.rotation.x = 0.44;
     blossomGroup.add(petal);
   }
 
   // Ornate Golden Lotus Seedpod (Gương Sen), Seed Dots & 24 Stamen Filaments
   const seedpod = new THREE.Mesh(
-    trackGeo(new THREE.CylinderGeometry(0.105, 0.06, 0.088, 18)),
+    trackGeo(new THREE.CylinderGeometry(0.11, 0.062, 0.09, 18)),
     podGoldMat,
   );
-  seedpod.position.y = 0.175;
+  seedpod.position.y = 0.18;
   blossomGroup.add(seedpod);
 
   const seedDotGeo = trackGeo(new THREE.SphereGeometry(0.012, 6, 6));
   const seedDotMat = trackMat(makeStandard('#B45309', 0.4, 0.1));
   for (let sd = 0; sd < 7; sd++) {
-    const r = sd === 0 ? 0 : 0.058;
+    const r = sd === 0 ? 0 : 0.06;
     const a = sd === 0 ? 0 : ((sd - 1) / 6) * Math.PI * 2;
     const dot = new THREE.Mesh(seedDotGeo, seedDotMat);
-    dot.position.set(Math.sin(a) * r, 0.22, Math.cos(a) * r);
+    dot.position.set(Math.sin(a) * r, 0.225, Math.cos(a) * r);
     blossomGroup.add(dot);
   }
 
-  const filamentGeo = trackGeo(new THREE.CylinderGeometry(0.003, 0.004, 0.075, 5));
+  const filamentGeo = trackGeo(new THREE.CylinderGeometry(0.003, 0.004, 0.078, 5));
   const pollenGeo = trackGeo(new THREE.SphereGeometry(0.015, 8, 6));
   for (let s = 0; s < 24; s++) {
     const ang = (s / 24) * Math.PI * 2;
-    const r = 0.112 + (s % 2) * 0.016;
+    const r = 0.115 + (s % 2) * 0.016;
     const sx = Math.sin(ang) * r;
     const sz = Math.cos(ang) * r;
     const fil = new THREE.Mesh(filamentGeo, stamenMat);
-    fil.position.set(sx * 0.92, 0.195, sz * 0.92);
+    fil.position.set(sx * 0.92, 0.198, sz * 0.92);
     fil.rotation.y = ang;
-    fil.rotation.x = 0.32;
+    fil.rotation.x = 0.34;
     const dot = new THREE.Mesh(pollenGeo, stamenMat);
-    dot.position.set(sx, 0.228 + (s % 2) * 0.022, sz);
+    dot.position.set(sx, 0.232 + (s % 2) * 0.022, sz);
     blossomGroup.add(fil, dot);
   }
 

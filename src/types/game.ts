@@ -1153,6 +1153,7 @@ export interface OnlinePlayerMeta {
   level: number;
   joinedAt: number;
   zone: ZoneId;
+  homeHostId?: string | null;
   avatar: AvatarConfig;
   activeMountId: MountId | null;
   equippedTool: ToolId | null;
@@ -1173,6 +1174,7 @@ export interface OnlinePlayerPosePacket {
   seq: number;
   t: number;
   zone: ZoneId;
+  homeHostId?: string | null;
   x: number;
   y: number;
   z: number;
@@ -1222,5 +1224,42 @@ export interface CoinGiftEvent {
   currency: 'coins' | 'coinGame';
   amount: number;
   sentAt: number;
+}
+
+export interface HomeHouseSnapshot {
+  placedFurniture: PlacedFurniture[];
+  houseLightsOn: boolean;
+  openDoors: Record<string, boolean>;
+  lampStates: Record<string, boolean>;
+}
+
+export interface HomeInviteEvent {
+  inviteId: string;
+  fromPlayerId: string;
+  fromAccountId: string;
+  fromUsername?: string | null;
+  fromName: string;
+  toPlayerId: string;
+  toAccountId?: string;
+  toUsername?: string | null;
+  toName: string;
+  snapshot: HomeHouseSnapshot;
+  sentAt: number;
+}
+
+export interface HomeInviteReplyEvent {
+  inviteId: string;
+  fromPlayerId: string;
+  fromName: string;
+  toPlayerId: string;
+  accepted: boolean;
+  sentAt: number;
+}
+
+export interface HomeSyncEvent {
+  hostPlayerId: string;
+  hostName: string;
+  snapshot: HomeHouseSnapshot;
+  updatedAt: number;
 }
 

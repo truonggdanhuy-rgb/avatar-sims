@@ -1033,7 +1033,7 @@ export const BackpackModal: React.FC<BackpackModalProps> = ({
               <div className="space-y-3">
                 <div className="rounded-xl border border-[#EAD4BA] bg-[#FFF8EC] px-3 py-2 text-[11px] font-semibold text-[#7A5738]">
                   Bấm <b>&quot;Cầm trên tay&quot;</b> rồi bấm nút <b>Ăn</b> hiện ngoài màn hình để
-                  thưởng thức và hồi độ no.
+                  thưởng thức và hồi sức khỏe.
                 </div>
 
                 {/* Section 1: Handheld BBQ Food (Equip ONLY in backpack) */}
@@ -1043,7 +1043,7 @@ export const BackpackModal: React.FC<BackpackModalProps> = ({
                       <Flame className="h-3.5 w-3.5" />
                       Món Ăn Nướng BBQ
                     </span>
-                    <span className="text-[10px] font-bold text-[#8A6D4E]">+20% Độ no</span>
+                    <span className="text-[10px] font-bold text-[#8A6D4E]">+20–30% Sức khỏe</span>
                   </div>
 
                   {BBQ_FOOD_LIST.map((item) => {
@@ -1108,7 +1108,7 @@ export const BackpackModal: React.FC<BackpackModalProps> = ({
                       <Sparkles className="h-3.5 w-3.5" />
                       Thức Uống Cầm Tay
                     </span>
-                    <span className="text-[10px] font-bold text-[#608299]">+6–10% Độ no</span>
+                    <span className="text-[10px] font-bold text-[#608299]">+6–10% Sức khỏe</span>
                   </div>
 
                   {VENDING_DRINK_LIST.map((item) => {
@@ -1133,7 +1133,7 @@ export const BackpackModal: React.FC<BackpackModalProps> = ({
                               </span>
                             </div>
                             <p className="mt-0.5 text-[10px] font-semibold text-[#5E7C8F]">
-                              +{item.hungerRestore}% Độ no · {item.description}
+                              +{item.hungerRestore}% Sức khỏe · {item.description}
                             </p>
                           </div>
                         </div>
@@ -1174,7 +1174,7 @@ export const BackpackModal: React.FC<BackpackModalProps> = ({
                       Món Ăn Tự Nấu Tại Nhà
                     </span>
                     <span className="text-[10px] font-bold text-[#4D7C99]">
-                      Hồi Thể Lực &amp; Độ No
+                      Hồi Năng Lượng &amp; Sức Khỏe
                     </span>
                   </div>
 
@@ -1215,7 +1215,7 @@ export const BackpackModal: React.FC<BackpackModalProps> = ({
                                       {r.name}
                                     </div>
                                     <div className="text-[10px] font-bold text-[#4C728A]">
-                                      +{r.energyRestore} Thể lực · +{r.hungerRestore} Độ no · Bán {r.sellPrice} Xu
+                                      +{r.energyRestore} Năng lượng · +{r.hungerRestore} Sức khỏe · Bán {r.sellPrice} Xu
                                     </div>
                                   </div>
                                 </div>
@@ -1403,7 +1403,7 @@ export const BackpackModal: React.FC<BackpackModalProps> = ({
                     </span>
                   </div>
                   <p className="text-[10px] font-semibold text-[#8A5A2B]">
-                    Tốc độ siêu nhanh — đang trưng bày xem trước tại sảnh May Mall, sắp mở bán!
+                    <b>Sen Đồng Tháp (Hạng S)</b> đang bán tại Shop CoinGame Tiệm Game; Siêu Xe trưng bày xem trước tại May Mall!
                   </p>
                 </div>
               </div>

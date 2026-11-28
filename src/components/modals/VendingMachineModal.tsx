@@ -105,7 +105,7 @@ export const VendingMachineModal: React.FC<VendingMachineModalProps> = ({
             <div>
               <h2 className="text-base font-black tracking-tight">Máy Bán Nước Tự Động</h2>
               <p className="text-[11px] font-bold text-sky-100">
-                4 loại thức uống giá rẻ · Cầm tay &amp; uống hồi độ no
+                4 loại thức uống giá rẻ · Cầm tay &amp; uống hồi Sức khỏe
               </p>
             </div>
           </div>
@@ -134,7 +134,7 @@ export const VendingMachineModal: React.FC<VendingMachineModalProps> = ({
           <div className="flex items-center justify-between rounded-2xl border border-[#CFE3F0] bg-white px-3.5 py-2.5 text-xs font-bold">
             <div className="flex items-center gap-2">
               <UtensilsCrossed className="h-4 w-4 text-[#2C7CA8]" />
-              <span>Độ no hiện tại:</span>
+              <span>Sức khỏe hiện tại:</span>
               <span className="font-black text-[#226A93] tabular-nums">{Math.round(hunger)}%</span>
             </div>
             <button
@@ -172,7 +172,7 @@ export const VendingMachineModal: React.FC<VendingMachineModalProps> = ({
                         </div>
                         <div className="mt-1 flex flex-wrap items-center gap-1 text-[10px] font-extrabold">
                           <span className="rounded bg-[#E5F6EC] px-1.5 py-0.5 text-[#256D3F]">
-                            +{drink.hungerRestore}% Độ no
+                            +{drink.hungerRestore}% Sức khỏe
                           </span>
                           <span className="rounded bg-[#FFF2D4] px-1.5 py-0.5 text-[#9C5C14] tabular-nums">
                             {drink.price} Xu

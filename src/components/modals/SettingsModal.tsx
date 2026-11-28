@@ -1,7 +1,7 @@
 import React from 'react';
 import {Compass, MapPin, Moon, Sun, Volume2, VolumeX, X} from 'lucide-react';
 import {TimeOfDay} from '../../types/game';
-import {finalizePlayerName, sanitizePlayerNameInput} from '../../utils/playerName';
+import {finalizePlayerName, sanitizePlayerNameInput} from '../../utils/accountSave';
 import {soundFX} from '../../utils/sound';
 
 interface SettingsModalProps {

@@ -1,6 +1,6 @@
 import React, {useState} from 'react';
 import {Coffee, Coins, Heart, Sparkles, Utensils, X, Zap} from 'lucide-react';
-import {MAY_CAFE_ITEM_LIST, MayCafeItemId} from '../../data/mayCafeCatalog';
+import {MAY_CAFE_ITEM_LIST, MayCafeItemId} from '../../data/foodCatalog';
 import {soundFX} from '../../utils/sound';
 
 export const MayCafeItemIcon: React.FC<{itemId: MayCafeItemId; className?: string}> = ({
@@ -165,7 +165,7 @@ export const MayCafeModal: React.FC<MayCafeModalProps> = ({
             </span>
             <span className="inline-flex items-center gap-1 rounded-lg bg-[#FFF1DC] px-2.5 py-1 text-[#9C5814]">
               <Utensils className="h-3.5 w-3.5" />
-              Độ no: {Math.round(hunger)}/100
+              Sức khỏe: {Math.round(hunger)}/100
             </span>
           </div>
           <span className="text-[#875D3E]">Uống trực tiếp tại quán</span>
@@ -209,13 +209,13 @@ export const MayCafeModal: React.FC<MayCafeModalProps> = ({
                     </p>
                     <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[10px] font-extrabold">
                       <span className="inline-flex items-center gap-0.5 rounded-md bg-[#E4F2FE] px-1.5 py-0.5 text-[#175B8A]">
-                        <Zap className="h-3 w-3" />+{item.energyRestore} Thể lực
+                        <Zap className="h-3 w-3" />+{item.energyRestore} Năng lượng
                       </span>
                       <span className="inline-flex items-center gap-0.5 rounded-md bg-[#FFF1DC] px-1.5 py-0.5 text-[#9C5814]">
-                        <Utensils className="h-3 w-3" />+{item.hungerRestore} Độ no
+                        <Utensils className="h-3 w-3" />+{item.hungerRestore} Sức khỏe
                       </span>
                       <span className="inline-flex items-center gap-0.5 rounded-md bg-[#FFEAF0] px-1.5 py-0.5 text-[#AD2E56]">
-                        <Heart className="h-3 w-3" />+{item.moodRestore} Vui vẻ
+                        <Heart className="h-3 w-3" />+{item.moodRestore} Vui
                       </span>
                     </div>
                   </div>

@@ -54,15 +54,13 @@ import {ALL_FISH_LIST, RIVER_FISH_LIST, SEA_FISH_LIST} from '../../data/fishingC
 import {INSECT_HABITAT_LABELS, INSECT_LIST} from '../../data/insectCatalog';
 import {HUNGER_HUNGRY_THRESHOLD} from '../../data/foodCatalog';
 import {
+  DAILY_QUEST_DEFS,
   getClaimableMilestoneCount,
   getExpForNextLevel,
+  getTodayDateKey,
   LEVEL_EXP_GUIDE,
   LEVEL_MILESTONE_REWARDS,
   MAX_PLAYER_LEVEL,
-} from '../../data/levelCatalog';
-import {
-  DAILY_QUEST_DEFS,
-  getTodayDateKey,
   PLAYER_ACTION_CATALOG,
   PLAYER_ACTION_SLOT_COUNT,
 } from '../../data/progressionCatalog';
@@ -332,68 +330,6 @@ export const PhoneMenuModal: React.FC<PhoneMenuModalProps> = ({
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-1.5">
-                <div>
-                  <div className="mb-0.5 flex items-center justify-between text-[9px] font-bold text-[#5B422E]">
-                    <span className="flex items-center gap-0.5">
-                      <Zap className="h-2.5 w-2.5 text-[#E59A32]" />
-                      <span>Năng lượng</span>
-                    </span>
-                    <span className="tabular-nums">{stats.energy}%</span>
-                  </div>
-                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#EFE4D3]">
-                    <div
-                      className="h-full rounded-full bg-[#6BA383] transition-all"
-                      style={{width: `${Math.max(0, Math.min(100, stats.energy))}%`}}
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <div className="mb-0.5 flex items-center justify-between text-[9px] font-bold text-[#5B422E]">
-                    <span className="flex items-center gap-0.5">
-                      <Heart className="h-2.5 w-2.5 text-[#E0647A]" />
-                      <span>Vui vẻ</span>
-                    </span>
-                    <span className="tabular-nums">{stats.mood}%</span>
-                  </div>
-                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#EFE4D3]">
-                    <div
-                      className="h-full rounded-full bg-[#E88394] transition-all"
-                      style={{width: `${Math.max(0, Math.min(100, stats.mood))}%`}}
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <div className="mb-0.5 flex items-center justify-between text-[9px] font-bold text-[#5B422E]">
-                    <span className="flex items-center gap-0.5">
-                      <Utensils className="h-2.5 w-2.5 text-[#D97724]" />
-                      <span>Độ no</span>
-                    </span>
-                    <span
-                      className={`tabular-nums ${
-                        (stats.hunger ?? 100) < HUNGER_HUNGRY_THRESHOLD ? 'font-black text-[#C4422B]' : ''
-                      }`}
-                    >
-                      {Math.round(Math.max(0, Math.min(100, stats.hunger ?? 100)))}%
-                    </span>
-                  </div>
-                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#EFE4D3]">
-                    <div
-                      className={`h-full rounded-full transition-all ${
-                        (stats.hunger ?? 100) < HUNGER_HUNGRY_THRESHOLD
-                          ? 'bg-[#D94F4F]'
-                          : (stats.hunger ?? 100) <= 15
-                            ? 'bg-[#E87A35]'
-                            : 'bg-[#F0A44B]'
-                      }`}
-                      style={{width: `${Math.max(0, Math.min(100, stats.hunger ?? 100))}%`}}
-                    />
-                  </div>
-                </div>
-              </div>
-
               {/* Clickable Level & EXP Progress Bar inside Phone */}
               <button
                 type="button"
@@ -407,7 +343,7 @@ export const PhoneMenuModal: React.FC<PhoneMenuModalProps> = ({
                   <span className="flex items-center gap-1 text-[#7B4B1E]">
                     <Star className="h-3 w-3 fill-[#F59E0B] text-[#D97706]" />
                     <span>
-                      Cấp {playerLevel.level}/{MAX_PLAYER_LEVEL}
+                      Level {playerLevel.level}/{MAX_PLAYER_LEVEL}
                     </span>
                     {claimableMilestonesCount > 0 && (
                       <span className="rounded bg-[#E54D66] px-1 py-[1px] text-[8.5px] font-black text-white">
@@ -428,6 +364,86 @@ export const PhoneMenuModal: React.FC<PhoneMenuModalProps> = ({
                   />
                 </div>
               </button>
+            </div>
+          </div>
+
+          {/* 3 Cleanly Stacked Need Bars (No Overlap) */}
+          <div className="mx-3.5 mb-2.5 space-y-1.5 rounded-2xl border border-[#E7D8C2] bg-[#FAF4EA] px-3 py-2">
+            <div>
+              <div className="mb-0.5 flex items-center justify-between gap-2 text-[10px] font-bold text-[#5B422E]">
+                <span className="flex items-center gap-1">
+                  <Zap className="h-3 w-3 shrink-0 text-[#E59A32]" />
+                  <span className="font-extrabold">Năng lượng</span>
+                  <span className="text-[9px] font-semibold text-[#8A6D52]">(Cần ngủ)</span>
+                </span>
+                <span
+                  className={`tabular-nums font-extrabold ${
+                    stats.energy < 20 ? 'text-[#C4422B]' : 'text-[#4A3525]'
+                  }`}
+                >
+                  {Math.round(Math.max(0, Math.min(100, stats.energy)))}%
+                </span>
+              </div>
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#EFE4D3]">
+                <div
+                  className={`h-full rounded-full transition-all ${
+                    stats.energy < 20 ? 'bg-[#D94F4F]' : 'bg-[#6BA383]'
+                  }`}
+                  style={{width: `${Math.max(0, Math.min(100, stats.energy))}%`}}
+                />
+              </div>
+            </div>
+
+            <div>
+              <div className="mb-0.5 flex items-center justify-between gap-2 text-[10px] font-bold text-[#5B422E]">
+                <span className="flex items-center gap-1">
+                  <Utensils className="h-3 w-3 shrink-0 text-[#D97724]" />
+                  <span className="font-extrabold">Sức khỏe</span>
+                  <span className="text-[9px] font-semibold text-[#8A6D52]">(Cần ăn)</span>
+                </span>
+                <span
+                  className={`tabular-nums font-extrabold ${
+                    (stats.hunger ?? 100) < HUNGER_HUNGRY_THRESHOLD
+                      ? 'text-[#C4422B]'
+                      : 'text-[#4A3525]'
+                  }`}
+                >
+                  {Math.round(Math.max(0, Math.min(100, stats.hunger ?? 100)))}%
+                </span>
+              </div>
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#EFE4D3]">
+                <div
+                  className={`h-full rounded-full transition-all ${
+                    (stats.hunger ?? 100) < HUNGER_HUNGRY_THRESHOLD
+                      ? 'bg-[#D94F4F]'
+                      : (stats.hunger ?? 100) <= 15
+                        ? 'bg-[#E87A35]'
+                        : 'bg-[#F0A44B]'
+                  }`}
+                  style={{width: `${Math.max(0, Math.min(100, stats.hunger ?? 100))}%`}}
+                />
+              </div>
+            </div>
+
+            <div>
+              <div className="mb-0.5 flex items-center justify-between gap-2 text-[10px] font-bold text-[#5B422E]">
+                <span className="flex items-center gap-1">
+                  <Heart className="h-3 w-3 shrink-0 text-[#E0647A]" />
+                  <span className="font-extrabold">Vui</span>
+                  <span className="text-[9px] font-semibold text-[#8A6D52]">
+                    (Chơi pet · Hành động · Chơi game)
+                  </span>
+                </span>
+                <span className="tabular-nums font-extrabold text-[#4A3525]">
+                  {Math.round(Math.max(0, Math.min(100, stats.mood)))}%
+                </span>
+              </div>
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#EFE4D3]">
+                <div
+                  className="h-full rounded-full bg-[#E88394] transition-all"
+                  style={{width: `${Math.max(0, Math.min(100, stats.mood))}%`}}
+                />
+              </div>
             </div>
           </div>
         </div>
@@ -638,15 +654,15 @@ export const PhoneMenuModal: React.FC<PhoneMenuModalProps> = ({
                   </div>
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5 text-xs font-extrabold text-[#4A3525]">
-                      <span>Cấp Độ &amp; Quà Mốc</span>
+                      <span>Level Nhân Vật &amp; Quà Mốc</span>
                       <span className="text-[10px] font-bold text-[#B45309]">
                         ({levelProgressPct}%)
                       </span>
                     </div>
                     <div className="truncate text-[10px] font-semibold text-[#7A6048]">
                       {claimableMilestonesCount > 0
-                        ? `Có ${claimableMilestonesCount} phần quà cấp độ đang chờ nhận!`
-                        : 'Quà đặc biệt tại Cấp 10, 30 & 50 · Tối đa 100'}
+                        ? `Có ${claimableMilestonesCount} phần quà Level đang chờ nhận!`
+                        : 'Quà đặc biệt tại Level 10, 30 & 50 · Tối đa 100'}
                     </div>
                   </div>
                 </div>
@@ -1443,7 +1459,7 @@ export const PhoneMenuModal: React.FC<PhoneMenuModalProps> = ({
                   <ArrowLeft className="h-3.5 w-3.5" />
                   <span>Quay lại</span>
                 </button>
-                <span className="text-xs font-extrabold text-[#4A3525]">Cấp Độ Thị Trấn</span>
+                <span className="text-xs font-extrabold text-[#4A3525]">Level Nhân Vật</span>
                 <span className="w-16" />
               </div>
 
@@ -1452,7 +1468,7 @@ export const PhoneMenuModal: React.FC<PhoneMenuModalProps> = ({
                   <div className="flex items-center gap-2.5">
                     <div className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-2xl bg-gradient-to-br from-[#F59E0B] to-[#D97706] text-white shadow-sm">
                       <span className="text-[9px] font-bold uppercase tracking-wider opacity-90">
-                        Cấp
+                        Level
                       </span>
                       <span className="text-lg font-black leading-none tabular-nums">
                         {playerLevel.level}
@@ -1460,7 +1476,7 @@ export const PhoneMenuModal: React.FC<PhoneMenuModalProps> = ({
                     </div>
                     <div>
                       <div className="text-sm font-extrabold text-[#4A3525]">
-                        Cấp {playerLevel.level} / {MAX_PLAYER_LEVEL}
+                        Level Nhân Vật {playerLevel.level} / {MAX_PLAYER_LEVEL}
                       </div>
                       <div className="text-[11px] font-semibold text-[#7A6048] tabular-nums">
                         Tổng kinh nghiệm: {playerLevel.totalExp.toLocaleString('vi-VN')} EXP
@@ -1472,10 +1488,10 @@ export const PhoneMenuModal: React.FC<PhoneMenuModalProps> = ({
 
                 <div>
                   <div className="mb-1 flex items-center justify-between text-[11px] font-bold text-[#5B422E]">
-                    <span>Tiến độ lên cấp {Math.min(MAX_PLAYER_LEVEL, playerLevel.level + 1)}</span>
+                    <span>Tiến độ lên Level {Math.min(MAX_PLAYER_LEVEL, playerLevel.level + 1)}</span>
                     <span className="tabular-nums">
                       {playerLevel.level >= MAX_PLAYER_LEVEL
-                        ? 'Đã đạt cấp tối đa!'
+                        ? 'Đã đạt Level tối đa!'
                         : `${playerLevel.exp} / ${nextLevelReqExp} EXP (${levelProgressPct}%)`}
                     </span>
                   </div>
@@ -1493,7 +1509,7 @@ export const PhoneMenuModal: React.FC<PhoneMenuModalProps> = ({
                 <div className="flex items-center justify-between">
                   <span className="flex items-center gap-1.5 text-xs font-extrabold text-[#4A3525]">
                     <Gift className="h-4 w-4 text-[#D97706]" />
-                    <span>Quà Mốc Cấp Độ</span>
+                    <span>Quà Mốc Level Nhân Vật</span>
                   </span>
                   <span className="text-[10px] font-bold text-[#7A6048]">Mốc 10 · 30 · 50</span>
                 </div>
@@ -1544,7 +1560,7 @@ export const PhoneMenuModal: React.FC<PhoneMenuModalProps> = ({
                         ) : (
                           <span className="flex shrink-0 items-center gap-1 rounded-lg bg-white/75 px-2 py-1 text-[10px] font-bold text-[#8A7562]">
                             <Lock className="h-3 w-3" />
-                            Còn {m.level - playerLevel.level} cấp
+                            Còn {m.level - playerLevel.level} Level
                           </span>
                         )}
                       </div>

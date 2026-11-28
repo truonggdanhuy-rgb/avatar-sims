@@ -138,7 +138,7 @@ export const CoinGameShopModal: React.FC<CoinGameShopModalProps> = ({
                         ) : mount.kind === 'dong_thap_lotus' ? (
                           <>
                             <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#F9A8D4]" />
-                            <span>Hào quang + Cánh sen</span>
+                            <span>Hào quang + Khói hồng</span>
                           </>
                         ) : (
                           <>

@@ -2,6 +2,10 @@ import {createClient, RealtimeChannel, SupabaseClient} from '@supabase/supabase-
 import {getSupabaseConfig} from '../config/supabase';
 import {
   CoinGiftEvent,
+  HomeHouseSnapshot,
+  HomeInviteEvent,
+  HomeInviteReplyEvent,
+  HomeSyncEvent,
   OnlinePlayerMeta,
   OnlinePlayerPosePacket,
   OnlinePlayerState,
@@ -18,6 +22,9 @@ export type MultiplayerConnectionStatus = 'disconnected' | 'connecting' | 'conne
 type RosterListener = (players: Map<string, OnlinePlayerState>) => void;
 type PoseListener = (packet: OnlinePlayerPosePacket) => void;
 type GiftListener = (gift: CoinGiftEvent) => void;
+type HomeInviteListener = (invite: HomeInviteEvent) => void;
+type HomeReplyListener = (reply: HomeInviteReplyEvent) => void;
+type HomeSyncListener = (sync: HomeSyncEvent) => void;
 type StatusListener = (status: MultiplayerConnectionStatus, transport: MultiplayerTransportKind) => void;
 
 const CHANNEL_NAME = 'ttm_online_world_v1';
@@ -74,6 +81,9 @@ class TownMultiplayerClient {
   private rosterListeners = new Set<RosterListener>();
   private poseListeners = new Set<PoseListener>();
   private giftListeners = new Set<GiftListener>();
+  private homeInviteListeners = new Set<HomeInviteListener>();
+  private homeReplyListeners = new Set<HomeReplyListener>();
+  private homeSyncListeners = new Set<HomeSyncListener>();
   private statusListeners = new Set<StatusListener>();
 
   private status: MultiplayerConnectionStatus = 'disconnected';
@@ -91,6 +101,7 @@ class TownMultiplayerClient {
   private lastPoseZone: ZoneId | null = null;
   private lastPoseKind: string | null = null;
   private seenGiftTxIds = new Set<string>();
+  private seenInviteIds = new Set<string>();
 
   public getStatus(): {status: MultiplayerConnectionStatus; transport: MultiplayerTransportKind} {
     return {status: this.status, transport: this.transport};
@@ -119,6 +130,27 @@ class TownMultiplayerClient {
     this.giftListeners.add(cb);
     return () => {
       this.giftListeners.delete(cb);
+    };
+  }
+
+  public subscribeHomeInvite(cb: HomeInviteListener): () => void {
+    this.homeInviteListeners.add(cb);
+    return () => {
+      this.homeInviteListeners.delete(cb);
+    };
+  }
+
+  public subscribeHomeReply(cb: HomeReplyListener): () => void {
+    this.homeReplyListeners.add(cb);
+    return () => {
+      this.homeReplyListeners.delete(cb);
+    };
+  }
+
+  public subscribeHomeSync(cb: HomeSyncListener): () => void {
+    this.homeSyncListeners.add(cb);
+    return () => {
+      this.homeSyncListeners.delete(cb);
     };
   }
 
@@ -227,8 +259,15 @@ class TownMultiplayerClient {
     if (existing) {
       existing.pose = packet;
       existing.lastSeenAt = Date.now();
-      if (existing.meta.zone !== packet.zone) {
-        existing.meta = {...existing.meta, zone: packet.zone};
+      if (
+        existing.meta.zone !== packet.zone ||
+        (packet.homeHostId !== undefined && existing.meta.homeHostId !== packet.homeHostId)
+      ) {
+        existing.meta = {
+          ...existing.meta,
+          zone: packet.zone,
+          ...(packet.homeHostId !== undefined ? {homeHostId: packet.homeHostId} : {}),
+        };
         this.emitRoster();
       }
     } else {
@@ -261,6 +300,43 @@ class TownMultiplayerClient {
     }
     for (const cb of this.giftListeners) {
       cb(gift);
+    }
+  }
+
+  private handleIncomingHomeInvite(invite: HomeInviteEvent): void {
+    if (!invite || !invite.inviteId || this.seenInviteIds.has(invite.inviteId)) return;
+    if (!this.localMeta) return;
+    const isTarget =
+      invite.toPlayerId === LOCAL_CLIENT_ID ||
+      (invite.toUsername &&
+        this.localMeta.username &&
+        invite.toUsername.toLowerCase() === this.localMeta.username.toLowerCase()) ||
+      (invite.toAccountId &&
+        this.localMeta.accountId &&
+        invite.toAccountId === this.localMeta.accountId &&
+        invite.fromPlayerId !== LOCAL_CLIENT_ID);
+    if (!isTarget) return;
+    this.seenInviteIds.add(invite.inviteId);
+    if (this.seenInviteIds.size > 200) {
+      const first = this.seenInviteIds.values().next().value;
+      if (first) this.seenInviteIds.delete(first);
+    }
+    for (const cb of this.homeInviteListeners) {
+      cb(invite);
+    }
+  }
+
+  private handleIncomingHomeReply(reply: HomeInviteReplyEvent): void {
+    if (!reply || !reply.inviteId || reply.toPlayerId !== LOCAL_CLIENT_ID) return;
+    for (const cb of this.homeReplyListeners) {
+      cb(reply);
+    }
+  }
+
+  private handleIncomingHomeSync(sync: HomeSyncEvent): void {
+    if (!sync || !sync.hostPlayerId || sync.hostPlayerId === LOCAL_CLIENT_ID) return;
+    for (const cb of this.homeSyncListeners) {
+      cb(sync);
     }
   }
 
@@ -326,6 +402,21 @@ class TownMultiplayerClient {
       .on('broadcast', {event: 'gift'}, ({payload}) => {
         if (payload && typeof payload === 'object') {
           this.handleIncomingGift(payload as CoinGiftEvent);
+        }
+      })
+      .on('broadcast', {event: 'home_invite'}, ({payload}) => {
+        if (payload && typeof payload === 'object') {
+          this.handleIncomingHomeInvite(payload as HomeInviteEvent);
+        }
+      })
+      .on('broadcast', {event: 'home_reply'}, ({payload}) => {
+        if (payload && typeof payload === 'object') {
+          this.handleIncomingHomeReply(payload as HomeInviteReplyEvent);
+        }
+      })
+      .on('broadcast', {event: 'home_sync'}, ({payload}) => {
+        if (payload && typeof payload === 'object') {
+          this.handleIncomingHomeSync(payload as HomeSyncEvent);
         }
       })
       .on('broadcast', {event: 'req_meta'}, ({payload}) => {
@@ -410,6 +501,12 @@ class TownMultiplayerClient {
             this.handleIncomingPose(msg.payload as OnlinePlayerPosePacket);
           } else if (msg.event === 'gift' && msg.payload && typeof msg.payload === 'object') {
             this.handleIncomingGift(msg.payload as CoinGiftEvent);
+          } else if (msg.event === 'home_invite' && msg.payload && typeof msg.payload === 'object') {
+            this.handleIncomingHomeInvite(msg.payload as HomeInviteEvent);
+          } else if (msg.event === 'home_reply' && msg.payload && typeof msg.payload === 'object') {
+            this.handleIncomingHomeReply(msg.payload as HomeInviteReplyEvent);
+          } else if (msg.event === 'home_sync' && msg.payload && typeof msg.payload === 'object') {
+            this.handleIncomingHomeSync(msg.payload as HomeSyncEvent);
           } else if (msg.event === 'req_meta' && msg.payload && typeof msg.payload === 'object') {
             const p = msg.payload as {targetId?: string};
             if (p.targetId === LOCAL_CLIENT_ID && this.localMeta && socket.readyState === WebSocket.OPEN) {
@@ -472,7 +569,9 @@ class TownMultiplayerClient {
     forceImmediate = false,
   ): void {
     if (!this.started) return;
-    if (!isPublicMultiplayerZone(raw.zone)) return;
+    if (!isPublicMultiplayerZone(raw.zone) && !(raw.zone === 'home' && Boolean(raw.homeHostId))) {
+      return;
+    }
 
     const now = performance.now();
     const zoneChanged = this.lastPoseZone !== raw.zone;
@@ -538,6 +637,43 @@ class TownMultiplayerClient {
     this.sendRawEvent('gift', fullGift);
     return fullGift;
   }
+
+  public sendHomeInvite(
+    invite: Omit<HomeInviteEvent, 'inviteId' | 'fromPlayerId' | 'sentAt'>,
+  ): HomeInviteEvent {
+    const fullInvite: HomeInviteEvent = {
+      ...invite,
+      inviteId: `hinv_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+      fromPlayerId: LOCAL_CLIENT_ID,
+      sentAt: Date.now(),
+    };
+    this.sendRawEvent('home_invite', fullInvite);
+    return fullInvite;
+  }
+
+  public sendHomeReply(
+    reply: Omit<HomeInviteReplyEvent, 'fromPlayerId' | 'sentAt'>,
+  ): HomeInviteReplyEvent {
+    const fullReply: HomeInviteReplyEvent = {
+      ...reply,
+      fromPlayerId: LOCAL_CLIENT_ID,
+      sentAt: Date.now(),
+    };
+    this.sendRawEvent('home_reply', fullReply);
+    return fullReply;
+  }
+
+  public sendHomeSync(hostName: string, snapshot: HomeHouseSnapshot): void {
+    if (!this.started) return;
+    const evt: HomeSyncEvent = {
+      hostPlayerId: LOCAL_CLIENT_ID,
+      hostName,
+      snapshot,
+      updatedAt: Date.now(),
+    };
+    this.sendRawEvent('home_sync', evt);
+  }
 }
 
 export const townMultiplayer = new TownMultiplayerClient();
+

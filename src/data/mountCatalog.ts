@@ -3,8 +3,8 @@ import {MountDefinition, MountId, MountRank, OwnedMountsState} from '../types/ga
 export const SKATEBOARD_CLASSIC_PRICE = 360;
 export const BICYCLE_CLASSIC_PRICE = 580;
 export const WITCH_BROOM_PRICE = 2400;
-export const LOTUS_UMBRELLA_COINGAME_PRICE = 360;
-export const DONG_THAP_LOTUS_COINGAME_PRICE = 680;
+export const LOTUS_UMBRELLA_COINGAME_PRICE = 240;
+export const DONG_THAP_LOTUS_COINGAME_PRICE = 720;
 
 export const MOUNT_RANK_META: Record<
   MountRank,
@@ -32,7 +32,7 @@ export const MOUNT_RANK_META: Record<
     badgeBg: 'bg-gradient-to-r from-[#FFE596] to-[#FFAE52]',
     badgeText: 'text-[#5C2507]',
     badgeBorder: 'border-[#E68A1E]',
-    hint: 'Tốc độ siêu nhanh (sắp mở khóa ở các bản cập nhật tới).',
+    hint: 'Bay siêu tốc độ Hạng S kèm hiệu ứng ánh sáng & vệt khói hồng mịn màng.',
   },
 };
 
@@ -95,20 +95,20 @@ export const MOUNT_CATALOG: Record<MountId, MountDefinition> = {
   dong_thap_lotus: {
     id: 'dong_thap_lotus',
     kind: 'dong_thap_lotus',
-    rank: 'A',
+    rank: 'S',
     name: 'Sen Đồng Tháp',
     price: 0,
     currency: 'coinGame',
     coinGamePrice: DONG_THAP_LOTUS_COINGAME_PRICE,
-    speedMultiplier: 2.15,
+    speedMultiplier: 2.85,
     description:
-      'Đóa sen hồng Đồng Tháp đại đóa 4 tầng cánh bung tỏa rực rỡ trên cuống sen vươn dài, tỏa ánh sáng hồng dịu dàng cùng hào quang và cánh hoa bay lả tả.',
+      'Thú cưỡi Hạng S siêu tốc: đóa sen trắng viền hồng bung nở đại đóa rực rỡ trên cuống sen xanh, tỏa hào quang hồng ngọt ngào và để lại vệt khói hồng mịn màng khi bay.',
     palette: {
-      primary: '#FF8AB8',
-      secondary: '#FFF5F9',
-      accent: '#54B956',
+      primary: '#FF78BE',
+      secondary: '#FFF9FC',
+      accent: '#5EC445',
       trim: '#FFD55E',
-      wheelOrTire: '#FFB4D2',
+      wheelOrTire: '#FFB4DC',
     },
   },
   witch_broom: {
