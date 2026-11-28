@@ -422,7 +422,7 @@ export function createBoxHeadMouthTexture(
   isDarkFace: boolean,
 ): THREE.CanvasTexture | null {
   if (typeof document === 'undefined') return null;
-  const key = `box_mouth_v1_${expr}_${isDarkFace ? 'd' : 'l'}`;
+  const key = `box_mouth_v2_${expr}_${isDarkFace ? 'd' : 'l'}`;
   const cached = _mouthTexCache.get(key);
   if (cached) return cached;
 
@@ -443,92 +443,113 @@ export function createBoxHeadMouthTexture(
   ctx.lineJoin = 'round';
   ctx.strokeStyle = ink;
 
+  const soft = isDarkFace ? '#FFE4EE' : '#3E1C1C';
   if (expr === 'sweet_smile') {
-    ctx.lineWidth = 14;
+    // Nụ cười nhỏ, nét mảnh, hai đầu có má lúm
+    ctx.lineWidth = 9;
     ctx.beginPath();
-    ctx.moveTo(cx - 50, cy - 14);
-    ctx.quadraticCurveTo(cx, cy + 30, cx + 50, cy - 14);
+    ctx.moveTo(cx - 34, cy - 8);
+    ctx.quadraticCurveTo(cx, cy + 24, cx + 34, cy - 8);
+    ctx.stroke();
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.moveTo(cx - 40, cy - 14);
+    ctx.lineTo(cx - 35, cy - 6);
+    ctx.moveTo(cx + 40, cy - 14);
+    ctx.lineTo(cx + 35, cy - 6);
     ctx.stroke();
   } else if (expr === 'joy_open') {
+    // Cười tươi há miệng nhỏ: có răng cửa và lưỡi hồng
+    const mw = 38;
     ctx.save();
     ctx.beginPath();
-    ctx.moveTo(cx - 56, cy - 22);
-    ctx.quadraticCurveTo(cx, cy - 14, cx + 56, cy - 22);
-    ctx.bezierCurveTo(cx + 56, cy + 44, cx - 56, cy + 44, cx - 56, cy - 22);
+    ctx.moveTo(cx - mw, cy - 14);
+    ctx.quadraticCurveTo(cx, cy - 8, cx + mw, cy - 14);
+    ctx.bezierCurveTo(cx + mw - 2, cy + 30, cx - mw + 2, cy + 30, cx - mw, cy - 14);
     ctx.closePath();
-    ctx.fillStyle = '#B83948';
+    ctx.fillStyle = '#C24556';
     ctx.fill();
     ctx.clip();
     ctx.fillStyle = '#FFFDF9';
-    ctx.fillRect(cx - 56, cy - 24, 112, 16);
-    ctx.fillStyle = '#F7929F';
+    ctx.fillRect(cx - mw, cy - 16, mw * 2, 11);
+    ctx.fillStyle = '#F8A0AE';
     ctx.beginPath();
-    ctx.ellipse(cx, cy + 24, 40, 22, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx, cy + 20, 24, 13, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
-    ctx.lineWidth = 8;
-    ctx.strokeStyle = isDarkFace ? '#FFE4EE' : '#3E1C1C';
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = soft;
+    ctx.beginPath();
+    ctx.moveTo(cx - mw, cy - 14);
+    ctx.quadraticCurveTo(cx, cy - 8, cx + mw, cy - 14);
+    ctx.bezierCurveTo(cx + mw - 2, cy + 30, cx - mw + 2, cy + 30, cx - mw, cy - 14);
     ctx.stroke();
   } else if (expr === 'cat_w') {
-    ctx.lineWidth = 14;
+    // Miệng mèo ω nhỏ gọn
+    ctx.lineWidth = 9;
     ctx.beginPath();
-    ctx.moveTo(cx - 56, cy - 8);
-    ctx.quadraticCurveTo(cx - 28, cy + 28, cx, cy - 2);
-    ctx.quadraticCurveTo(cx + 28, cy + 28, cx + 56, cy - 8);
+    ctx.moveTo(cx - 36, cy - 6);
+    ctx.quadraticCurveTo(cx - 18, cy + 20, cx, cy - 2);
+    ctx.quadraticCurveTo(cx + 18, cy + 20, cx + 36, cy - 6);
     ctx.stroke();
   } else if (expr === 'gentle_o') {
+    // Miệng "o" bé xíu, ngạc nhiên dễ thương
     ctx.beginPath();
-    ctx.ellipse(cx, cy + 4, 24, 28, 0, 0, Math.PI * 2);
-    ctx.fillStyle = '#B83D4C';
+    ctx.ellipse(cx, cy + 4, 15, 18, 0, 0, Math.PI * 2);
+    ctx.fillStyle = '#C24556';
     ctx.fill();
-    ctx.lineWidth = 8;
-    ctx.strokeStyle = isDarkFace ? '#FFE4EE' : '#3E1C1C';
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = soft;
     ctx.stroke();
-  } else if (expr === 'confident') {
-    ctx.lineWidth = 13;
+    ctx.fillStyle = '#F8A0AE';
     ctx.beginPath();
-    ctx.moveTo(cx - 48, cy + 4);
-    ctx.quadraticCurveTo(cx + 6, cy + 12, cx + 54, cy - 16);
+    ctx.ellipse(cx, cy + 12, 8, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (expr === 'confident') {
+    // Cười nhếch nhẹ một bên
+    ctx.lineWidth = 9;
+    ctx.beginPath();
+    ctx.moveTo(cx - 32, cy - 2);
+    ctx.quadraticCurveTo(cx + 4, cy + 14, cx + 36, cy - 12);
     ctx.stroke();
   } else if (expr === 'pout') {
-    ctx.lineWidth = 13;
+    // Chu môi dỗi nhẹ
+    ctx.lineWidth = 9;
     ctx.beginPath();
-    ctx.moveTo(cx - 38, cy + 14);
-    ctx.quadraticCurveTo(cx, cy - 16, cx + 38, cy + 14);
+    ctx.moveTo(cx - 24, cy + 10);
+    ctx.quadraticCurveTo(cx, cy - 6, cx + 24, cy + 10);
     ctx.stroke();
   } else if (expr === 'box_zigzag') {
-    // Classic goofy cartoon box-character zigzag grin
-    ctx.lineWidth = 14;
+    // Cười tinh nghịch: nụ cười gợn sóng mềm (không còn gấp khúc)
+    ctx.lineWidth = 9;
     ctx.beginPath();
-    ctx.moveTo(cx - 64, cy - 4);
-    ctx.lineTo(cx - 34, cy + 18);
-    ctx.lineTo(cx, cy - 8);
-    ctx.lineTo(cx + 34, cy + 18);
-    ctx.lineTo(cx + 64, cy - 4);
+    ctx.moveTo(cx - 44, cy - 6);
+    ctx.bezierCurveTo(cx - 28, cy + 20, cx - 12, cy + 20, cx, cy + 2);
+    ctx.bezierCurveTo(cx + 12, cy + 20, cx + 28, cy + 20, cx + 44, cy - 6);
     ctx.stroke();
   } else if (expr === 'box_blep') {
-    // Playful :P mouth with pink tongue sticking out
-    ctx.fillStyle = '#F26B82';
-    ctx.beginPath();
-    ctx.roundRect(cx - 6, cy + 2, 34, 42, [4, 4, 18, 18]);
-    ctx.fill();
-    ctx.lineWidth = 7;
-    ctx.strokeStyle = isDarkFace ? '#FFE4EE' : '#3E1C1C';
-    ctx.stroke();
-
+    // Lè lưỡi tinh nghịch
     ctx.strokeStyle = ink;
-    ctx.lineWidth = 13;
+    ctx.lineWidth = 9;
     ctx.beginPath();
-    ctx.moveTo(cx - 50, cy + 2);
-    ctx.lineTo(cx + 50, cy + 2);
+    ctx.moveTo(cx - 34, cy - 2);
+    ctx.quadraticCurveTo(cx, cy + 14, cx + 34, cy - 2);
+    ctx.stroke();
+    ctx.fillStyle = '#F58BA0';
+    ctx.beginPath();
+    ctx.roundRect(cx - 2, cy + 6, 26, 30, [3, 3, 13, 13]);
+    ctx.fill();
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = soft;
     ctx.stroke();
   } else if (expr === 'box_triangle') {
-    // Classic Danbo cardboard open triangle mouth
-    ctx.fillStyle = isDarkFace ? '#8EF9FF' : '#2E1E1A';
+    // Miệng há tròn đáng yêu (thay cho hình tam giác)
+    ctx.fillStyle = isDarkFace ? '#8EF9FF' : '#4A2A24';
     ctx.beginPath();
-    ctx.moveTo(cx, cy - 24);
-    ctx.lineTo(cx + 34, cy + 24);
-    ctx.lineTo(cx - 34, cy + 24);
+    ctx.moveTo(cx - 26, cy - 8);
+    ctx.quadraticCurveTo(cx, cy - 2, cx + 26, cy - 8);
+    ctx.quadraticCurveTo(cx + 22, cy + 26, cx, cy + 26);
+    ctx.quadraticCurveTo(cx - 22, cy + 26, cx - 26, cy - 8);
     ctx.closePath();
     ctx.fill();
   }

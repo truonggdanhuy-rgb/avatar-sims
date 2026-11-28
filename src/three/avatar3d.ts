@@ -112,6 +112,18 @@ function shadeHex(hex: string, factor: number): THREE.Color {
 }
 
 /**
+ * Mềm hóa độ xòe: mọi váy/đầm đi qua hàm này nên không còn bị phình ra như cái tô.
+ * Bán kính <= 0.20 giữ nguyên (eo), phần xòe ra ngoài 0.20 chỉ còn ~half để váy rũ xuống tự nhiên.
+ */
+// Áo hai dây là ÁO (không dính váy). Đặt true nếu muốn quay lại dạng đầm.
+const SUNDRESS_HAS_SKIRT = false;
+
+function softSkirtR(r: number): number {
+  const base = 0.205;
+  return r <= base ? r : base + (r - base) * 0.5;
+}
+
+/**
  * Builds a seamless sculpted accordion/pleated skirt geometry from waist to hem
  * with soft bell-curve flare, dual-harmonic knife pleats, natural hem wave, and rolled inner hem lip.
  */
@@ -122,6 +134,7 @@ function createPleatedSkirtGeometry(
   pleatCount: number,
   pleatAmp: number,
 ): THREE.BufferGeometry {
+  hemR = softSkirtR(hemR);
   const radSegs = Math.max(56, pleatCount * 4);
   const heightSegs = 12;
   const positions: number[] = [];
@@ -133,9 +146,10 @@ function createPleatedSkirtGeometry(
     // Last two rows curl gently inward to form a tailored folded fabric lip instead of a flat cardboard cap
     const isLip = iy === heightSegs;
     const vFlow = isLip ? 1 : iy / (heightSegs - 1);
-    const bellT = Math.sin(vFlow * Math.PI * 0.48) * 0.62 + Math.pow(vFlow, 1.12) * 0.38;
-    const baseR = (waistR + (hemR - waistR) * bellT) - (isLip ? 0.016 : 0);
-    const yBase = (0.5 - vFlow) * height + (isLip ? 0.012 : 0);
+    // Đường cong rũ: ôm hông rồi xuôi gần thẳng xuống, chỉ xòe nhẹ ở gấu (không còn dáng tô)
+    const bellT = Math.sin(vFlow * Math.PI * 0.5) * 0.72 + Math.pow(vFlow, 1.6) * 0.28;
+    const baseR = waistR + (hemR - waistR) * bellT;
+    const yBase = (0.5 - vFlow) * height;
     const amp = pleatAmp * Math.pow(vFlow, 1.05);
 
     for (let ir = 0; ir <= radSegs; ir++) {
@@ -191,6 +205,8 @@ function createSoftFlowingSkirtGeometry(
     segV?: number;
   },
 ): THREE.BufferGeometry {
+  hipR = softSkirtR(hipR);
+  hemR = Math.max(hipR, softSkirtR(hemR));
   const segU = options?.segU ?? 56;
   const segV = options?.segV ?? 14;
   const gatherCount = options?.gatherCount ?? 9;
@@ -206,15 +222,15 @@ function createSoftFlowingSkirtGeometry(
   for (let iv = 0; iv <= segV; iv++) {
     const isLip = iv === segV;
     const t = isLip ? 1 : iv / (segV - 1);
-    const yBase = (0.5 - t) * height + (isLip ? 0.012 : 0);
+    const yBase = (0.5 - t) * height;
 
-    // Smooth S-curve profile: hugs waist cleanly, rounds naturally over hips, flares gracefully to hem
-    const hipCurve = Math.sin(Math.min(1, t / 0.42) * (Math.PI * 0.5));
-    const lowerCurve = Math.pow(Math.max(0, (t - 0.34) / 0.66), 0.9);
+    // Dáng rũ mềm: ôm eo, tròn nhẹ qua hông, rồi buông gần thẳng xuống (xòe rất nhẹ ở gấu)
+    const hipCurve = Math.sin(Math.min(1, t / 0.3) * (Math.PI * 0.5));
+    const lowerCurve = Math.pow(Math.max(0, (t - 0.3) / 0.7), 1.35);
     const profileR =
-      (t < 0.34
+      t < 0.3
         ? THREE.MathUtils.lerp(waistR, hipR, hipCurve)
-        : THREE.MathUtils.lerp(hipR, hemR, lowerCurve)) - (isLip ? 0.015 : 0);
+        : THREE.MathUtils.lerp(hipR, hemR, lowerCurve);
 
     const waveFade = Math.pow(t, 1.15);
     for (let iu = 0; iu <= segU; iu++) {
@@ -263,6 +279,7 @@ function createSoftRuffleHemGeometry(
   segU = 56,
   segV = 6,
 ): THREE.BufferGeometry {
+  hemR = softSkirtR(hemR);
   const positions: number[] = [];
   const uvs: number[] = [];
   const indices: number[] = [];
@@ -539,7 +556,7 @@ function createAoDaiPanelGeometry(
 
     const rBase = THREE.MathUtils.lerp(waistR, hemR, Math.pow(v, 0.85));
     // Soft vertical silk drape wave
-    const silkFold = Math.sin((u - 0.5) * Math.PI * 4) * 0.004 * Math.pow(v, 0.88);
+    const silkFold = Math.sin((u - 0.5) * Math.PI * 3) * 0.007 * Math.pow(v, 0.9);
     const r = rBase + silkFold + faceSign * (thickness * 0.5) * (0.35 + 0.65 * edgeRound);
 
     // Subtle upward curve at outer side corners for authentic curved hem silhouette
@@ -1897,6 +1914,10 @@ export function buildAvatarRig(
     carryingPet?: {speciesId: PetSpeciesId; sick?: boolean} | null;
   },
 ): AvatarRig {
+  // Đã bỏ toàn bộ kiểu tóc: nhân vật cũ đang đội tóc sẽ hiển thị như không có tóc
+  if (typeof config.headItem === 'string' && config.headItem.startsWith('hair_')) {
+    config = {...config, headItem: 'none'};
+  }
   const root = new THREE.Group();
   const bodyPivot = new THREE.Group();
   root.add(bodyPivot);
@@ -2065,6 +2086,12 @@ export function buildAvatarRig(
   // ========== ARTICULATED LEGS (HIP -> THIGH -> KNEE -> SHIN -> GROUNDED SHOES) ==========
   const KNEE_Y = -0.215;
   const sockMat = clayMat('#FFF8EE', 0.72, 0.01);
+  // Chất liệu trơn cho ống quần: dùng cùng một vật liệu liền mạch nên không còn đường cắt ở gối
+  const legTrouserMat: THREE.Material = pandaBottomTex
+    ? bottomMat
+    : isSilkBottom
+      ? clayMat(config.bottomColor, 0.42, 0.05)
+      : clayMat(config.bottomColor, 0.7, 0.02);
   const makeLeg = (xOffset: number) => {
     const legPivot = new THREE.Group();
     legPivot.position.set(xOffset, 0.52, 0);
@@ -2083,7 +2110,7 @@ export function buildAvatarRig(
       config.bottom === 'pompom_pajama_pants' ||
       config.bottom === 'midautumn_boy_pants' ||
       config.bottom === 'quan_ba_ba';
-    const legMat = isPeppaMascot ? peppaPinkMat : isTrousers ? bottomMat : skinMat;
+    const legMat = isPeppaMascot ? peppaPinkMat : isTrousers ? legTrouserMat : skinMat;
     const hipCap = new THREE.Mesh(new THREE.SphereGeometry(0.078, 14, 12), legMat);
     legPivot.add(hipCap);
 
@@ -2117,27 +2144,22 @@ export function buildAvatarRig(
         config.bottom === 'tunic_pants' ||
         config.bottom === 'silk_culottes' ||
         config.bottom === 'midautumn_boy_pants';
-      const thighR = isSilkWide ? 0.108 : 0.104;
+      // Đùi hơi rộng ở hông rồi thon đều xuống gối; bán kính gối = bán kính đầu ống cẳng chân => liền mạch
+      const hipR = isSilkWide ? 0.124 : 0.118;
+      const kneeR = isSilkWide ? 0.114 : 0.105;
       const hipPantCap = new THREE.Mesh(
-        new THREE.SphereGeometry(thighR, 16, 14),
-        bottomMat,
+        new THREE.SphereGeometry(hipR, 20, 16),
+        legTrouserMat,
       );
-      hipPantCap.scale.set(0.98, 0.82, 0.96);
+      hipPantCap.scale.set(1, 0.82, 0.98);
       const thighPant = new THREE.Mesh(
-        new THREE.CylinderGeometry(
-          thighR - 0.001,
-          isSilkWide ? 0.114 : 0.105,
-          0.218,
-          20,
-          1,
-          true,
-        ),
-        bottomMat,
+        new THREE.CylinderGeometry(hipR - 0.001, kneeR, 0.218, 28, 1, true),
+        legTrouserMat,
       );
       thighPant.position.y = -0.109;
       const kneeTrouserCap = new THREE.Mesh(
-        new THREE.SphereGeometry(isSilkWide ? 0.114 : 0.106, 16, 14),
-        bottomMat,
+        new THREE.SphereGeometry(kneeR, 24, 16),
+        legTrouserMat,
       );
       kneeTrouserCap.position.y = KNEE_Y;
       legPivot.add(hipPantCap, thighPant, kneeTrouserCap);
@@ -2182,24 +2204,25 @@ export function buildAvatarRig(
         legPivot.add(thighStrap, buckle, strapTail);
       }
     } else if (config.bottom === 'office_trousers') {
-      // Watertight tailored straight-leg dress slacks (1:1 spheres + openEnded cylinders, recessed crease inside knee radius!)
+      // Quần tây ống đứng: thon đều từ hông xuống gối, có nếp ly phía trước, liền mạch ở gối
       const hipPantCap = new THREE.Mesh(
-        new THREE.SphereGeometry(0.097, 16, 14),
-        bottomMat,
+        new THREE.SphereGeometry(0.112, 20, 16),
+        legTrouserMat,
       );
+      hipPantCap.scale.set(1, 0.82, 0.98);
       const thighPant = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.096, 0.086, 0.218, 20, 1, true),
-        bottomMat,
+        new THREE.CylinderGeometry(0.111, 0.088, 0.218, 28, 1, true),
+        legTrouserMat,
       );
       thighPant.position.y = -0.109;
       const thighCrease = new THREE.Mesh(
-        new RoundedBoxGeometry(0.012, 0.118, 0.008, 2, 0.003),
-        bottomLightMat,
+        new RoundedBoxGeometry(0.008, 0.2, 0.004, 2, 0.002),
+        bottomDarkMat,
       );
-      thighCrease.position.set(0, -0.11, 0.086);
+      thighCrease.position.set(0, -0.112, 0.096);
       const kneeTrouserCap = new THREE.Mesh(
-        new THREE.SphereGeometry(0.086, 16, 14),
-        bottomMat,
+        new THREE.SphereGeometry(0.088, 24, 16),
+        legTrouserMat,
       );
       kneeTrouserCap.position.y = KNEE_Y;
       legPivot.add(hipPantCap, thighPant, thighCrease, kneeTrouserCap);
@@ -2369,7 +2392,7 @@ export function buildAvatarRig(
         config.bottom === 'midautumn_boy_pants' ? getMidAutumnCloudTexture() : null;
       const shinMat = midCloudTex
         ? new THREE.MeshStandardMaterial({color: '#FFFFFF', map: midCloudTex, roughness: 0.68})
-        : bottomMat;
+        : legTrouserMat;
       const shinProfile = [
         new THREE.Vector2(shinBotR * 0.68, -shinH + 0.014),
         new THREE.Vector2(
@@ -2445,26 +2468,26 @@ export function buildAvatarRig(
       const shinPant = new THREE.Mesh(
         new THREE.LatheGeometry(
           [
-            new THREE.Vector2(0.06, -0.196),
-            new THREE.Vector2(0.076, -0.208),
-            new THREE.Vector2(0.079, -0.195),
-            new THREE.Vector2(0.084, -0.1),
-            new THREE.Vector2(0.085, 0),
+            new THREE.Vector2(0.066, -0.196),
+            new THREE.Vector2(0.078, -0.21),
+            new THREE.Vector2(0.081, -0.196),
+            new THREE.Vector2(0.085, -0.1),
+            new THREE.Vector2(0.088, 0),
           ],
-          20,
+          28,
         ),
-        bottomMat,
+        legTrouserMat,
       );
       const shinCrease = new THREE.Mesh(
-        new RoundedBoxGeometry(0.009, 0.12, 0.007, 2, 0.003),
-        bottomLightMat,
-      );
-      shinCrease.position.set(0, -0.116, 0.077);
-      const tailoredHem = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.08, 0.078, 0.018, 20),
+        new RoundedBoxGeometry(0.008, 0.18, 0.004, 2, 0.002),
         bottomDarkMat,
       );
-      tailoredHem.position.y = -0.196;
+      shinCrease.position.set(0, -0.105, 0.085);
+      const tailoredHem = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.0815, 0.0795, 0.014, 28),
+        bottomDarkMat,
+      );
+      tailoredHem.position.y = -0.2;
       kneePivot.add(shinPant, shinCrease, tailoredHem);
     }
 
@@ -3229,19 +3252,16 @@ export function buildAvatarRig(
     isPinaforeDress ||
     isLolitaDress ||
     isNewDress ||
-    config.top === 'trench_coat' ||
-    config.top === 'sundress';
+    config.top === 'trench_coat';
   const isFittedBody =
     config.top === 'office_female' ||
     (isAoDaiTop && config.top !== 'ao_dai_nam') ||
-    config.top === 'sundress' ||
     isLolitaDress ||
     isNewDress;
   const isSkirtBottom =
     isPinaforeDress ||
     isLolitaDress ||
     isNewDress ||
-    config.top === 'sundress' ||
     config.bottom === 'pleated_skirt' ||
     config.bottom === 'midi_skirt' ||
     config.bottom === 'office_skirt' ||
@@ -3253,9 +3273,9 @@ export function buildAvatarRig(
     config.top === 'picnic_dress'
       ? clayMat('#D94B4B', 0.7)
       : config.top === 'vampire_lady_dress'
-        ? clayMat('#1E1B20', 0.72)
+        ? topDarkMat
         : config.top === 'witch_cat_dress'
-          ? clayMat('#1E1B24', 0.72)
+          ? topDarkMat
           : config.top === 'midautumn_girl_top'
             ? clayMat('#FFFDF9', 0.66)
             : isPinaforeDress || isLolitaDress || isNewDress
@@ -3264,7 +3284,7 @@ export function buildAvatarRig(
                 ? bottomDarkMat
                 : bottomMat;
   const pelvisBarR =
-    config.bottom === 'office_trousers' ? 0.096 : isSkirtBottom ? 0.086 : 0.106;
+    config.bottom === 'office_trousers' ? 0.108 : isSkirtBottom ? 0.086 : 0.106;
   const pelvisBridge = new THREE.Mesh(
     new THREE.CylinderGeometry(pelvisBarR, pelvisBarR, 0.24, 16),
     pelvisBridgeMat,
@@ -3311,9 +3331,9 @@ export function buildAvatarRig(
         : config.top === 'raglan_clover'
           ? creamTeeMat
           : config.top === 'vampire_prince_coat' || config.top === 'vampire_lady_dress'
-            ? clayMat('#1E1B22', 0.68, 0.02)
+            ? topMat
             : config.top === 'witch_cat_dress'
-              ? clayMat('#1E1B24', 0.7, 0.02)
+              ? topMat
               : topMat;
 
   const isHoodie = config.top === 'hoodie' || config.top === 'bunny_hoodie';
@@ -3603,34 +3623,58 @@ export function buildAvatarRig(
     ribHem.position.set(0, -0.17, 0);
     torsoGroup.add(chestBand, ribHem);
   } else if (config.top === 'sundress') {
+    // Áo hai dây (camisole): thân áo ôm, viền ngực mềm, 2 dây mảnh, nơ nhỏ giữa ngực, viền ren gấu áo
     const chestSkin = new THREE.Mesh(
-      new THREE.LatheGeometry(createTorsoProfilePoints(0.004, 0.11, 0.215), 24),
+      new THREE.LatheGeometry(createTorsoProfilePoints(0.004, 0.1, 0.215), 28),
       skinMat,
     );
     torsoGroup.add(chestSkin);
 
-    [-1, 1].forEach((s) => {
-      const strap = new THREE.Mesh(
-        new THREE.TorusGeometry(0.068, 0.018, 8, 16, Math.PI),
-        topMat,
-      );
-      strap.rotation.y = Math.PI / 2;
-      strap.position.set(s * 0.115, 0.165, 0);
-      torsoGroup.add(strap);
-    });
-
+    // Viền cổ áo (đường cong nhẹ, ôm sát thân)
     const neckTrim = new THREE.Mesh(
-      new THREE.TorusGeometry(0.195, 0.018, 8, 24),
+      new THREE.TorusGeometry(0.2, 0.011, 8, 32),
       topTrimMat,
     );
     neckTrim.rotation.x = Math.PI / 2;
-    neckTrim.position.set(0, 0.115, 0);
-    const waistSash = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.22, 0.226, 0.044, 24),
+    neckTrim.position.set(0, 0.1, 0);
+    torsoGroup.add(neckTrim);
+
+    // Dây áo mảnh: từ viền ngực trước, vắt qua vai, xuống viền ngực sau
+    [-1, 1].forEach((s) => {
+      const strapCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(s * 0.085, 0.104, 0.188),
+        new THREE.Vector3(s * 0.1, 0.19, 0.12),
+        new THREE.Vector3(s * 0.108, 0.232, 0.0),
+        new THREE.Vector3(s * 0.1, 0.19, -0.12),
+        new THREE.Vector3(s * 0.085, 0.104, -0.188),
+      ]);
+      const strap = new THREE.Mesh(
+        new THREE.TubeGeometry(strapCurve, 20, 0.0085, 6, false),
+        topMat,
+      );
+      torsoGroup.add(strap);
+    });
+
+    // Nơ nhỏ giữa ngực
+    const camiBowMat = clayMat(shadeHex(config.topColor, -0.1).getHex(), 0.5);
+    const camiKnot = new THREE.Mesh(new THREE.SphereGeometry(0.014, 10, 8), camiBowMat);
+    camiKnot.position.set(0, 0.104, 0.204);
+    torsoGroup.add(camiKnot);
+    [-1, 1].forEach((s) => {
+      const loop = new THREE.Mesh(new THREE.SphereGeometry(0.02, 10, 8), camiBowMat);
+      loop.scale.set(1.4, 0.8, 0.5);
+      loop.position.set(s * 0.026, 0.106, 0.2);
+      loop.rotation.z = s * 0.3;
+      torsoGroup.add(loop);
+    });
+
+    // Viền ren gấu áo
+    const camiHem = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.224, 0.228, 0.03, 28),
       topTrimMat,
     );
-    waistSash.position.set(0, -0.09, 0);
-    torsoGroup.add(neckTrim, waistSash);
+    camiHem.position.set(0, -0.18, 0);
+    torsoGroup.add(camiHem);
   } else if (config.top === 'office_male') {
     // Crisp white tailored dress shirt with structured V-collar, tie, tie clip & central placket
     const shirtWhite = clayMat(config.topColor || '#FFFFFF', 0.56, 0.02);
@@ -5165,9 +5209,9 @@ export function buildAvatarRig(
       torsoGroup.add(hemTrim);
     }
   } else if (config.top === 'witch_cat_dress') {
-    const blackDressMat = clayMat('#1E1B24', 0.62, 0.04);
-    const witchCollarMat = clayMat('#2B2635', 0.56, 0.05);
-    const witchSashMat = clayMat('#2B2534', 0.52, 0.06);
+    const blackDressMat = clayMat(config.topColor, 0.62, 0.04);
+    const witchCollarMat = clayMat('#FFF6F0', 0.56, 0.02);
+    const witchSashMat = clayMat(shadeHex(config.topColor, -0.12).getHex(), 0.52, 0.04);
 
     // Subtle contoured bust & soft Peter-Pan collar + sleek satin waist sash for rich silhouette depth
     [-1, 1].forEach((s) => {
@@ -5441,10 +5485,11 @@ export function buildAvatarRig(
     const pivot = ensureSkirtPivot();
     const isMaleAoDai = config.top === 'ao_dai_nam';
     const isWhiteAoDai = config.top === 'ao_dai_white';
-    const flapLen = isMaleAoDai ? 0.34 : 0.39;
-    const halfSpan = isMaleAoDai ? 0.68 : 0.62;
-    const flapWaistR = isMaleAoDai ? 0.208 : 0.18;
-    const flapHemR = isMaleAoDai ? 0.232 : 0.236;
+    // Tà áo rộng, phủ kín đùi, rũ mềm (không còn hẹp lộ đùi)
+    const flapLen = isMaleAoDai ? 0.36 : 0.42;
+    const halfSpan = isMaleAoDai ? 1.08 : 1.18;
+    const flapWaistR = isMaleAoDai ? 0.208 : 0.185;
+    const flapHemR = isMaleAoDai ? 0.248 : 0.262;
     const trimMat = isWhiteAoDai
       ? glossyClayMat('#EAE2D6', 0.32)
       : clayMat('#F2CA52', 0.36, 0.22);
@@ -5514,7 +5559,7 @@ export function buildAvatarRig(
       sitGeo: createSeatedSkirtDrapeGeometry(coatSkirtGeo, offsetY, 0),
       bikeGeo: createBicycleSkirtDrapeGeometry(coatSkirtGeo, offsetY, 0),
     });
-  } else if (config.top === 'sundress') {
+  } else if (SUNDRESS_HAS_SKIRT && (config.top as string) === 'sundress') {
     const pivot = ensureSkirtPivot();
     const sunSkirtGeo = createSoftFlowingSkirtGeometry(0.186, 0.285, 0.348, 0.255, {
       gatherCount: 12,
@@ -5777,7 +5822,7 @@ export function buildAvatarRig(
     });
   } else if (config.top === 'witch_cat_dress') {
     const pivot = ensureSkirtPivot();
-    const blackDressSoft = clayMat('#1E1B24', 0.7).clone();
+    const blackDressSoft = clayMat(config.topColor, 0.7).clone();
     blackDressSoft.userData = {pooled: false};
     blackDressSoft.side = THREE.DoubleSide;
     const witchGeo = createSoftFlowingSkirtGeometry(0.184, 0.296, 0.368, 0.275, {
@@ -6979,9 +7024,9 @@ export function buildAvatarRig(
           : config.top === 'pompom_pajama_shirt' || config.top === 'pompom_sleep_dress'
             ? clayMat('#FFE169', 0.65)
             : config.top === 'vampire_prince_coat' || config.top === 'vampire_lady_dress'
-              ? clayMat('#1B1820', 0.68)
+              ? topMat
               : config.top === 'witch_cat_dress'
-                ? clayMat('#1E1B24', 0.7)
+                ? topMat
                 : config.top === 'midautumn_boy_top'
                   ? clayMat('#D92626', 0.54)
                   : topMat;
