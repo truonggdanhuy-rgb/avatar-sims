@@ -8,6 +8,22 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Thị Trấn Mây" />
     <meta name="theme-color" content="#BFE6F7" />
+    <script>
+      // Máy đời cũ chỉ có WebGL1 (không có WebGL2): chuyển sang bản /legacy/ (three.js r162, hỗ trợ WebGL1).
+      (function () {
+        try {
+          if (location.pathname.indexOf('/legacy/') > -1) return;
+          if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') return;
+          var c2 = document.createElement('canvas');
+          if (c2.getContext('webgl2')) return;
+          var c1 = document.createElement('canvas');
+          var g1 = c1.getContext('webgl') || c1.getContext('experimental-webgl');
+          if (!g1) return;
+          var base = location.pathname.replace(/[^\/]*$/, '');
+          location.replace(base + 'legacy/' + location.search + location.hash);
+        } catch (e) {}
+      })();
+    </script>
     <link rel="manifest" href="./manifest.webmanifest" />
     <title>Thị Trấn Mây · Avatar Sims</title>
     <meta name="description" content="Trò chơi Avatar Sims màn dọc với bản đồ thị trấn tương tác trực quan, các tiểu khu sinh động và nhân vật tùy biến nhiều lớp." />

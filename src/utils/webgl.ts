@@ -19,7 +19,10 @@ export function isSoftwareGlCached(): boolean {
       softwareGlCache = true;
       return true;
     }
-    const gl = document.createElement('canvas').getContext('webgl2');
+    // Máy không có WebGL2 nhưng có WebGL1 (máy đời cũ, chạy bản legacy): vẫn xét theo tên GPU,
+    // không coi là "phần mềm" chỉ vì thiếu WebGL2 (để giữ nguyên độ nét).
+    const gl = (document.createElement('canvas').getContext('webgl2') ||
+      document.createElement('canvas').getContext('webgl')) as WebGLRenderingContext | null;
     if (!gl) {
       softwareGlCache = true;
       return true;

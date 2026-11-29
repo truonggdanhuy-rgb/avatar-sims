@@ -4,7 +4,10 @@ import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
 
-export default defineConfig(() => {
+export default defineConfig(({mode}) => {
+  // Bản "legacy": dùng three.js r162 (còn hỗ trợ WebGL1) cho máy đời cũ không có WebGL2.
+  const isLegacy = mode === 'legacy';
+  const legacyThree = path.resolve(__dirname, 'node_modules/three-legacy');
   return {
     base: './',
     plugins: [
@@ -17,7 +20,7 @@ export default defineConfig(() => {
         name: 'copy-unbundled-src-assets',
         apply: 'build',
         closeBundle(error?: Error): void {
-          if (error) {
+          if (error || isLegacy) {
             return;
           }
           const distDir = path.resolve(__dirname, 'dist');
@@ -30,9 +33,16 @@ export default defineConfig(() => {
       },
     ],
     resolve: {
-      alias: {
-        '@': path.resolve(__dirname, '.'),
-      },
+      alias: isLegacy
+        ? [
+            {find: '@', replacement: path.resolve(__dirname, '.')},
+            {find: /^three$/, replacement: path.join(legacyThree, 'build/three.module.js')},
+            {
+              find: /^three\/(?:examples\/jsm|addons)\/(.*)$/,
+              replacement: path.join(legacyThree, 'examples/jsm') + '/$1',
+            },
+          ]
+        : [{find: '@', replacement: path.resolve(__dirname, '.')}],
     },
     server: {
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
