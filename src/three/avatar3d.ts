@@ -10676,14 +10676,19 @@ export function updateAvatarRigAnimation(
       // Vị trí vai trong hệ gốc mount (sau khi khom người)
       _broomShoulder.copy(shoulder.position).applyQuaternion(_broomQuatFwd).add(rig.bodyPivot.position);
       // Điểm nắm: trên mặt cán chổi, đủ XA phía trước bụng để tay thò ra ngoài thân (không chìm vào áo)
-      broomLocalToRoot(st, side * BROOM_GRIP_X, BROOM_STICK_R + 0.01, 0, _broomGrip);
       const reachNow = BROOM_ARM_REACH * BROOM_ARM_SCALE;
-      const gdx = _broomGrip.x - _broomShoulder.x;
-      const gdy = _broomGrip.y - _broomShoulder.y;
-      const gdz = Math.sqrt(
-        Math.max(0.0025, reachNow * reachNow - gdx * gdx - gdy * gdy),
-      );
-      const gripZ = THREE.MathUtils.clamp(_broomShoulder.z + gdz, BROOM_GRIP_Z - 0.12, BROOM_GRIP_Z + 0.16);
+      // Cán chổi hếch lên nên độ cao điểm nắm thay đổi theo z => lặp vài lần để tìm z đúng khoảng với tay
+      let gripZ = BROOM_GRIP_Z;
+      for (let it = 0; it < 6; it++) {
+        broomLocalToRoot(st, side * BROOM_GRIP_X, BROOM_STICK_R + 0.01, gripZ, _broomGrip);
+        const gdx = _broomGrip.x - _broomShoulder.x;
+        const gdy = _broomGrip.y - _broomShoulder.y;
+        const gdz = Math.sqrt(Math.max(0.0025, reachNow * reachNow - gdx * gdx - gdy * gdy));
+        const wantRootZ = _broomShoulder.z + gdz;
+        // đổi z gốc mount -> z cán chổi (gần đúng: chia cos độ ngóc)
+        const target = wantRootZ / Math.max(0.6, Math.cos(st.tilt));
+        gripZ = THREE.MathUtils.clamp(gripZ * 0.4 + target * 0.6, 0.2, 0.75);
+      }
       broomLocalToRoot(st, side * BROOM_GRIP_X, BROOM_STICK_R + 0.01, gripZ, _broomGrip);
       _broomGrip.sub(rig.bodyPivot.position).applyQuaternion(_broomQuat);
       if (elbow) solveArmToPoint(shoulder, elbow, _broomGrip, side, BROOM_ARM_SCALE);
@@ -10693,9 +10698,9 @@ export function updateAvatarRigAnimation(
     const legBob = Math.sin(elapsed * 2.5 + 0.6) * 0.05;
     // Chân là con của bodyPivot nên đã bị xoay theo độ khom (lean). Phải bù lại: đùi ĐƯA RA TRƯỚC
     // (tuyệt đối ≈ 55° so với phương thẳng đứng), hai bên cán chổi; cẳng chân gập xuống buông nhẹ ra sau.
-    const thighAbs = isMoving ? 0.95 : 1.05; // đùi hướng ra trước bao nhiêu rad
+    const thighAbs = isMoving ? 0.95 : 1.0; // đùi hướng ra trước bao nhiêu rad
     const thigh = -(lean + thighAbs);
-    const kneeBend = isMoving ? 1.4 : 1.5;
+    const kneeBend = thighAbs + 0.2; // cẳng chân buông gần thẳng đứng xuống (như ảnh mẫu)
     rig.leftLeg.rotation.set(thigh + legBob, 0, -0.14);
     rig.rightLeg.rotation.set(thigh - legBob, 0, 0.14);
     if (rig.leftKnee) rig.leftKnee.rotation.x = kneeBend - legBob * 0.8;

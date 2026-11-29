@@ -17,12 +17,12 @@ export const BROOM_SEAT_LIFT = 0.03;
 export const BROOM_GRIP_Z = 0.42;
 export const BROOM_GRIP_X = 0.085;
 /** Khoảng cách vai -> bàn tay mong muốn (tay dài tối đa ~0.31 nên 0.27 = tay hơi gập, đưa ra trước bụng). */
-export const BROOM_ARM_REACH = 0.27;
+export const BROOM_ARM_REACH = 0.23;
 /** Khi ngồi chổi, tay được kéo dài ra ×1.3 để vươn hẳn ra trước bụng nắm cán (tay gốc quá ngắn so với thân). */
 export const BROOM_ARM_SCALE = 1.3;
 /** Độ khom người (rad) khi bay / khi lơ lửng. */
-export const BROOM_LEAN_MOVING = 0.72;
-export const BROOM_LEAN_IDLE = 0.6;
+export const BROOM_LEAN_MOVING = 0.82;
+export const BROOM_LEAN_IDLE = 0.62;
 
 export interface BroomRideState {
   /** nhấp nhô lên xuống */
@@ -36,7 +36,8 @@ export interface BroomRideState {
 export function getBroomRideState(elapsed: number, isMoving: boolean): BroomRideState {
   return {
     bob: Math.sin(elapsed * 2.5) * 0.06,
-    tilt: (isMoving ? -0.1 : -0.12) + Math.sin(elapsed * 2.0) * 0.02,
+    // cả chổi hếch mũi lên khi bay (như ảnh mẫu), lơ lửng thì ngóc nhẹ
+    tilt: (isMoving ? -0.44 : -0.2) + Math.sin(elapsed * 2.0) * 0.02,
     roll: Math.sin(elapsed * 1.9) * 0.03,
   };
 }
