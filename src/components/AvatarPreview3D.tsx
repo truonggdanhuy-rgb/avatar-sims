@@ -80,7 +80,7 @@ export const AvatarPreview3D: React.FC<AvatarPreview3DProps> = ({
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 0.98;
-    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 1.5));
+    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(Math.max(window.devicePixelRatio || 1, 1), 3));
     renderer.shadowMap.enabled = false;
 
     const width = container.clientWidth || 260;

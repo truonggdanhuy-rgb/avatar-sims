@@ -2072,7 +2072,8 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
     const isTouchDevice =
       typeof window !== 'undefined' &&
       (window.matchMedia?.('(pointer: coarse)').matches || navigator.maxTouchPoints > 0);
-    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, isTouchDevice ? 1.15 : 1.5));
+    // Đồ họa 100%: dùng đúng độ phân giải thật của màn hình (điện thoại 2x-3x), không giảm xuống cho mờ
+    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(Math.max(window.devicePixelRatio || 1, 1), 3));
     renderer.shadowMap.enabled = false;
 
     const width = container.clientWidth || window.innerWidth || 800;

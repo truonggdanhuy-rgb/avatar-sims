@@ -130,7 +130,7 @@ export function createStudioRenderer(container: HTMLElement): {
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.02;
-  renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
+  renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(Math.max(window.devicePixelRatio || 1, 1), 3));
   renderer.shadowMap.enabled = !isSoftwareGl;
   if (!isSoftwareGl) {
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
