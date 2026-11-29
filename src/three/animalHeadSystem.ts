@@ -1463,41 +1463,124 @@ export function buildAnimalHeadItem3D(
     }
 
     case 'picnic_bonnet': {
-      const ginghamTex = getGinghamTexture(col || '#DE3F3F', 4, 2);
-      const bonnetMat = ginghamTex
-        ? new THREE.MeshStandardMaterial({
-            color: '#FFFFFF',
-            map: ginghamTex,
-            roughness: 0.66,
-            side: THREE.DoubleSide,
-          })
-        : clayMat(col || '#DE3F3F', 0.66);
-      const tieMat = clayMat(col || '#DE3F3F', 0.62);
+      // Mũ TAI BÈO caro (bucket hat vành rộng mềm rủ, viền nhấp nhô) cho học sinh
+      const checkCol = col || '#DE3F3F';
+      const mkCheckMat = (repX: number, repY: number) => {
+        const tex = getGinghamTexture(checkCol, repX, repY);
+        return tex
+          ? new THREE.MeshStandardMaterial({
+              color: '#FFFFFF',
+              map: tex,
+              roughness: 0.7,
+              side: THREE.DoubleSide,
+            })
+          : clayMat(checkCol, 0.7);
+      };
+      const sideMat = mkCheckMat(12, 1); // thân mũ: ô vuông ~0.06
+      const planarMat = mkCheckMat(6, 6); // vành & nắp mũ: UV phẳng
+      const topMat = mkCheckMat(4, 4);
+      const trimMat = clayMat(checkCol, 0.6);
+      const trimDarkMat = clayMat(shadeColorHex(checkCol, -0.1), 0.6);
 
-      const shell = new THREE.Mesh(
-        new THREE.SphereGeometry(0.246, 28, 16, 0, Math.PI * 2, 0, Math.PI * 0.58),
-        bonnetMat,
+      // Thân mũ hơi loe xuống (giống bucket hat) + nắp đỉnh phẳng bo nhẹ
+      const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.218, 0.25, 0.13, 32, 1, true), sideMat);
+      crown.scale.set(crownScaleX, 1, 0.98);
+      crown.position.set(0, hatY + 0.036, crownZ);
+
+      const topDisc = new THREE.Mesh(new THREE.CircleGeometry(0.218, 32), topMat);
+      topDisc.rotation.x = -Math.PI / 2;
+      topDisc.scale.set(crownScaleX, 0.98, 1);
+      topDisc.position.set(0, hatY + 0.101, crownZ);
+      const topPiping = new THREE.Mesh(new THREE.TorusGeometry(0.218, 0.0075, 8, 36), trimMat);
+      topPiping.rotation.x = Math.PI / 2;
+      topPiping.scale.set(crownScaleX, 0.98, 1);
+      topPiping.position.set(0, hatY + 0.101, crownZ);
+
+      // Vành mũ rộng, rủ mềm xuống hai bên & phía sau, phía trước nâng nhẹ để không che mắt
+      const innerR = 0.248;
+      const outerR = 0.43;
+      const droopSide = 0.052;
+      const droopFront = 0.022;
+      const waves = 9;
+      const segU = 72;
+      const segV = 6;
+      const brimPos: number[] = [];
+      const brimUv: number[] = [];
+      const brimIdx: number[] = [];
+      const brimPt = (u: number, v: number): [number, number, number] => {
+        const th = u * Math.PI * 2;
+        const r = innerR + (outerR - innerR) * v;
+        const front = Math.pow(Math.max(0, Math.cos(th)), 1.4);
+        const droop = droopSide + (droopFront - droopSide) * front;
+        const y = -droop * Math.pow(v, 1.6) + Math.sin(th * waves) * 0.009 * v * v;
+        return [Math.sin(th) * r * crownScaleX, y, Math.cos(th) * r * 0.98];
+      };
+      for (let iv = 0; iv <= segV; iv++) {
+        for (let iu = 0; iu <= segU; iu++) {
+          const [x, y, z] = brimPt(iu / segU, iv / segV);
+          brimPos.push(x, y, z);
+          brimUv.push(x / (outerR * 2 * crownScaleX) + 0.5, z / (outerR * 2 * 0.98) + 0.5);
+        }
+      }
+      const strideU = segU + 1;
+      for (let iv = 0; iv < segV; iv++) {
+        for (let iu = 0; iu < segU; iu++) {
+          const a = iv * strideU + iu;
+          const b = a + strideU;
+          brimIdx.push(a, a + 1, b, b, a + 1, b + 1);
+        }
+      }
+      const brimGeo = new THREE.BufferGeometry();
+      brimGeo.setAttribute('position', new THREE.Float32BufferAttribute(brimPos, 3));
+      brimGeo.setAttribute('uv', new THREE.Float32BufferAttribute(brimUv, 2));
+      brimGeo.setIndex(brimIdx);
+      brimGeo.computeVertexNormals();
+      const brim = new THREE.Mesh(brimGeo, planarMat);
+      brim.position.set(0, hatY - 0.02, crownZ);
+
+      // Viền bo mép vành (ống nhỏ màu đỏ chạy theo mép nhấp nhô)
+      const edgePts: THREE.Vector3[] = [];
+      for (let i = 0; i < 96; i++) {
+        const [x, y, z] = brimPt(i / 96, 1);
+        edgePts.push(new THREE.Vector3(x, y, z));
+      }
+      const edgeTube = new THREE.Mesh(
+        new THREE.TubeGeometry(new THREE.CatmullRomCurve3(edgePts, true), 128, 0.0065, 6, true),
+        trimMat,
       );
-      shell.scale.set(crownScaleX, 0.92, 1.0);
-      shell.rotation.y = -Math.PI * 0.5;
-      shell.position.set(0, hatY - 0.018, -0.035);
+      edgeTube.position.copy(brim.position);
 
-      const frontRuffle = new THREE.Mesh(
-        new THREE.TorusGeometry(0.236, 0.022, 8, 24, Math.PI),
-        bonnetMat,
+      // Dải ruy băng đỏ quanh chân thân mũ + nơ nhỏ lệch bên phải phía trước
+      const band = new THREE.Mesh(new THREE.CylinderGeometry(0.2535, 0.2575, 0.034, 32), trimMat);
+      band.scale.set(crownScaleX, 1, 0.98);
+      band.position.set(0, hatY - 0.006, crownZ);
+
+      const bow = new THREE.Group();
+      const bowAng = 0.62;
+      bow.position.set(
+        Math.sin(bowAng) * 0.262 * crownScaleX,
+        hatY - 0.004,
+        crownZ + Math.cos(bowAng) * 0.262 * 0.98,
       );
-      frontRuffle.scale.set(crownScaleX, 0.92, 1);
-      frontRuffle.position.set(0, hatY - 0.02, 0.072);
-      grp.add(shell, frontRuffle);
-
-      [-1, 1].forEach((s) => {
-        const tie = new THREE.Mesh(new THREE.CapsuleGeometry(0.01, 0.1, 6, 8), tieMat);
-        tie.position.set(s * 0.23, ANIMAL_HEAD_CY - 0.045, 0.078);
-        tie.rotation.z = s * 0.14;
-        grp.add(tie);
+      bow.rotation.y = bowAng;
+      const knot = new THREE.Mesh(new THREE.SphereGeometry(0.014, 10, 8), trimDarkMat);
+      knot.scale.set(1, 1, 0.8);
+      knot.position.z = 0.004;
+      bow.add(knot);
+      [-1, 1].forEach((sd) => {
+        const wing = new THREE.Mesh(new THREE.SphereGeometry(0.024, 10, 8), trimMat);
+        wing.scale.set(1.3, 0.8, 0.4);
+        wing.position.set(sd * 0.03, 0.002, 0.002);
+        wing.rotation.z = sd * 0.25;
+        const tail = new THREE.Mesh(new RoundedBoxGeometry(0.016, 0.052, 0.006, 2, 0.003), trimMat);
+        tail.position.set(sd * 0.016, -0.036, 0.0);
+        tail.rotation.z = sd * 0.22;
+        bow.add(wing, tail);
       });
 
-      addEarCutoutsToCrown(grp, species, col || '#DE3F3F', 0.014);
+      grp.add(crown, topDisc, topPiping, brim, edgeTube, band, bow);
+
+      addEarCutoutsToCrown(grp, species, checkCol, 0.014);
       return grp;
     }
 

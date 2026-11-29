@@ -849,13 +849,50 @@ function createVarsityBadgeTexture(
   return tex;
 }
 
+/** Vẽ một mặt gấu trúc (dùng chung cho vải in và miếng dán trên quần/túi áo). */
+function drawPandaFaceOnCtx(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number): void {
+  ctx.save();
+  ctx.fillStyle = '#2B2427';
+  ctx.beginPath();
+  ctx.arc(cx - r * 0.72, cy - r * 0.68, r * 0.34, 0, Math.PI * 2);
+  ctx.arc(cx + r * 0.72, cy - r * 0.68, r * 0.34, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#FFFDF9';
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, r, r * 0.88, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#2B2427';
+  ctx.beginPath();
+  ctx.ellipse(cx - r * 0.38, cy - r * 0.06, r * 0.23, r * 0.28, -0.25, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.ellipse(cx + r * 0.38, cy - r * 0.06, r * 0.23, r * 0.28, 0.25, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#FFFFFF';
+  ctx.beginPath();
+  ctx.arc(cx - r * 0.36, cy - r * 0.1, r * 0.08, 0, Math.PI * 2);
+  ctx.arc(cx + r * 0.36, cy - r * 0.1, r * 0.08, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(244, 134, 168, 0.55)';
+  ctx.beginPath();
+  ctx.arc(cx - r * 0.58, cy + r * 0.22, r * 0.14, 0, Math.PI * 2);
+  ctx.arc(cx + r * 0.58, cy + r * 0.22, r * 0.14, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#2B2427';
+  ctx.beginPath();
+  ctx.ellipse(cx, cy + r * 0.18, r * 0.12, r * 0.08, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+/** Vải pyjama: nền pastel + mặt gấu trúc thưa đều (so le) + sao nhỏ & chấm trắng — dễ nhìn, không nhòe. */
 function getPandaFabricTexture(
   baseHex: string,
   repeatX = 3,
   repeatY = 2,
 ): THREE.CanvasTexture | null {
   if (typeof document === 'undefined') return null;
-  const key = `panda_${baseHex}_${repeatX}_${repeatY}`;
+  const key = `panda_v2_${baseHex}_${repeatX}_${repeatY}`;
   const cached = _varsityPatchCache.get(key);
   if (cached) return cached;
 
@@ -869,56 +906,47 @@ function getPandaFabricTexture(
   ctx.fillStyle = baseHex;
   ctx.fillRect(0, 0, size, size);
 
-  const drawPandaFace = (cx: number, cy: number, r: number) => {
+  // Chấm tròn trắng mờ rải đều cho vải có chiều sâu
+  ctx.fillStyle = 'rgba(255,255,255,0.32)';
+  [
+    [128, 128],
+    [0, 0],
+    [256, 0],
+    [0, 256],
+    [256, 256],
+    [128, 0],
+    [128, 256],
+    [0, 128],
+    [256, 128],
+  ].forEach(([dx, dy]) => {
+    ctx.beginPath();
+    ctx.arc(dx, dy, 7, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // Sao nhỏ 4 cánh
+  const drawSpark = (cx: number, cy: number, r: number) => {
     ctx.save();
-    // Ears
-    ctx.fillStyle = '#2B2427';
+    ctx.fillStyle = 'rgba(255,255,255,0.78)';
     ctx.beginPath();
-    ctx.arc(cx - r * 0.72, cy - r * 0.68, r * 0.34, 0, Math.PI * 2);
-    ctx.arc(cx + r * 0.72, cy - r * 0.68, r * 0.34, 0, Math.PI * 2);
-    ctx.fill();
-    // White head
-    ctx.fillStyle = '#FFFDF9';
-    ctx.beginPath();
-    ctx.ellipse(cx, cy, r, r * 0.88, 0, 0, Math.PI * 2);
-    ctx.fill();
-    // Eye patches
-    ctx.fillStyle = '#2B2427';
-    ctx.beginPath();
-    ctx.ellipse(cx - r * 0.38, cy - r * 0.06, r * 0.23, r * 0.28, -0.25, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.ellipse(cx + r * 0.38, cy - r * 0.06, r * 0.23, r * 0.28, 0.25, 0, Math.PI * 2);
-    ctx.fill();
-    // White eye glints
-    ctx.fillStyle = '#FFFFFF';
-    ctx.beginPath();
-    ctx.arc(cx - r * 0.36, cy - r * 0.1, r * 0.08, 0, Math.PI * 2);
-    ctx.arc(cx + r * 0.36, cy - r * 0.1, r * 0.08, 0, Math.PI * 2);
-    ctx.fill();
-    // Pink cheeks
-    ctx.fillStyle = 'rgba(244, 134, 168, 0.55)';
-    ctx.beginPath();
-    ctx.arc(cx - r * 0.58, cy + r * 0.22, r * 0.14, 0, Math.PI * 2);
-    ctx.arc(cx + r * 0.58, cy + r * 0.22, r * 0.14, 0, Math.PI * 2);
-    ctx.fill();
-    // Nose + mouth
-    ctx.fillStyle = '#2B2427';
-    ctx.beginPath();
-    ctx.ellipse(cx, cy + r * 0.18, r * 0.12, r * 0.08, 0, 0, Math.PI * 2);
+    for (let i = 0; i < 8; i++) {
+      const rad = i % 2 === 0 ? r : r * 0.34;
+      const ang = (i * Math.PI) / 4 - Math.PI / 2;
+      const px = cx + Math.cos(ang) * rad;
+      const py = cy + Math.sin(ang) * rad;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
     ctx.fill();
     ctx.restore();
   };
+  drawSpark(192, 64, 13);
+  drawSpark(64, 192, 13);
 
-  // Staggered tile so edges wrap seamlessly
-  const spots: [number, number][] = [
-    [64, 64],
-    [192, 64],
-    [128, 192],
-    [0, 192],
-    [256, 192],
-  ];
-  spots.forEach(([sx, sy]) => drawPandaFace(sx, sy, 34));
+  // Mặt gấu trúc: 2 hàng so le, cách xa nhau để nhìn rõ từng con
+  drawPandaFaceOnCtx(ctx, 64, 64, 30);
+  drawPandaFaceOnCtx(ctx, 192, 192, 30);
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -926,8 +954,48 @@ function getPandaFabricTexture(
   tex.wrapT = THREE.RepeatWrapping;
   tex.repeat.set(repeatX, repeatY);
   tex.anisotropy = 4;
+  tex.userData = {sharedCache: true};
   _varsityPatchCache.set(key, tex);
   return tex;
+}
+
+/** Miếng dán mặt gấu trúc (nền trong suốt) cho quần pyjama & túi áo. */
+function getPandaFaceDecalTexture(): THREE.CanvasTexture | null {
+  if (typeof document === 'undefined') return null;
+  const key = 'panda_decal_v1';
+  const cached = _varsityPatchCache.get(key);
+  if (cached) return cached;
+  const size = 128;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+  ctx.clearRect(0, 0, size, size);
+  drawPandaFaceOnCtx(ctx, 64, 70, 46);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  tex.userData = {sharedCache: true};
+  _varsityPatchCache.set(key, tex);
+  return tex;
+}
+
+function makePandaDecal(size: number): THREE.Mesh | null {
+  const tex = getPandaFaceDecalTexture();
+  if (!tex) return null;
+  const mat = new THREE.MeshStandardMaterial({
+    color: '#FFFFFF',
+    map: tex,
+    transparent: true,
+    alphaTest: 0.3,
+    roughness: 0.74,
+    polygonOffset: true,
+    polygonOffsetFactor: -2,
+    polygonOffsetUnits: -2,
+  });
+  mat.userData = {pooled: false};
+  return new THREE.Mesh(new THREE.PlaneGeometry(size, size), mat);
 }
 
 function getCoinBrocadeTexture(baseHex: string): THREE.CanvasTexture | null {
@@ -1837,6 +1905,161 @@ function createContouredBibGeometry(
 /**
  * Curved contoured Peter-Pan / Sailor shoulder-draping collar geometry wrapping smoothly around neck.
  */
+// ===== Cổ thủy thủ ôm sát thân (không còn là "miếng đĩa" lơ lửng trên vai) =====
+const TORSO_SHELL_R: [number, number][] = [
+  [-0.195, 0.218],
+  [-0.14, 0.222],
+  [-0.05, 0.212],
+  [0.05, 0.204],
+  [0.128, 0.202],
+  [0.17, 0.174],
+  [0.198, 0.114],
+  [0.21, 0.075],
+];
+
+/** Bán kính thân (khớp createTorsoProfilePoints với scaleOffset = 0) tại độ cao y. */
+function torsoRadiusAt(y: number): number {
+  const pts = TORSO_SHELL_R;
+  if (y <= pts[0][0]) return pts[0][1];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [y0, r0] = pts[i];
+    const [y1, r1] = pts[i + 1];
+    if (y >= y0 && y <= y1) return r0 + ((r1 - r0) * (y - y0)) / (y1 - y0);
+  }
+  return pts[pts.length - 1][1];
+}
+
+function sailorSmooth(a: number, b: number, x: number): number {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+}
+
+const SAILOR_NECK_Y = 0.197;
+const SAILOR_V_TIP_Y = 0.046;
+const SAILOR_V_HALF_ANGLE = 0.62;
+
+/** Mép trong (cổ) của cổ áo tại góc φ (0 = giữa ngực): đáy chữ V ở ngực, phẳng ở quanh cổ. */
+function sailorInnerY(phi: number): number {
+  return (
+    SAILOR_V_TIP_Y +
+    (SAILOR_NECK_Y - SAILOR_V_TIP_Y) * Math.min(1, phi / SAILOR_V_HALF_ANGLE)
+  );
+}
+
+/**
+ * Bề rộng cổ áo (theo trục y): dải ve áo song song cạnh chữ V ở ngực, thu hẹp thành dải mỏng
+ * nằm TRÊN đường may vai (tránh chồng lên khối tay áo), rồi xòe thành mảnh vuông to ở lưng.
+ */
+function sailorWidthAt(phi: number): number {
+  let w = 0.05;
+  w += (0.045 - 0.05) * sailorSmooth(0.62, 1.0, phi);
+  w += (0.02 - 0.045) * sailorSmooth(1.0, 1.3, phi);
+  w += (0.17 - 0.02) * sailorSmooth(1.8, 2.5, phi);
+  return w;
+}
+
+/** Điểm nằm trên mặt thân tại góc theta (0 = phía trước), tham số v∈[0,1] từ mép cổ ra mép ngoài. */
+function sailorCollarPoint(
+  theta: number,
+  v: number,
+  lift: number,
+  extraDrop = 0,
+): THREE.Vector3 {
+  let th = theta % (Math.PI * 2);
+  if (th > Math.PI) th -= Math.PI * 2;
+  if (th < -Math.PI) th += Math.PI * 2;
+  const phi = Math.abs(th);
+  const y = sailorInnerY(phi) - v * sailorWidthAt(phi) - extraDrop;
+  const r = torsoRadiusAt(y) + lift;
+  return new THREE.Vector3(Math.sin(th) * r, y, Math.cos(th) * r);
+}
+
+function createSailorCollarGeometry(lift = 0.008): THREE.BufferGeometry {
+  const segU = 96;
+  const segV = 6;
+  const positions: number[] = [];
+  const indices: number[] = [];
+  for (let iv = 0; iv <= segV; iv++) {
+    for (let iu = 0; iu <= segU; iu++) {
+      const th = -Math.PI + (iu / segU) * Math.PI * 2;
+      const p = sailorCollarPoint(th, iv / segV, lift);
+      positions.push(p.x, p.y, p.z);
+    }
+  }
+  const stride = segU + 1;
+  for (let iv = 0; iv < segV; iv++) {
+    for (let iu = 0; iu < segU; iu++) {
+      const a = iv * stride + iu;
+      const b = a + stride;
+      indices.push(a, a + 1, b, b, a + 1, b + 1);
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+/** Đường viền (ống nhỏ) chạy dọc cổ áo theo mép ngoài, cách mép `inset` về phía cổ. */
+function createSailorCollarPipingGeometry(
+  fromTheta: number,
+  toTheta: number,
+  v: number,
+  lift: number,
+  radius: number,
+  inset = 0,
+): THREE.BufferGeometry {
+  const pts: THREE.Vector3[] = [];
+  const n = Math.max(8, Math.round((Math.abs(toTheta - fromTheta) / (Math.PI * 2)) * 140));
+  for (let i = 0; i <= n; i++) {
+    const th = fromTheta + ((toTheta - fromTheta) * i) / n;
+    pts.push(sailorCollarPoint(th, v, lift, -inset));
+  }
+  return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false), n * 2, radius, 6, false);
+}
+
+
+/**
+ * Túi mũ hoodie nằm áp lưng: một lớp vỏ phình ra sau lưng, mép trên khớp đúng vòng cổ áo,
+ * hai bên mờ dần vào thân ở vai — nên mũ và cổ áo liền một khối (không còn "vòng cổ + quả bóng" rời).
+ */
+function createHoodiePouchGeometry(torsoOff = 0.024): THREE.BufferGeometry {
+  const segV = 18;
+  const segU = 44;
+  const psiMax = 1.95;
+  const yTop = 0.205;
+  const yBot = -0.045;
+  const positions: number[] = [];
+  const indices: number[] = [];
+  for (let iv = 0; iv <= segV; iv++) {
+    const v = iv / segV;
+    const y = yTop + (yBot - yTop) * v;
+    const prof = v < 0.3 ? 0.4 + 0.6 * sailorSmooth(0, 0.3, v) : 1 - sailorSmooth(0.3, 1, v);
+    const amp = 0.078 * prof;
+    for (let iu = 0; iu <= segU; iu++) {
+      const psi = -psiMax + (2 * psiMax * iu) / segU;
+      const fade = Math.pow(0.5 * (1 + Math.cos((Math.PI * Math.abs(psi)) / psiMax)), 0.7);
+      const r = torsoRadiusAt(y) + torsoOff + 0.002 + amp * fade;
+      positions.push(Math.sin(psi) * r, y, -Math.cos(psi) * r);
+    }
+  }
+  const stride = segU + 1;
+  for (let iv = 0; iv < segV; iv++) {
+    for (let iu = 0; iu < segU; iu++) {
+      const a = iv * stride + iu;
+      const b = a + stride;
+      indices.push(a, a + 1, b, b, a + 1, b + 1);
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+
 function createCurvedCollarDrapeGeometry(
   innerR: number,
   outerR: number,
@@ -2503,6 +2726,20 @@ export function buildAvatarRig(
       ];
       const shinPant = new THREE.Mesh(new THREE.LatheGeometry(shinProfile, 22), shinMat);
       kneePivot.add(shinPant);
+
+      if (config.bottom === 'pajama_pants') {
+        // In mặt gấu trúc lên đùi & cẳng chân (miếng dán phẳng nên không bị nhòe như khi bọc UV lên ống tròn)
+        const thighDecal = makePandaDecal(0.088);
+        if (thighDecal) {
+          thighDecal.position.set(0, -0.1, 0.1085);
+          legPivot.add(thighDecal);
+        }
+        const shinDecal = makePandaDecal(0.074);
+        if (shinDecal) {
+          shinDecal.position.set(0, -0.082, THREE.MathUtils.lerp(shinTopR, shinBotR, 0.42) + 0.006);
+          kneePivot.add(shinDecal);
+        }
+      }
 
       const cuffMat =
         config.bottom === 'midautumn_boy_pants'
@@ -3521,37 +3758,52 @@ export function buildAvatarRig(
       torsoGroup.add(pocket);
     });
   } else if (config.top === 'sailor_blouse') {
-    // Heartopia-style smooth draped sailor collar + trim ribbon + sculpted rounded bow
-    const sailorCollar = new THREE.Mesh(
-      createCurvedCollarDrapeGeometry(0.104, 0.23, 0.056, 0.28, 0.013, true),
-      topMat,
-    );
-    sailorCollar.position.set(0, 0.198, 0);
-    const sailorEdgeTrim = new THREE.Mesh(
-      createCurvedCollarDrapeGeometry(0.212, 0.234, 0.008, 0.28, 0.008, true),
+    // Cổ thủy thủ ôm sát thân: ve áo chữ V ở ngực → dải mỏng trên đường may vai → mảnh vuông ở lưng
+    const collarLift = 0.008;
+    // Nhân bản material (không đụng vào material dùng chung) để vẽ 2 mặt, tránh lỗi lật pháp tuyến
+    const sailorCollarMat = topMat.clone();
+    sailorCollarMat.userData = {pooled: false};
+    sailorCollarMat.side = THREE.DoubleSide;
+    const sailorCollar = new THREE.Mesh(createSailorCollarGeometry(collarLift), sailorCollarMat);
+    torsoGroup.add(sailorCollar);
+
+    // Viền trắng bo mép ngoài (vòng kín) + một đường kẻ trắng phụ ở ve áo và mảnh lưng
+    const pipingR = 0.0044;
+    const outerPiping = new THREE.Mesh(
+      createSailorCollarPipingGeometry(-Math.PI, Math.PI, 1, collarLift + 0.003, pipingR + 0.0012),
       topTrimMat,
     );
-    sailorEdgeTrim.position.set(0, 0.146, 0);
-    torsoGroup.add(sailorCollar, sailorEdgeTrim);
+    const innerStripeFront = new THREE.Mesh(
+      createSailorCollarPipingGeometry(-1.02, 1.02, 1, collarLift + 0.004, pipingR, 0.016),
+      topTrimMat,
+    );
+    const innerStripeBack = new THREE.Mesh(
+      createSailorCollarPipingGeometry(2.15, Math.PI * 2 - 2.15, 1, collarLift + 0.004, pipingR, 0.016),
+      topTrimMat,
+    );
+    torsoGroup.add(outerPiping, innerStripeFront, innerStripeBack);
 
+    // Nơ đỏ thắt ngay đáy chữ V
     const bowMat = clayMat('#E85D68', 0.45);
-    const knot = new THREE.Mesh(new THREE.SphereGeometry(0.03, 12, 10), bowMat);
+    const bowY = SAILOR_V_TIP_Y + 0.03;
+    const bowZ = torsoRadiusAt(bowY) + 0.014;
+    const knot = new THREE.Mesh(new THREE.SphereGeometry(0.026, 12, 10), bowMat);
     knot.scale.set(1.05, 0.9, 0.78);
-    knot.position.set(0, 0.136, 0.2);
+    knot.position.set(0, bowY, bowZ);
     torsoGroup.add(knot);
-    [-1, 1].forEach((s) => {
-      const wing = new THREE.Mesh(new THREE.SphereGeometry(0.036, 12, 10), bowMat);
+    [-1, 1].forEach((sd) => {
+      const wing = new THREE.Mesh(new THREE.SphereGeometry(0.034, 12, 10), bowMat);
       wing.scale.set(1.48, 0.86, 0.44);
-      wing.position.set(s * 0.048, 0.141, 0.194);
-      wing.rotation.z = s * 0.24;
-      wing.rotation.y = -s * 0.24;
+      wing.position.set(sd * 0.046, bowY + 0.004, bowZ - 0.004);
+      wing.rotation.z = sd * 0.24;
+      wing.rotation.y = -sd * 0.24;
 
       const tailShape = new THREE.Shape();
       tailShape.moveTo(-0.012, 0);
       tailShape.lineTo(0.012, 0);
-      tailShape.lineTo(0.022, -0.075);
-      tailShape.lineTo(0, -0.062);
-      tailShape.lineTo(-0.018, -0.075);
+      tailShape.lineTo(0.022, -0.07);
+      tailShape.lineTo(0, -0.058);
+      tailShape.lineTo(-0.018, -0.07);
       tailShape.closePath();
       const tail = new THREE.Mesh(
         new THREE.ExtrudeGeometry(tailShape, {
@@ -3563,63 +3815,52 @@ export function buildAvatarRig(
         }),
         bowMat,
       );
-      tail.position.set(s * 0.024, 0.122, 0.194);
-      tail.rotation.z = s * 0.24;
-      tail.rotation.y = -s * 0.12;
+      tail.position.set(sd * 0.022, bowY - 0.012, bowZ - 0.004);
+      tail.rotation.z = sd * 0.24;
+      tail.rotation.y = -sd * 0.12;
       torsoGroup.add(wing, tail);
     });
   } else if (config.top === 'hoodie') {
-    // Plush Oversized Hoodie Collar + Large Sculpted Draped Back Hood
-    const hoodInnerMat = clayMat(shadeHex(config.topColor, -0.18).getHex(), 0.78);
+    // Hoodie: mũ to nằm áp lưng, liền với cổ áo (vành mũ quanh gáy + dải bo cổ phía trước)
+    const hoodMat = topMat.clone();
+    hoodMat.userData = {pooled: false};
+    hoodMat.side = THREE.DoubleSide;
+    const hoodPouch = new THREE.Mesh(createHoodiePouchGeometry(torsoOffset), hoodMat);
+    torsoGroup.add(hoodPouch);
 
-    const cowlCollar = new THREE.Mesh(
-      new THREE.TorusGeometry(0.172, 0.056, 12, 26),
-      topMat,
-    );
-    cowlCollar.rotation.x = Math.PI / 2 + 0.24;
-    cowlCollar.position.set(0, 0.192, -0.025);
-    torsoGroup.add(cowlCollar);
-
-    // Large draped hood pouch behind shoulders & neck
-    const backHoodGroup = new THREE.Group();
-    backHoodGroup.position.set(0, 0.135, -0.175);
-
-    const hoodOuterShell = new THREE.Mesh(
-      new THREE.SphereGeometry(0.185, 18, 16),
-      topMat,
-    );
-    hoodOuterShell.scale.set(1.12, 0.72, 0.88);
-    hoodOuterShell.rotation.x = -0.42;
-    backHoodGroup.add(hoodOuterShell);
-
-    const hoodCowlLip = new THREE.Mesh(
-      new THREE.TorusGeometry(0.145, 0.044, 10, 22),
+    // Vành mũ (miệng mũ) ôm vòng sau gáy, hai đầu vành thuôn dần về hai bên cổ
+    const hoodRimArc = Math.PI * 1.34;
+    const hoodRim = new THREE.Mesh(
+      new THREE.TorusGeometry(0.13, 0.036, 12, 30, hoodRimArc),
       topLightMat,
     );
-    hoodCowlLip.rotation.x = Math.PI / 2 - 0.52;
-    hoodCowlLip.position.set(0, 0.068, -0.015);
-    backHoodGroup.add(hoodCowlLip);
+    // Trước hết xoay quanh trục z để tâm cung hướng ra sau lưng, sau đó đặt nằm ngang
+    hoodRim.rotation.set(Math.PI / 2, 0, (3 * Math.PI) / 2 - hoodRimArc / 2);
+    hoodRim.position.set(0, 0.196, -0.004);
+    torsoGroup.add(hoodRim);
 
-    const hoodInnerPocket = new THREE.Mesh(
-      new THREE.SphereGeometry(0.125, 14, 12),
-      hoodInnerMat,
-    );
-    hoodInnerPocket.scale.set(1.02, 0.45, 0.78);
-    hoodInnerPocket.rotation.x = -0.48;
-    hoodInnerPocket.position.set(0, 0.055, -0.02);
-    backHoodGroup.add(hoodInnerPocket);
-
-    [-1, 1].forEach((side) => {
-      const shoulderFold = new THREE.Mesh(
-        new THREE.CapsuleGeometry(0.054, 0.11, 8, 12),
-        topDarkMat,
+    // Hai đầu vành mũ nối liền thành hai mép mũ chạy xuống ngực dọc theo mặt thân (nằm TRÊN bề mặt áo)
+    [-1, 1].forEach((s2) => {
+      const edgePts: THREE.Vector3[] = [];
+      for (let k = 0; k <= 8; k++) {
+        const t = k / 8;
+        const ang = (59 - 46 * t) * (Math.PI / 180); // 59° (đầu vành) → 13° (gần giữa ngực)
+        const yy = 0.192 - 0.074 * t;
+        const rr = torsoRadiusAt(yy) + torsoOffset + 0.012;
+        edgePts.push(new THREE.Vector3(s2 * Math.sin(ang) * rr, yy, Math.cos(ang) * rr));
+      }
+      const lapelEdge = new THREE.Mesh(
+        new THREE.TubeGeometry(new THREE.CatmullRomCurve3(edgePts), 20, 0.019, 8, false),
+        topLightMat,
       );
-      shoulderFold.position.set(side * 0.13, 0.005, 0.045);
-      shoulderFold.rotation.z = side * 0.55;
-      shoulderFold.rotation.x = 0.38;
-      backHoodGroup.add(shoulderFold);
+      torsoGroup.add(lapelEdge);
     });
-    torsoGroup.add(backHoodGroup);
+
+    // Dải bo cổ (neckband) mảnh ôm sát chân cổ phía trước
+    const neckBand = new THREE.Mesh(new THREE.TorusGeometry(0.113, 0.02, 10, 28), topDarkMat);
+    neckBand.rotation.x = Math.PI / 2 + 0.14;
+    neckBand.position.set(0, 0.191, 0.004);
+    torsoGroup.add(neckBand);
 
     // Wide Tapered Ribbed Waistband
     const ribHem = new THREE.Mesh(
@@ -4465,18 +4706,16 @@ export function buildAvatarRig(
       torsoGroup.add(btn);
     }
   } else if (config.top === 'panda_pajama') {
-    // Crisp white Peter Pan collar + button placket on cute panda-patterned pajama shirt
+    // Áo pyjama gấu trúc: cổ sơ mi trắng viền màu, nẹp cúc, túi ngực có mặt gấu, gấu áo bo trắng
+    const pjPipeMat = clayMat(shadeHex(config.topColor, -0.12).getHex(), 0.6);
     [-1, 1].forEach((s) => {
-      const collarLeaf = new THREE.Mesh(
-        new THREE.SphereGeometry(0.068, 14, 10),
-        pureWhiteMat,
-      );
-      collarLeaf.scale.set(1.18, 0.24, 0.92);
-      collarLeaf.position.set(s * 0.074, 0.184, 0.088);
-      collarLeaf.rotation.y = s * 0.36;
-      collarLeaf.rotation.z = -s * 0.28;
-      collarLeaf.rotation.x = 0.24;
-      torsoGroup.add(collarLeaf);
+      const collarLeaf = new THREE.Mesh(new RoundedBoxGeometry(0.11, 0.016, 0.092, 3, 0.0075), pureWhiteMat);
+      collarLeaf.position.set(s * 0.066, 0.178, 0.1);
+      collarLeaf.rotation.set(0.62, s * 0.5, -s * 0.2);
+      const collarPipe = new THREE.Mesh(new THREE.CapsuleGeometry(0.0055, 0.1, 4, 8), pjPipeMat);
+      collarPipe.rotation.set(0.62, s * 0.5, -s * 0.2 + Math.PI / 2);
+      collarPipe.position.set(s * 0.085, 0.158, 0.128);
+      torsoGroup.add(collarLeaf, collarPipe);
     });
     const backCollar = new THREE.Mesh(
       new THREE.TorusGeometry(0.118, 0.018, 8, 22, Math.PI * 1.15),
@@ -4486,7 +4725,7 @@ export function buildAvatarRig(
     backCollar.rotation.z = Math.PI - 0.18;
     backCollar.position.set(0, 0.192, -0.01);
     const placket = new THREE.Mesh(
-      new RoundedBoxGeometry(0.032, 0.34, 0.016, 2, 0.006),
+      new RoundedBoxGeometry(0.036, 0.34, 0.016, 2, 0.006),
       pureWhiteMat,
     );
     placket.position.set(0, -0.015, 0.205);
@@ -4499,6 +4738,32 @@ export function buildAvatarRig(
       btn.scale.set(1, 1, 0.55);
       btn.position.set(0, 0.115 - i * 0.078, 0.214 + i * 0.004);
       torsoGroup.add(btn);
+    }
+
+    // Gấu áo bo trắng (áo mặc rộng, phủ ra ngoài cạp quần)
+    const pjHem = new THREE.Mesh(new THREE.CylinderGeometry(0.2255, 0.2265, 0.042, 30), pureWhiteMat);
+    pjHem.position.set(0, -0.176, 0);
+    torsoGroup.add(pjHem);
+
+    // Túi ngực bên trái người mặc (x dương) + mặt gấu trúc nhỏ
+    const pocketX = 0.088;
+    const pocketY = 0.052;
+    const pocketR = torsoRadiusAt(pocketY);
+    const pocketAng = Math.asin(pocketX / pocketR);
+    const pocketZ = Math.cos(pocketAng) * pocketR;
+    const pjPocket = new THREE.Mesh(new RoundedBoxGeometry(0.072, 0.066, 0.012, 3, 0.008), pureWhiteMat);
+    pjPocket.position.set(pocketX, pocketY, pocketZ + 0.004);
+    pjPocket.rotation.y = pocketAng;
+    torsoGroup.add(pjPocket);
+    const pocketDecal = makePandaDecal(0.05);
+    if (pocketDecal) {
+      pocketDecal.position.set(
+        Math.sin(pocketAng) * (pocketR + 0.0125),
+        pocketY - 0.002,
+        Math.cos(pocketAng) * (pocketR + 0.0125),
+      );
+      pocketDecal.rotation.y = pocketAng;
+      torsoGroup.add(pocketDecal);
     }
   } else if (config.top === 'denim_overalls') {
     const denimMat = clayMat(config.topColor || '#364A72', 0.72);
@@ -5797,7 +6062,7 @@ export function buildAvatarRig(
       bikeGeo: createBicycleSkirtDrapeGeometry(girlGeo, offsetY, 0),
     });
   } else if (config.top === 'midautumn_boy_top') {
-    // Flowing crimson embroidered front apron (vạt trước sóng thủy ba) matching Image 2 right
+    // Áo dài gấm: tà trước + tà sau rộng như áo dài thật (xẻ hai bên, phủ kín đùi), cùng độ rộng với áo dài nam
     const pivot = ensureSkirtPivot();
     const waveTex = getMidAutumnWaveTexture();
     const apronMat = waveTex
@@ -5808,14 +6073,36 @@ export function buildAvatarRig(
           side: THREE.DoubleSide,
         })
       : clayMat('#D92626', 0.54);
-    const apronGeo = createAoDaiPanelGeometry(true, 0.228, 0.252, 0.36, 0.44, 0.011);
-    const apronMesh = new THREE.Mesh(apronGeo, apronMat);
-    pivot.add(apronMesh);
-    skirtDeformMeshes.push({
-      mesh: apronMesh,
-      standGeo: apronGeo,
-      sitGeo: createSeatedSkirtDrapeGeometry(apronGeo, -0.02, 0),
-      bikeGeo: createBicycleSkirtDrapeGeometry(apronGeo, -0.02, 0),
+    const boyGoldMat = clayMat('#F6C948', 0.3, 0.25);
+    const boyLen = 0.4;
+    const boySpan = 1.08;
+    const boyWaistR = 0.22;
+    const boyHemR = 0.262;
+
+    aoDaiFrontPanel = new THREE.Group();
+    aoDaiBackPanel = new THREE.Group();
+    pivot.add(aoDaiFrontPanel, aoDaiBackPanel);
+
+    ([true, false] as const).forEach((isFront) => {
+      const holder = isFront ? aoDaiFrontPanel! : aoDaiBackPanel!;
+      const geo = createAoDaiPanelGeometry(isFront, boyWaistR, boyHemR, boyLen, boySpan, 0.011);
+      const mesh = new THREE.Mesh(geo, apronMat);
+      holder.add(mesh);
+      skirtDeformMeshes.push({
+        mesh,
+        standGeo: geo,
+        sitGeo: createSeatedSkirtDrapeGeometry(geo, 0, 0),
+        bikeGeo: createBicycleSkirtDrapeGeometry(geo, 0, 0),
+      });
+      const trimGeo = createAoDaiHemTrimGeometry(isFront, boyHemR, boyLen, boySpan);
+      const trimMesh = new THREE.Mesh(trimGeo, boyGoldMat);
+      holder.add(trimMesh);
+      skirtDeformMeshes.push({
+        mesh: trimMesh,
+        standGeo: trimGeo,
+        sitGeo: createSeatedSkirtDrapeGeometry(trimGeo, 0, 0),
+        bikeGeo: createBicycleSkirtDrapeGeometry(trimGeo, 0, 0),
+      });
     });
   }
 
@@ -6078,13 +6365,19 @@ export function buildAvatarRig(
       torsoGroup.add(cord);
     });
   } else if (config.bottom === 'pajama_pants') {
+    // Cạp chun trắng bo tròn + dây rút thắt nơ (nhìn rõ khi áo pyjama không che hết)
     const waistR = isFittedBody ? 0.192 : 0.212;
     const waist = new THREE.Mesh(
       new THREE.CylinderGeometry(waistR, waistR + 0.003, 0.062, 26),
       bottomMat,
     );
     waist.position.set(0, -0.2, 0);
-    torsoGroup.add(waist);
+    const waistBand = new THREE.Mesh(
+      new THREE.CylinderGeometry(waistR + 0.002, waistR + 0.005, 0.03, 26),
+      clayMat('#FFFDF9', 0.62),
+    );
+    waistBand.position.set(0, -0.222, 0);
+    torsoGroup.add(waist, waistBand);
   } else if (config.bottom === 'picnic_chinos' && !isNewDress && !isAoDaiTop && !isLolitaDress) {
     const waistR = isFittedBody ? 0.192 : 0.212;
     const waist = new THREE.Mesh(
@@ -6915,12 +7208,22 @@ export function buildAvatarRig(
     // Relaxed natural A-pose seated flush on shoulder corner; slightly abducted when carrying a shoulder bag
     const shoulderPivot = new THREE.Group();
     const isBagArm = side === -1 && hasLeftShoulderBag && !isHoldingCamera;
-    // Tay dạng ra ngoài rõ hơn để bàn tay/cẳng tay nằm NGOÀI túi, không chồng lên túi
-    const bagArmZ = hasSkirtShoulderClearance ? 0.86 : isOuterwear ? 0.9 : 0.84;
+    // Tư thế "đặt tay lên túi": khuỷu tay chỉ dạng vừa đủ để không đâm vào thân (x ≈ -0.29),
+    // cánh tay hơi lùi ra sau, cẳng tay gập ~86° ra trước để bàn tay đặt NHẸ lên miệng túi/quai túi
+    // (tâm bàn tay ≈ (-0.307, 0.71, 0.06), nằm ngay trên mép túi y ≈ 0.66 nên không chìm vào túi).
+    // Góc được giải bằng động học thuận (FK) theo đúng độ dài xương: cánh tay 0.15, cẳng tay+bàn tay 0.16.
+    const bagArmZ =
+      (isOuterwear ? 0.8 : isFittedBody ? 0.92 : 0.82) + (hasSkirtShoulderClearance ? 0.03 : 0);
     const baseArmZ = isBagArm ? bagArmZ : isOuterwear ? 0.4 : HAND_POSES.none.armZ;
-    const baseArmX = isBagArm ? -0.14 : 0;
-    const baseElbowX = isBagArm ? -0.28 : HAND_POSES.none.elbowX;
-    const baseElbowZ = isBagArm ? -0.02 : HAND_POSES.none.elbowZ;
+    const baseArmX = isBagArm ? (isOuterwear ? 0.66 : 0.7) : 0;
+    const baseElbowX = isBagArm
+      ? isOuterwear
+        ? -1.54
+        : isFittedBody
+          ? -1.46
+          : -1.5
+      : HAND_POSES.none.elbowX;
+    const baseElbowZ = isBagArm ? (isFittedBody ? 0.05 : 0.1) : HAND_POSES.none.elbowZ;
     shoulderPivot.position.set(
       side * (isOuterwear ? 0.194 : isFittedBody ? 0.166 : 0.178),
       isFittedBody ? 0.884 : 0.888,
@@ -6929,6 +7232,7 @@ export function buildAvatarRig(
     shoulderPivot.rotation.z = side * baseArmZ;
     shoulderPivot.rotation.x = baseArmX;
     shoulderPivot.userData.baseX = baseArmX;
+    if (isBagArm) shoulderPivot.userData.restOnBag = true;
 
     const shortSleeveMat =
       config.top === 'raglan_clover' ||
@@ -9481,9 +9785,15 @@ export function updateAvatarRigAnimation(
       rig.leftArm.rotation.x = HAND_POSES.carry_doll.armX + Math.abs(swing) * 0.025;
       if (rig.leftElbow) rig.leftElbow.rotation.x = HAND_POSES.carry_doll.elbowX;
     } else {
-      rig.leftArm.rotation.x = leftBaseX - swing * (leftBaseX < 0 ? 0.18 : 0.45);
-      if (rig.leftElbow) {
-        rig.leftElbow.rotation.x = leftElbowBaseX - 0.08 + Math.max(0, -swing) * 0.12;
+      if (rig.leftArm.userData.restOnBag) {
+        // Tay đang đặt trên túi đeo vai: chỉ nhún rất nhẹ theo bước chân, không vung ra khỏi túi
+        rig.leftArm.rotation.x = leftBaseX - swing * 0.04;
+        if (rig.leftElbow) rig.leftElbow.rotation.x = leftElbowBaseX;
+      } else {
+        rig.leftArm.rotation.x = leftBaseX - swing * (leftBaseX < 0 ? 0.18 : 0.45);
+        if (rig.leftElbow) {
+          rig.leftElbow.rotation.x = leftElbowBaseX - 0.08 + Math.max(0, -swing) * 0.12;
+        }
       }
     }
     if (rig.skirtPivot) {
