@@ -25,7 +25,7 @@ export function createFaceFx(
     fns.push(gumBubble(parent, phase, snoutZ, mouthY));
   }
   if (expr === 'bunny_pout' || expr === 'fox_pout') {
-    fns.push(tears(parent, phase, species === 'fox' ? 0.258 : 0.256, eyeY));
+    fns.push(tears(parent, phase, species === 'fox' ? 0.246 : 0.244, eyeY));
   }
   if (expr === 'bunny_love' || expr === 'fox_love' || eye === 'bunny_love' || eye === 'fox_love') {
     fns.push(hearts(parent, phase, snoutZ, mouthY));
@@ -127,7 +127,7 @@ function tears(parent: THREE.Object3D, ph: number, z: number, eyeY: number): Fac
   return (e) => {
     drops.forEach(({m, side, k}) => {
       const t = ((e + ph) * 0.52 + k) % 1;
-      m.position.set(side * (0.125 + 0.012 * t), eyeY - 0.025 - 0.095 * t * t, z + 0.004);
+      m.position.set(side * (0.118 + 0.01 * t), eyeY - 0.024 - 0.088 * t * t, z + 0.004);
       (m.material as THREE.MeshBasicMaterial).opacity = Math.min(1, t * 7) * (1 - t * t) * 0.9;
       m.scale.setScalar(0.65 + 0.45 * t);
     });

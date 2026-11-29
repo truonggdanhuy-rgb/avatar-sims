@@ -935,7 +935,7 @@ export const GarmentPreview: React.FC<GarmentPreviewProps> = ({
           const isPout = expr === 'fox_pout' || eyeStyle === 'fox_pout';
           const isLove = expr === 'fox_love' || eyeStyle === 'fox_love';
           const isCool = expr === 'fox_cool' || eyeStyle === 'fox_cool';
-          const halfLid = !isSparkle && !isPout;
+          const halfLid = isCool;
 
           return (
             <g>

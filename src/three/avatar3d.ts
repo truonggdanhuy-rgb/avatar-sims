@@ -69,7 +69,6 @@ export interface AvatarRig {
   headPivot: THREE.Group;
   leftEarPivot?: THREE.Group;
   rightEarPivot?: THREE.Group;
-  tailPivot?: THREE.Group;
   leftArm: THREE.Group;
   rightArm: THREE.Group;
   rightHand?: THREE.Group;
@@ -467,17 +466,39 @@ function createBicycleSkirtDrapeGeometry(
 
 function createTorsoProfilePoints(scaleOffset = 0, yMin = -0.195, yMax = 0.21): THREE.Vector2[] {
   const basePts: [number, number][] = [
-    [0.01, yMin],
-    [0.218 + scaleOffset, yMin],
+    [0.218 + scaleOffset, -0.195],
     [0.222 + scaleOffset, -0.14],
     [0.212 + scaleOffset, -0.05],
     [0.204 + scaleOffset, 0.05],
     [0.202 + scaleOffset, 0.128],
     [0.174 + scaleOffset, 0.17],
     [0.114 + scaleOffset * 0.6, 0.198],
-    [0.075, yMax],
+    [0.075, 0.21],
   ];
-  return basePts.map(([r, y]) => new THREE.Vector2(Math.max(0.005, r), y));
+  const sampleRadiusAtY = (targetY: number): number => {
+    if (targetY <= basePts[0][1]) return basePts[0][0];
+    if (targetY >= basePts[basePts.length - 1][1]) return basePts[basePts.length - 1][0];
+    for (let i = 0; i < basePts.length - 1; i++) {
+      const [r0, y0] = basePts[i];
+      const [r1, y1] = basePts[i + 1];
+      if (targetY >= y0 && targetY <= y1) {
+        const t = (targetY - y0) / Math.max(0.0001, y1 - y0);
+        return r0 + (r1 - r0) * t;
+      }
+    }
+    return 0.2;
+  };
+  const out: [number, number][] = [
+    [0.01, yMin],
+    [sampleRadiusAtY(yMin), yMin],
+  ];
+  for (const [r, y] of basePts) {
+    if (y > yMin + 0.002 && y < yMax - 0.002) {
+      out.push([r, y]);
+    }
+  }
+  out.push([sampleRadiusAtY(yMax), yMax]);
+  return out.map(([r, y]) => new THREE.Vector2(Math.max(0.005, r), y));
 }
 
 function createFittedFemaleTorsoProfile(): THREE.Vector2[] {
@@ -3374,15 +3395,15 @@ export function buildAvatarRig(
   pelvisBridge.position.set(0, isSkirtBottom ? 0.525 : 0.552, -0.004);
   const pelvisCollar = new THREE.Mesh(
     new THREE.CylinderGeometry(
-      isFittedBody ? 0.172 : isSkirtBottom ? 0.188 : 0.208,
-      isSkirtBottom ? 0.155 : isFittedBody ? 0.168 : 0.2,
-      isSkirtBottom ? 0.095 : 0.1,
+      isFittedBody ? 0.174 : isSkirtBottom ? 0.188 : 0.206,
+      isSkirtBottom ? 0.155 : isFittedBody ? 0.168 : 0.198,
+      isSkirtBottom ? 0.105 : 0.115,
       24,
     ),
     pelvisBridgeMat,
   );
   pelvisCollar.scale.set(isSkirtBottom ? 0.96 : 0.98, 1, isSkirtBottom ? 0.74 : 0.88);
-  pelvisCollar.position.set(0, isSkirtBottom ? 0.558 : 0.552, -0.004);
+  pelvisCollar.position.set(0, isSkirtBottom ? 0.56 : 0.558, -0.004);
   bodyPivot.add(pelvisBridge, pelvisCollar);
 
   // ========== TORSO & SCULPTED CLOTHING ==========
@@ -3697,30 +3718,38 @@ export function buildAvatarRig(
     ribHem.position.set(0, -0.17, 0);
     torsoGroup.add(chestBand, ribHem);
   } else if (config.top === 'sundress') {
-    // Áo hai dây (camisole): thân áo ôm, viền ngực mềm, 2 dây mảnh, nơ nhỏ giữa ngực, viền ren gấu áo
+    // Áo hai dây (camisole): chỉ phần cổ/vai phía trên y >= 0.108 là da, toàn bộ thân áo giữ nguyên vải
+    const chestSkinProfile = [
+      new THREE.Vector2(0.01, 0.108),
+      new THREE.Vector2(0.203, 0.108),
+      new THREE.Vector2(0.203, 0.128),
+      new THREE.Vector2(0.176, 0.17),
+      new THREE.Vector2(0.116, 0.198),
+      new THREE.Vector2(0.075, 0.211),
+    ];
     const chestSkin = new THREE.Mesh(
-      new THREE.LatheGeometry(createTorsoProfilePoints(0.004, 0.1, 0.215), 28),
+      new THREE.LatheGeometry(chestSkinProfile, 28),
       skinMat,
     );
     torsoGroup.add(chestSkin);
 
     // Viền cổ áo (đường cong nhẹ, ôm sát thân)
     const neckTrim = new THREE.Mesh(
-      new THREE.TorusGeometry(0.2, 0.011, 8, 32),
+      new THREE.TorusGeometry(0.199, 0.012, 8, 32),
       topTrimMat,
     );
     neckTrim.rotation.x = Math.PI / 2;
-    neckTrim.position.set(0, 0.1, 0);
+    neckTrim.position.set(0, 0.106, 0);
     torsoGroup.add(neckTrim);
 
-    // Dây áo mảnh: từ viền ngực trước, vắt qua vai, xuống viền ngực sau
+    // Dây áo mảnh: ôm sát bề mặt vai từ viền ngực trước qua vai xuống lưng sau
     [-1, 1].forEach((s) => {
       const strapCurve = new THREE.CatmullRomCurve3([
-        new THREE.Vector3(s * 0.085, 0.104, 0.188),
-        new THREE.Vector3(s * 0.1, 0.19, 0.12),
-        new THREE.Vector3(s * 0.108, 0.232, 0.0),
-        new THREE.Vector3(s * 0.1, 0.19, -0.12),
-        new THREE.Vector3(s * 0.085, 0.104, -0.188),
+        new THREE.Vector3(s * 0.092, 0.104, 0.184),
+        new THREE.Vector3(s * 0.108, 0.156, 0.128),
+        new THREE.Vector3(s * 0.122, 0.19, 0.0),
+        new THREE.Vector3(s * 0.108, 0.156, -0.128),
+        new THREE.Vector3(s * 0.092, 0.104, -0.184),
       ]);
       const strap = new THREE.Mesh(
         new THREE.TubeGeometry(strapCurve, 20, 0.0085, 6, false),
@@ -3996,13 +4025,18 @@ export function buildAvatarRig(
     collar.position.set(0, 0.198, 0);
     torsoGroup.add(collar);
 
-    [-1, 1].forEach((s) => {
+    const raglanShoulderProfile = [
+      new THREE.Vector2(0.198, 0.108),
+      new THREE.Vector2(0.206, 0.128),
+      new THREE.Vector2(0.178, 0.17),
+      new THREE.Vector2(0.118, 0.198),
+      new THREE.Vector2(0.1, 0.202),
+    ];
+    [Math.PI * 0.26, Math.PI * 1.26].forEach((phiStart) => {
       const yoke = new THREE.Mesh(
-        new THREE.CapsuleGeometry(0.044, 0.095, 8, 12),
+        new THREE.LatheGeometry(raglanShoulderProfile, 14, phiStart, Math.PI * 0.48),
         topMat,
       );
-      yoke.position.set(s * 0.145, 0.155, 0);
-      yoke.rotation.z = s * 1.15;
       torsoGroup.add(yoke);
     });
 
@@ -4386,13 +4420,18 @@ export function buildAvatarRig(
     collar.position.set(0, 0.198, 0);
     torsoGroup.add(collar);
 
-    [-1, 1].forEach((s) => {
+    const raglanShoulderProfile = [
+      new THREE.Vector2(0.198, 0.108),
+      new THREE.Vector2(0.206, 0.128),
+      new THREE.Vector2(0.178, 0.17),
+      new THREE.Vector2(0.118, 0.198),
+      new THREE.Vector2(0.1, 0.202),
+    ];
+    [Math.PI * 0.26, Math.PI * 1.26].forEach((phiStart) => {
       const yoke = new THREE.Mesh(
-        new THREE.CapsuleGeometry(0.044, 0.095, 8, 12),
+        new THREE.LatheGeometry(raglanShoulderProfile, 14, phiStart, Math.PI * 0.48),
         topMat,
       );
-      yoke.position.set(s * 0.145, 0.155, 0);
-      yoke.rotation.z = s * 1.15;
       torsoGroup.add(yoke);
     });
 
@@ -6020,7 +6059,7 @@ export function buildAvatarRig(
       bikeGeo: hemBikeGeo,
     });
   } else if (config.bottom === 'office_trousers') {
-    const waistR = isOfficeFemale ? 0.194 : 0.212;
+    const waistR = isFittedBody ? 0.194 : 0.212;
     const beltMat = clayMat('#241B17', 0.42, 0.1);
     const waist = new THREE.Mesh(
       new THREE.CylinderGeometry(waistR, waistR + 0.006, 0.072, 26),
@@ -6039,8 +6078,9 @@ export function buildAvatarRig(
     buckle.position.set(0, -0.186, waistR + 0.006);
     torsoGroup.add(waist, belt, buckle);
   } else if (config.bottom === 'sport_shorts' || config.bottom === 'cloud_shorts') {
+    const waistR = isFittedBody ? 0.192 : 0.212;
     const waist = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.212, 0.215, 0.062, 26),
+      new THREE.CylinderGeometry(waistR, waistR + 0.003, 0.062, 26),
       clayMat('#FFFFFF', 0.56),
     );
     waist.position.set(0, -0.2, 0);
@@ -6051,25 +6091,27 @@ export function buildAvatarRig(
         new THREE.CapsuleGeometry(0.008, 0.056, 5, 8),
         clayMat('#FFFFFF', 0.52),
       );
-      cord.position.set(s * 0.022, -0.214, 0.224);
+      cord.position.set(s * 0.022, -0.214, waistR + 0.012);
       cord.rotation.z = s * 0.24;
       torsoGroup.add(cord);
     });
   } else if (config.bottom === 'pajama_pants') {
+    const waistR = isFittedBody ? 0.192 : 0.212;
     const waist = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.212, 0.215, 0.062, 26),
+      new THREE.CylinderGeometry(waistR, waistR + 0.003, 0.062, 26),
       bottomMat,
     );
     waist.position.set(0, -0.2, 0);
     torsoGroup.add(waist);
   } else if (config.bottom === 'picnic_chinos' && !isNewDress && !isAoDaiTop && !isLolitaDress) {
+    const waistR = isFittedBody ? 0.192 : 0.212;
     const waist = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.212, 0.215, 0.062, 26),
+      new THREE.CylinderGeometry(waistR, waistR + 0.003, 0.062, 26),
       bottomMat,
     );
     waist.position.set(0, -0.2, 0);
     const belt = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.217, 0.217, 0.026, 26),
+      new THREE.CylinderGeometry(waistR + 0.005, waistR + 0.005, 0.026, 26),
       clayMat('#241B17', 0.45),
     );
     belt.position.set(0, -0.188, 0);
@@ -6077,7 +6119,7 @@ export function buildAvatarRig(
       new RoundedBoxGeometry(0.044, 0.032, 0.015, 2, 0.004),
       new THREE.MeshStandardMaterial({color: '#D6DCE4', roughness: 0.2, metalness: 0.65}),
     );
-    buckle.position.set(0, -0.188, 0.222);
+    buckle.position.set(0, -0.188, waistR + 0.01);
     torsoGroup.add(waist, belt, buckle);
   } else if (
     !isAoDaiTop &&
@@ -6086,20 +6128,23 @@ export function buildAvatarRig(
     !isLolitaDress &&
     !isNewDress
   ) {
+    const waistR = isFittedBody ? 0.192 : 0.212;
     const waist = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.212, 0.215, 0.062, 26),
+      new THREE.CylinderGeometry(waistR, waistR + 0.003, 0.062, 26),
       bottomMat,
     );
     waist.position.set(0, -0.2, 0);
     torsoGroup.add(waist);
 
-    const button = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.017, 0.017, 0.016, 10),
-      clayMat('#E8C476', 0.35),
-    );
-    button.rotation.x = Math.PI / 2;
-    button.position.set(0, -0.205, 0.224);
-    torsoGroup.add(button);
+    if (config.top !== 'judy_uniform') {
+      const button = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.017, 0.017, 0.016, 10),
+        clayMat('#E8C476', 0.35),
+      );
+      button.rotation.x = Math.PI / 2;
+      button.position.set(0, -0.205, waistR + 0.012);
+      torsoGroup.add(button);
+    }
   }
 
   // ========== SCULPTED 3D BACKPACKS, RATTAN BASKET & WING SYSTEM (Zero Torso/Hair Clipping!) ==========
@@ -6894,8 +6939,8 @@ export function buildAvatarRig(
     const baseElbowX = isBagArm ? -0.28 : HAND_POSES.none.elbowX;
     const baseElbowZ = isBagArm ? -0.28 : HAND_POSES.none.elbowZ;
     shoulderPivot.position.set(
-      side * (isOuterwear ? 0.214 : isFittedBody ? 0.184 : 0.198),
-      isFittedBody ? 0.885 : 0.89,
+      side * (isOuterwear ? 0.194 : isFittedBody ? 0.166 : 0.178),
+      isFittedBody ? 0.884 : 0.888,
       0,
     );
     shoulderPivot.rotation.z = side * baseArmZ;
@@ -6972,14 +7017,18 @@ export function buildAvatarRig(
       const isPuffShort = isLolitaDress || config.top === 'picnic_dress';
       const capMaxR = isPuffShort ? 0.072 : 0.063;
       const sleeveHemR = isPuffShort ? 0.062 : 0.058;
+      const shoulderSleeveCap = new THREE.Mesh(
+        new THREE.SphereGeometry(capMaxR * 0.92, 16, 14),
+        shortSleeveMat,
+      );
+      shoulderSleeveCap.scale.set(0.96, 0.94, 0.96);
       const shortSleeveMesh = new THREE.Mesh(
         new THREE.LatheGeometry(
           [
             new THREE.Vector2(0.048, -0.106),
             new THREE.Vector2(sleeveHemR, -0.114),
             new THREE.Vector2(capMaxR, -0.052),
-            new THREE.Vector2(capMaxR * 0.94, 0.0),
-            new THREE.Vector2(0.048, 0.018),
+            new THREE.Vector2(capMaxR * 0.92, 0.0),
           ],
           18,
         ),
@@ -6990,7 +7039,7 @@ export function buildAvatarRig(
         shortSleeveCuffMat,
       );
       sleeveCuff.position.y = -0.11;
-      shoulderPivot.add(shortSleeveMesh, sleeveCuff);
+      shoulderPivot.add(shoulderSleeveCap, shortSleeveMesh, sleeveCuff);
 
       const innerSkinUpper = new THREE.Mesh(
         new THREE.CylinderGeometry(0.046, midR, 0.15, 16),
@@ -7000,7 +7049,7 @@ export function buildAvatarRig(
       shoulderPivot.add(innerSkinUpper);
     } else {
       const shoulderJoint = new THREE.Mesh(
-        new THREE.SphereGeometry(upperR * 0.94, 14, 12),
+        new THREE.SphereGeometry(upperR * 1.0, 14, 12),
         upperMat,
       );
       const upperArm = new THREE.Mesh(
@@ -8701,61 +8750,6 @@ export function buildAvatarRig(
     }
   }
 
-  // ========== SCULPTED TAIL (BUNNY COTTON TAIL / FOX BUSHY TAIL) ==========
-  const tailPivot = new THREE.Group();
-  const hasBackPackOnBack = Boolean(
-    backpack &&
-      !isPeppaMascot &&
-      backpack !== 'student_bag_gingham' &&
-      backpack !== 'student_bag_brown' &&
-      backpack !== 'student_bag_navy' &&
-      backpack !== 'angel_wings' &&
-      backpack !== 'crystal_wings',
-  );
-  tailPivot.position.set(0, 0.56, hasBackPackOnBack ? -0.235 : -0.18);
-  tailPivot.visible = !isPeppaMascot;
-  if (!isPeppaMascot) {
-    if (config.species === 'fox') {
-      const foxFurCol = config.furColor || config.skinTone || '#E06B28';
-      const foxFurMat = clayMat(foxFurCol, 0.64, 0.02);
-      const foxTipMat = clayMat('#5A2E1B', 0.68, 0.02);
-      const tailGrp = new THREE.Group();
-      tailGrp.rotation.x = 0.56;
-      tailGrp.userData.baseRotX = 0.56;
-
-      const tailBase = new THREE.Mesh(
-        new THREE.CapsuleGeometry(0.068, 0.22, 10, 14),
-        foxFurMat,
-      );
-      tailBase.scale.set(1.05, 1.0, 0.92);
-      tailBase.position.set(0, 0.14, -0.05);
-      tailBase.rotation.x = -0.34;
-
-      const tailPlume = new THREE.Mesh(new THREE.SphereGeometry(0.092, 14, 12), foxFurMat);
-      tailPlume.scale.set(0.98, 1.35, 0.92);
-      tailPlume.position.set(0, 0.24, -0.11);
-      tailPlume.rotation.x = -0.45;
-
-      const tailTip = new THREE.Mesh(new THREE.ConeGeometry(0.072, 0.145, 14), foxTipMat);
-      tailTip.position.set(0, 0.355, -0.175);
-      tailTip.rotation.x = -0.52;
-
-      tailGrp.add(tailBase, tailPlume, tailTip);
-      tailPivot.add(tailGrp);
-      tailPivot.userData.baseRotX = 0.0;
-    } else {
-      const puffMat = clayMat('#F4F5F7', 0.72, 0.01);
-      const tailBall = new THREE.Mesh(new THREE.SphereGeometry(0.088, 14, 12), puffMat);
-      tailBall.scale.set(1.02, 0.98, 0.94);
-      tailBall.position.set(0, 0.02, -0.045);
-      const tuftTop = new THREE.Mesh(new THREE.SphereGeometry(0.054, 10, 8), puffMat);
-      tuftTop.position.set(0, 0.062, -0.04);
-      tailPivot.add(tailBall, tuftTop);
-      tailPivot.userData.baseRotX = 0.0;
-    }
-  }
-  bodyPivot.add(tailPivot);
-
   // ========== CLAY ANIMAL HEAD (JUDY HOPPS BUNNY / NICK WILDE FOX) ==========
   const headPivot = new THREE.Group();
   headPivot.position.set(0, HEAD_PIVOT_Y, 0);
@@ -9226,7 +9220,6 @@ export function buildAvatarRig(
     headPivot,
     leftEarPivot: animalAssembly.leftEarPivot,
     rightEarPivot: animalAssembly.rightEarPivot,
-    tailPivot,
     leftArm,
     rightArm,
     rightHand: rightArmRig.handGroup,
@@ -9338,16 +9331,6 @@ export function updateAvatarRigAnimation(
       rig.rightEarPivot.rotation.x = rightBaseX - gentleSwayX * 0.7;
       rig.leftEarPivot.rotation.z = leftBaseZ + gentleSwayZ + twitchImpulse;
       rig.rightEarPivot.rotation.z = rightBaseZ - gentleSwayZ * 0.85;
-    }
-  }
-
-  if (rig.tailPivot) {
-    if (isMovingEarPose) {
-      rig.tailPivot.rotation.z = Math.sin(elapsed * 10.5) * 0.14;
-      rig.tailPivot.rotation.x = -0.14 + Math.cos(elapsed * 10.5) * 0.05;
-    } else {
-      rig.tailPivot.rotation.z = Math.sin(elapsed * 2.7) * 0.095;
-      rig.tailPivot.rotation.x = Math.sin(elapsed * 1.8) * 0.025;
     }
   }
 
