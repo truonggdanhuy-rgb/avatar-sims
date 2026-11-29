@@ -1,4 +1,4 @@
-import type * as THREE from 'three';
+import * as THREE from 'three';
 
 /**
  * Các hàm hỗ trợ WebGL an toàn cho máy yếu.
@@ -85,4 +85,52 @@ export function releaseRenderer(renderer: THREE.WebGLRenderer): void {
   } catch {
     // ignore
   }
+}
+
+/** Mô tả ngắn khả năng WebGL của máy, để biết vì sao không tạo được. */
+export function describeWebGl(): string {
+  const parts: string[] = [];
+  try {
+    const c = document.createElement('canvas');
+    const gl2 = c.getContext('webgl2');
+    parts.push(`WebGL2: ${gl2 ? 'có' : 'KHÔNG'}`);
+    if (gl2) {
+      const ext = gl2.getExtension('WEBGL_debug_renderer_info');
+      if (ext) parts.push(`GPU: ${String(gl2.getParameter(ext.UNMASKED_RENDERER_WEBGL)).slice(0, 60)}`);
+      gl2.getExtension('WEBGL_lose_context')?.loseContext();
+    } else {
+      const gl1 = document.createElement('canvas').getContext('webgl');
+      parts.push(`WebGL1: ${gl1 ? 'có' : 'KHÔNG'}`);
+    }
+  } catch (e) {
+    parts.push(`lỗi dò: ${e instanceof Error ? e.message : String(e)}`);
+  }
+  parts.push(`UA: ${(navigator.userAgent || '').slice(0, 90)}`);
+  return parts.join(' | ');
+}
+
+/**
+ * Tạo WebGLRenderer, thử lần lượt nhiều cấu hình. Nếu cấu hình đầu thất bại (hay gặp trên máy yếu:
+ * không cho antialias, không có GPU hiệu năng cao, hết context tạm thời), thử cấu hình nhẹ hơn
+ * thay vì báo lỗi ngay. Hình ảnh khi vẽ không đổi (độ phân giải, hiệu ứng giữ nguyên).
+ */
+export function createRendererWithFallback(isSoftwareGl: boolean): {
+  renderer: THREE.WebGLRenderer | null;
+  diag: string;
+} {
+  const attempts: THREE.WebGLRendererParameters[] = [
+    {antialias: !isSoftwareGl, powerPreference: 'high-performance'},
+    {antialias: false, powerPreference: 'default'},
+    {antialias: false, powerPreference: 'low-power', stencil: false},
+    {antialias: false, alpha: false, depth: true, stencil: false, precision: 'mediump'},
+  ];
+  let lastErr = '';
+  for (const opts of attempts) {
+    try {
+      return {renderer: new THREE.WebGLRenderer(opts), diag: ''};
+    } catch (e) {
+      lastErr = e instanceof Error ? e.message : String(e);
+    }
+  }
+  return {renderer: null, diag: `${describeWebGl()} | Lỗi: ${lastErr.slice(0, 120)}`};
 }

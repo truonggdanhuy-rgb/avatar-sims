@@ -35,6 +35,7 @@ import * as THREE from 'three';
 import {isIOSLike} from '../utils/platform';
 import {
   compileSceneNonBlocking,
+  createRendererWithFallback,
   isSoftwareGlCached,
   releaseRenderer,
   safePixelRatio,
@@ -1566,6 +1567,7 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
   const [farmToolsOpen, setFarmToolsOpen] = useState(false);
   const [actionsTrayOpen, setActionsTrayOpen] = useState(false);
   const [webglError, setWebglError] = useState(false);
+  const [webglDiag, setWebglDiag] = useState('');
   const [webglContextLost, setWebglContextLost] = useState(false);
   const [jumpIdleDimmed, setJumpIdleDimmed] = useState(false);
   const jumpDimTimerRef = useRef<number | null>(null);
@@ -2050,16 +2052,15 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
 
     const isSoftwareGl = isSoftwareGlCached();
 
-    let renderer: THREE.WebGLRenderer;
-    try {
-      renderer = new THREE.WebGLRenderer({
-        antialias: !isSoftwareGl,
-        powerPreference: 'high-performance',
-      });
-    } catch {
+    // Thử nhiều cấu hình tạo WebGL (từ đẹp nhất đến dễ nhất) — chỉ đổi cách xin context của trình duyệt,
+    // KHÔNG đổi chất lượng hình ảnh khi vẽ.
+    const created = createRendererWithFallback(isSoftwareGl);
+    if (!created.renderer) {
+      setWebglDiag(created.diag);
       setWebglError(true);
       return;
     }
+    const renderer: THREE.WebGLRenderer = created.renderer;
 
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -10630,7 +10631,23 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
 
       {webglError && (
         <div className="absolute inset-0 flex items-center justify-center bg-[#DFEFE0] p-6 text-center text-sm font-semibold text-[#4A3525]">
-          Trình duyệt chưa hỗ trợ WebGL để hiển thị thị trấn 3D.
+          <div className="max-w-sm space-y-3">
+            <p>Chưa khởi tạo được đồ họa 3D trên thiết bị này.</p>
+            <p className="text-xs font-medium leading-relaxed">
+              Hãy thử: đóng bớt tab/ứng dụng khác, bật "Tăng tốc phần cứng" trong cài đặt trình duyệt,
+              cập nhật trình duyệt, hoặc mở bằng Chrome/Safari bản mới (không mở trong Zalo/Facebook).
+            </p>
+            {webglDiag && (
+              <p className="rounded-lg bg-white/70 px-2 py-1 font-mono text-[10px] break-words">{webglDiag}</p>
+            )}
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="rounded-2xl bg-emerald-500 px-5 py-2.5 text-sm font-bold text-white shadow-lg active:scale-95"
+            >
+              Tải lại game
+            </button>
+          </div>
         </div>
       )}
 
