@@ -662,6 +662,9 @@ function GameWorld({
       'box_pixel',
       'box_heart',
       'box_sleepy',
+      'wide',
+      'angry',
+      'teary',
     ]);
     const VALID_EXPRS = new Set<string>([
       'sweet_smile',
@@ -673,6 +676,13 @@ function GameWorld({
       'box_zigzag',
       'box_blep',
       'box_triangle',
+      'bubblegum',
+      'surprised_o',
+      'cry_wail',
+      'angry_grr',
+      'kiss',
+      'smug',
+      'yawn',
     ]);
     try {
       const saved = localStorage.getItem(STORAGE_KEY);

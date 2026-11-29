@@ -351,11 +351,19 @@ export function createBoxHeadEyeTexture(
 
     const traceBoxEye = () => {
       ctx.beginPath();
-      if (effectiveStyle === 'cool') {
+      if (effectiveStyle === 'angry') {
+        // Mắt xếch giận: góc trong thấp hơn góc ngoài
+        ctx.moveTo(cx - dir * 86, cy - 66);
+        ctx.lineTo(cx + dir * 86, cy - 22);
+        ctx.lineTo(cx + dir * 86, cy + 40);
+        ctx.quadraticCurveTo(cx + dir * 86, cy + 76, cx + dir * 40, cy + 76);
+        ctx.lineTo(cx - dir * 40, cy + 76);
+        ctx.quadraticCurveTo(cx - dir * 86, cy + 76, cx - dir * 86, cy + 40);
+      } else if (effectiveStyle === 'cool') {
         ctx.roundRect(cx - 88, cy - 34, 176, 86, [12, 12, 34, 34]);
       } else if (effectiveStyle === 'heroic') {
         ctx.roundRect(cx - 88, cy - 64, 176, 134, 38);
-      } else if (effectiveStyle === 'gentle') {
+      } else if (effectiveStyle === 'gentle' || effectiveStyle === 'teary') {
         ctx.ellipse(cx, cy + 4, 88, 80, dir * -0.06, 0, Math.PI * 2);
       } else {
         ctx.roundRect(cx - 86, cy - 72, 172, 148, 52);
@@ -370,8 +378,9 @@ export function createBoxHeadEyeTexture(
     ctx.fillStyle = '#FFFDFB';
     ctx.fillRect(0, 0, w, h);
 
-    const irisRx = effectiveStyle === 'cool' ? 50 : 66;
-    const irisRy = effectiveStyle === 'cool' ? 48 : 72;
+    const irisRx = effectiveStyle === 'cool' ? 50 : effectiveStyle === 'wide' ? 46 : effectiveStyle === 'angry' ? 54 : 66;
+    const irisRy = effectiveStyle === 'cool' ? 48 : effectiveStyle === 'wide' ? 50 : effectiveStyle === 'angry' ? 56 : 72;
+    const pupilK = effectiveStyle === 'wide' ? 0.3 : 0.45;
     const irisCx = cx + dir * 3;
     const irisCy = effectiveStyle === 'cool' ? cy + 10 : cy + 4;
 
@@ -386,7 +395,7 @@ export function createBoxHeadEyeTexture(
     ctx.fill();
 
     ctx.beginPath();
-    ctx.ellipse(irisCx, irisCy, irisRx * 0.45, irisRy * 0.45, 0, 0, Math.PI * 2);
+    ctx.ellipse(irisCx, irisCy, irisRx * pupilK, irisRy * pupilK, 0, 0, Math.PI * 2);
     ctx.fillStyle = '#16121A';
     ctx.fill();
 
@@ -400,6 +409,17 @@ export function createBoxHeadEyeTexture(
 
     if (effectiveStyle === 'sparkle') {
       drawFourPointStar(ctx, irisCx - irisRx * 0.12, irisCy + irisRy * 0.38, irisRx * 0.22, irisRx * 0.08);
+    }
+    if (effectiveStyle === 'teary') {
+      // Mắt ngấn nước: dải nước xanh phía dưới + điểm sáng to
+      ctx.fillStyle = 'rgba(125,205,255,0.55)';
+      ctx.beginPath();
+      ctx.ellipse(cx, cy + 66, 90, 26, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.arc(irisCx + irisRx * 0.1, irisCy - irisRy * 0.05, irisRx * 0.13, 0, Math.PI * 2);
+      ctx.fill();
     }
     ctx.restore();
 
@@ -551,6 +571,93 @@ export function createBoxHeadMouthTexture(
     ctx.quadraticCurveTo(cx + 22, cy + 26, cx, cy + 26);
     ctx.quadraticCurveTo(cx - 22, cy + 26, cx - 26, cy - 8);
     ctx.closePath();
+    ctx.fill();
+  } else if (expr === 'bubblegum') {
+    // Môi chu nhỏ ngậm kẹo cao su (bong bóng vẽ động ở faceFx.ts)
+    ctx.fillStyle = '#F47C9C';
+    ctx.lineWidth = 7;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy + 4, 22, 18, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#B84A6E';
+    ctx.beginPath();
+    ctx.ellipse(cx, cy + 4, 9, 7.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (expr === 'surprised_o') {
+    ctx.fillStyle = isDarkFace ? '#8EF9FF' : '#5A2530';
+    ctx.lineWidth = 7;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy + 8, 26, 34, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#F58BA0';
+    ctx.beginPath();
+    ctx.ellipse(cx, cy + 26, 15, 9, 0, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (expr === 'cry_wail') {
+    ctx.fillStyle = '#5A2530';
+    ctx.lineWidth = 7;
+    ctx.beginPath();
+    ctx.moveTo(cx - 46, cy + 28);
+    ctx.quadraticCurveTo(cx, cy - 40, cx + 46, cy + 28);
+    ctx.quadraticCurveTo(cx, cy + 8, cx - 46, cy + 28);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#F58BA0';
+    ctx.beginPath();
+    ctx.ellipse(cx, cy + 18, 18, 7, 0, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (expr === 'angry_grr') {
+    ctx.fillStyle = '#FFFDFB';
+    ctx.lineWidth = 7;
+    ctx.beginPath();
+    ctx.roundRect(cx - 42, cy - 10, 84, 36, 8);
+    ctx.fill();
+    ctx.stroke();
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    [-21, 0, 21].forEach((x) => {
+      ctx.moveTo(cx + x, cy - 10);
+      ctx.lineTo(cx + x, cy + 26);
+    });
+    ctx.moveTo(cx - 42, cy + 8);
+    ctx.lineTo(cx + 42, cy + 8);
+    ctx.stroke();
+  } else if (expr === 'kiss') {
+    ctx.fillStyle = '#F25C7C';
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy + 4, 17, 13, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(cx - 10, cy + 4);
+    ctx.lineTo(cx + 10, cy + 4);
+    ctx.stroke();
+  } else if (expr === 'smug') {
+    ctx.lineWidth = 9;
+    ctx.beginPath();
+    ctx.moveTo(cx - 34, cy + 8);
+    ctx.quadraticCurveTo(cx + 4, cy + 14, cx + 38, cy - 16);
+    ctx.stroke();
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.moveTo(cx + 30, cy - 20);
+    ctx.lineTo(cx + 43, cy - 12);
+    ctx.stroke();
+  } else if (expr === 'yawn') {
+    ctx.fillStyle = '#5A2530';
+    ctx.lineWidth = 7;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy + 10, 32, 40, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#F58BA0';
+    ctx.beginPath();
+    ctx.ellipse(cx, cy + 32, 20, 10, 0, 0, Math.PI * 2);
     ctx.fill();
   }
 

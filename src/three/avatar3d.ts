@@ -18,6 +18,7 @@ import {
 } from './boxHeadSystem';
 import {isDollHandheld} from '../data/hddollCatalog';
 import {buildBoxHeadHairOrHood3D} from './boxHairHats3d';
+import {createFaceFx, type FaceFx} from './faceFx';
 import {buildDollPlushModel, DollPlushRig, updateDollPlushAnimation} from './dollPlush3d';
 import {clayMat, createKhanRanTexture, glossyClayMat, makeShadowed} from './materials';
 import {buildPetModel, PetRig, updatePetAnimation} from './pets3d';
@@ -85,6 +86,7 @@ export interface AvatarRig {
   eyelids: THREE.Mesh[];
   openEyeGroup?: THREE.Group;
   closedEyeGroup?: THREE.Group;
+  faceFx?: FaceFx;
   skipNaturalBlink?: boolean;
   shadowDisc?: THREE.Mesh;
   parachuteGroup?: THREE.Group;
@@ -8734,7 +8736,10 @@ export function buildAvatarRig(
     config.eyeStyle === 'box_sleepy' ||
     config.eyeStyle === 'happy_arc' ||
     config.eyeStyle === 'joy_xd';
-  if (!isMinimalIconEye || config.expression === 'pout') {
+  if (
+    !isMinimalIconEye ||
+    ['pout', 'angry_grr', 'cry_wail', 'surprised_o', 'smug'].includes(config.expression)
+  ) {
     const browCol = isDarkFace
       ? '#7DF9FF'
       : `#${shadeHex(config.boxHeadColor || '#8D6E63', -0.42).getHexString()}`;
@@ -8749,10 +8754,23 @@ export function buildAvatarRig(
     const browGeo = new RoundedBoxGeometry(0.102, 0.017, 0.006, 2, 0.006);
     [-1, 1].forEach((side) => {
       const brow = new THREE.Mesh(browGeo, browMat);
-      const isPout = config.expression === 'pout';
+      const ex = config.expression;
+      const isPout = ex === 'pout' || ex === 'cry_wail';
       const isCool = config.eyeStyle === 'cool' || config.expression === 'confident';
-      brow.position.set(side * 0.124, isPout ? 0.422 : 0.432, BOX_FACE_DECAL_Z);
-      brow.rotation.z = isPout ? -side * 0.18 : isCool ? -side * 0.06 : side * 0.08;
+      let browY = isPout ? 0.422 : 0.432;
+      let browRot = isPout ? -side * (ex === 'cry_wail' ? 0.3 : 0.18) : isCool ? -side * 0.06 : side * 0.08;
+      if (ex === 'angry_grr') {
+        browY = 0.418;
+        browRot = side * 0.38;
+      } else if (ex === 'surprised_o') {
+        browY = 0.455;
+        browRot = side * 0.03;
+      } else if (ex === 'smug') {
+        browY = side === -1 ? 0.448 : 0.428;
+        browRot = side === -1 ? -0.12 : 0.1;
+      }
+      brow.position.set(side * 0.124, browY, BOX_FACE_DECAL_Z);
+      brow.rotation.z = browRot;
       headScaleGroup.add(brow);
     });
   }
@@ -8776,6 +8794,7 @@ export function buildAvatarRig(
   const mouthMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.195, 0.132), mouthMat);
   mouthMesh.position.set(0, 0.202, BOX_FACE_DECAL_Z);
   headScaleGroup.add(mouthMesh);
+  const faceFx = createFaceFx(config.expression, config.eyeStyle, headScaleGroup, isDarkFace);
 
   // ========== PEPPA MASCOT CAP & BOX-FITTED HEADWEAR ==========
   {
@@ -10073,6 +10092,7 @@ export function buildAvatarRig(
     eyelids,
     openEyeGroup,
     closedEyeGroup,
+    faceFx,
     skipNaturalBlink:
       config.eyeStyle === 'happy_arc' ||
       config.eyeStyle === 'joy_xd' ||
@@ -10104,7 +10124,13 @@ export function updateAvatarRigAnimation(
   poseProgress = 0,
   mountAnim?: AvatarMountAnimParams,
 ): void {
-  const isNaturalBlink = !isCozyEyes && !rig.skipNaturalBlink && elapsed % 4.5 > 4.38;
+  const blinkT = elapsed % 4.5;
+  // Chớp 1 lần mỗi 4.5s, thỉnh thoảng chớp đôi cho tự nhiên
+  const isNaturalBlink =
+    !isCozyEyes &&
+    !rig.skipNaturalBlink &&
+    (blinkT > 4.38 || (blinkT > 4.18 && blinkT < 4.26 && Math.floor(elapsed / 4.5) % 3 === 0));
+  rig.faceFx?.(elapsed);
   const eyesClosed = pose === 'sleep' || isNaturalBlink;
   if (rig.openEyeGroup && rig.closedEyeGroup) {
     rig.openEyeGroup.visible = !eyesClosed;

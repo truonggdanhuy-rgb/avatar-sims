@@ -1195,6 +1195,57 @@ export const SHOP_ITEMS: ShopItem[] = [
     patch: {eyeStyle: 'box_sleepy', eyeColor: '#3B2F2F', expression: 'gentle_o', blush: true},
   },
 
+  // ---- BIỂU CẢM MỚI (có animation: chớp mắt, bong bóng, nước mắt, tim...) ----
+  {
+    id: 'face_new_bubblegum',
+    category: 'face',
+    name: 'Mặt Thổi Bong Bóng Singum',
+    price: 140,
+    patch: {eyeStyle: 'bright', eyeColor: '#5B341E', expression: 'bubblegum', blush: true},
+  },
+  {
+    id: 'face_new_surprised',
+    category: 'face',
+    name: 'Mặt Ngạc Nhiên Tròn Xoe',
+    price: 95,
+    patch: {eyeStyle: 'wide', eyeColor: '#5B341E', expression: 'surprised_o', blush: true},
+  },
+  {
+    id: 'face_new_cry',
+    category: 'face',
+    name: 'Mặt Mếu Khóc Nước Mắt',
+    price: 100,
+    patch: {eyeStyle: 'teary', eyeColor: '#4E6E9A', expression: 'cry_wail', blush: true},
+  },
+  {
+    id: 'face_new_angry',
+    category: 'face',
+    name: 'Mặt Giận Dỗi Nghiến Răng',
+    price: 95,
+    patch: {eyeStyle: 'angry', eyeColor: '#5B341E', expression: 'angry_grr', blush: false},
+  },
+  {
+    id: 'face_new_kiss',
+    category: 'face',
+    name: 'Mặt Chu Môi Thả Tim',
+    price: 105,
+    patch: {eyeStyle: 'gentle', eyeColor: '#7A543E', expression: 'kiss', blush: true},
+  },
+  {
+    id: 'face_new_smug',
+    category: 'face',
+    name: 'Mặt Cười Nhếch Tự Tin',
+    price: 90,
+    patch: {eyeStyle: 'cool', eyeColor: '#3B2F2F', expression: 'smug', blush: false},
+  },
+  {
+    id: 'face_new_yawn',
+    category: 'face',
+    name: 'Mặt Ngáp Ngủ Lười Biếng',
+    price: 90,
+    patch: {eyeStyle: 'box_sleepy', eyeColor: '#3B2F2F', expression: 'yawn', blush: true},
+  },
+
   // ========== 5. MŨ (đã bỏ toàn bộ kiểu tóc) ==========
   // ---- TÓC MỚI (khối liền, phủ kín da đầu) ----
   {

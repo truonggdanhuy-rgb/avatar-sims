@@ -1165,7 +1165,8 @@ export const GarmentPreview: React.FC<GarmentPreviewProps> = ({
         const eyeStyle = patch.eyeStyle || 'bright';
         const expr = patch.expression || 'sweet_smile';
         const hasBlush = Boolean(patch.blush);
-        const isPout = expr === 'pout';
+        const isPout = expr === 'pout' || expr === 'cry_wail';
+        const isAngry = expr === 'angry_grr';
         const isCool = eyeStyle === 'cool';
         const isPixelDark = eyeStyle === 'box_pixel';
         const plateFill = isPixelDark ? '#152236' : '#FFFDF8';
@@ -1204,7 +1205,9 @@ export const GarmentPreview: React.FC<GarmentPreviewProps> = ({
                 <g>
                   <path
                     d={
-                      isPout
+                      isAngry
+                        ? 'M23.5 32.8 L34.5 29'
+                      : isPout
                         ? 'M23.5 29 L34 32.5'
                         : isCool
                           ? 'M23 32.5 Q29 31.5 34.5 33'
@@ -1217,7 +1220,9 @@ export const GarmentPreview: React.FC<GarmentPreviewProps> = ({
                   />
                   <path
                     d={
-                      isPout
+                      isAngry
+                        ? 'M45.5 29 L56.5 32.8'
+                      : isPout
                         ? 'M46 32.5 L56.5 29'
                         : isCool
                           ? 'M45.5 33 Q51 31.5 57 32.5'
@@ -1322,13 +1327,13 @@ export const GarmentPreview: React.FC<GarmentPreviewProps> = ({
                       <ellipse
                         cx={ex}
                         cy="39.2"
-                        rx={eyeStyle === 'heroic' ? 5.6 : 5.4}
-                        ry={eyeStyle === 'sparkle' ? 6.0 : eyeStyle === 'heroic' ? 5.0 : 5.6}
+                        rx={eyeStyle === 'heroic' ? 5.6 : eyeStyle === 'wide' ? 6.4 : 5.4}
+                        ry={eyeStyle === 'sparkle' ? 6.0 : eyeStyle === 'heroic' ? 5.0 : eyeStyle === 'wide' ? 6.8 : 5.6}
                         fill="#FFFFFF"
                         stroke={eyeStyle === 'gentle' ? '#382117' : '#231612'}
                         strokeWidth="1.2"
                       />
-                      <circle cx={ex} cy="39.6" r={eyeStyle === 'heroic' ? 3.8 : 4.2} fill={eyeCol} />
+                      <circle cx={ex} cy="39.6" r={eyeStyle === 'heroic' ? 3.8 : eyeStyle === 'wide' ? 2.8 : 4.2} fill={eyeCol} />
                       <circle cx={ex} cy="39.6" r="2.0" fill="#171318" />
                       <circle cx={ex - 1.5} cy="37.6" r="1.5" fill="#FFFFFF" />
                       <circle cx={ex + 1.4} cy="41.4" r="0.9" fill="#FFFFFF" />
@@ -1411,6 +1416,44 @@ export const GarmentPreview: React.FC<GarmentPreviewProps> = ({
                 strokeWidth="1.3"
                 strokeLinejoin="round"
               />
+            )}
+            {expr === 'bubblegum' && (
+              <g>
+                <ellipse cx="40" cy="51.6" rx="2.4" ry="2.1" fill="#F47C9C" stroke="#4E2225" strokeWidth="1" />
+                <circle cx="40" cy="49" r="6" fill="#FF9DC6" fillOpacity="0.85" stroke="#E0629A" strokeWidth="1.1" />
+                <ellipse cx="37.8" cy="46.6" rx="1.7" ry="1" fill="#FFFFFF" />
+              </g>
+            )}
+            {expr === 'surprised_o' && (
+              <ellipse cx="40" cy="52" rx="3.2" ry="4.1" fill="#5A2530" stroke="#2D1519" strokeWidth="1" />
+            )}
+            {expr === 'cry_wail' && (
+              <g>
+                <path d="M33.5 55.5 Q40 45.5 46.5 55.5 Q40 52.5 33.5 55.5 Z" fill="#5A2530" stroke="#2D1519" strokeWidth="1" />
+                <path d="M26.5 44 q-2 3 0 5 q2 -2 0 -5 Z" fill="#7CC8FF" />
+                <path d="M53.5 44 q-2 3 0 5 q2 -2 0 -5 Z" fill="#7CC8FF" />
+              </g>
+            )}
+            {expr === 'angry_grr' && (
+              <g>
+                <rect x="35" y="49.5" width="10" height="5.4" rx="1.4" fill="#FFFFFF" stroke="#231612" strokeWidth="1.3" />
+                <path d="M38.3 49.5 V54.9 M41.7 49.5 V54.9 M35 52.2 H45" stroke="#231612" strokeWidth="0.8" />
+              </g>
+            )}
+            {expr === 'kiss' && (
+              <g>
+                <ellipse cx="40" cy="51.6" rx="2.7" ry="2.2" fill="#F25C7C" stroke="#4E2225" strokeWidth="1" />
+                <path d="M49 47 C46 44.5 47 42.5 48.6 42.8 C49.2 42.9 49.4 43.4 49.5 43.8 C49.6 43.4 49.9 42.9 50.4 42.8 C52 42.5 53 44.5 49 47 Z" fill="#FF5C8A" />
+              </g>
+            )}
+            {expr === 'smug' && (
+              <path d="M34.5 52.5 Q41 54 46 49.3" stroke={strokeMain} strokeWidth="2.1" strokeLinecap="round" fill="none" />
+            )}
+            {expr === 'yawn' && (
+              <g>
+                <ellipse cx="40" cy="52" rx="3.7" ry="4.7" fill="#5A2530" stroke="#2D1519" strokeWidth="1" />
+                <ellipse cx="40" cy="54.2" rx="2.2" ry="1.4" fill="#F58BA0" />
+              </g>
             )}
             {expr === 'sweet_smile' && (
               <path d="M34.8 50.2 Q40 54.6 45.2 50.2" stroke={strokeMain} strokeWidth="2.2" strokeLinecap="round" fill="none" />

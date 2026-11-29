@@ -57,7 +57,10 @@ export type EyeStyle =
   | 'box_dot'
   | 'box_pixel'
   | 'box_heart'
-  | 'box_sleepy';
+  | 'box_sleepy'
+  | 'wide'
+  | 'angry'
+  | 'teary';
 
 export type ExpressionStyle =
   | 'sweet_smile'
@@ -68,7 +71,14 @@ export type ExpressionStyle =
   | 'pout'
   | 'box_zigzag'
   | 'box_blep'
-  | 'box_triangle';
+  | 'box_triangle'
+  | 'bubblegum'
+  | 'surprised_o'
+  | 'cry_wail'
+  | 'angry_grr'
+  | 'kiss'
+  | 'smug'
+  | 'yawn';
 
 export type TopStyle =
   | 'sailor_blouse'

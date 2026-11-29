@@ -22,11 +22,11 @@ interface HairShape {
 }
 
 const SHAPES: Record<string, HairShape> = {
-  xu: {b: -0.02, fy: 0.21, fw: 0.03, fk: 30, amp: 0.045, sp: true},
-  ngoi: {b: -0.04, fy: 0.18, fw: 0.015, fk: 12, amp: 0.012, sl: 0.2},
-  bob: {b: -0.22, fy: 0.16, fw: 0.01, fk: 20, amp: 0.012, curl: -0.2},
-  dai: {b: -0.42, fy: 0.17, fw: 0.03, fk: 9, amp: 0.02, curl: -0.3},
-  bui: {b: -0.06, fy: 0.16, fw: 0.012, fk: 20, amp: 0.012},
+  xu: {b: -0.02, fy: 0.2, fw: 0.03, fk: 26, amp: 0.038, sp: true},
+  ngoi: {b: -0.04, fy: 0.19, fw: 0.015, fk: 12, amp: 0.012, sl: 0.2},
+  bob: {b: -0.22, fy: 0.12, fw: 0.02, fk: 34, amp: 0.012, curl: -0.2},
+  dai: {b: -0.42, fy: 0.13, fw: 0.02, fk: 30, amp: 0.02, curl: -0.3},
+  bui: {b: -0.06, fy: 0.12, fw: 0.02, fk: 34, amp: 0.012},
 };
 
 type Accessory = 'flower' | 'buns' | undefined;
@@ -73,23 +73,42 @@ function rbox(w: number, h: number, d: number, r: number, n: number): THREE.Buff
 }
 
 function lump(x: number, y: number, z: number, o: HairShape): number {
-  if (o.sp) return Math.sin(x * 26 + z * 15) * Math.sin(z * 24 - x * 13) * (y > 0.1 ? 1 : 0.3);
+  if (o.sp) return Math.sin(x * 20 + z * 12) * Math.sin(z * 18 - x * 10) * (y > 0.1 ? 1 : 0.3);
   const a = Math.atan2(x, z);
   return Math.sin(a * 10 + y * 6) * 0.5 + 0.5 * Math.sin(a * 4 - y * 8);
 }
+
+const sstep = (a: number, b: number, x: number): number => {
+  const t = THREE.MathUtils.clamp((x - a) / (b - a), 0, 1);
+  return t * t * (3 - 2 * t);
+};
 
 function buildShell(o: HairShape, col: string): THREE.Mesh {
   const e = 0.05;
   const top = BOX_H / 2 + e;
   const bot = o.b;
   const lo = bot - 0.16;
-  const g = rbox(BOX_W + 2 * e, top - lo, BOX_D + 2 * e, 0.12, 28);
+  const g = rbox(BOX_W + 2 * e, top - lo, BOX_D + 2 * e, 0.12, 44);
   g.translate(0, (top + lo) / 2, 0);
   const p = g.attributes.position as THREE.BufferAttribute;
   const nr = g.attributes.normal as THREE.BufferAttribute;
   const N = p.count;
+
+  // 1) Bỏ phần đáy (tính theo vị trí gốc, trước khi biến dạng)
+  const ix = g.index!.array;
+  const keep: number[] = [];
+  for (let i = 0; i < ix.length; i += 3) {
+    const cy = (p.getY(ix[i]) + p.getY(ix[i + 1]) + p.getY(ix[i + 2])) / 3;
+    if (cy < bot) continue;
+    keep.push(ix[i], ix[i + 1], ix[i + 2]);
+  }
+  g.setIndex(keep);
+
+  // 2) Biến dạng + cắt mái MƯỢT: kéo đỉnh lên đường mái thay vì xoá tam giác -> mép không răng cưa
   const cs = new Float32Array(N * 3);
   const c = new THREE.Color(col);
+  const lum = 0.299 * c.r + 0.587 * c.g + 0.114 * c.b;
+  if (lum < 0.03) c.lerp(new THREE.Color('#5A5266'), 0.35); // tóc đen vẫn có khối
   const tm = new THREE.Color();
   const v = new THREE.Vector3();
   for (let i = 0; i < N; i++) {
@@ -102,39 +121,22 @@ function buildShell(o: HairShape, col: string): THREE.Mesh {
     const k = 1 + (o.curl || 0) * t * t;
     v.x *= k;
     v.z *= k;
+    if (v.y < bot) v.y = bot;
+    const fr = o.fy + o.fw * Math.sin(v.x * o.fk) + (o.sl || 0) * v.x;
+    const w = sstep(0.32, 0.27, Math.abs(v.x)) * sstep(0.04, 0.16, v.z);
+    if (v.y < fr) v.y += (fr - v.y) * w;
     p.setXYZ(i, v.x, v.y, v.z);
-    const sh = 0.68 + 0.5 * THREE.MathUtils.clamp((v.y + 0.3) / 0.6, 0, 1) + l * 0.1;
+    const sh = 0.6 + 0.75 * THREE.MathUtils.clamp((v.y + 0.3) / 0.6, 0, 1) + l * 0.12;
     tm.copy(c).multiplyScalar(sh);
     cs[i * 3] = tm.r;
     cs[i * 3 + 1] = tm.g;
     cs[i * 3 + 2] = tm.b;
   }
   g.setAttribute('color', new THREE.BufferAttribute(cs, 3));
-
-  const ix = g.index!.array;
-  const keep: number[] = [];
-  for (let i = 0; i < ix.length; i += 3) {
-    let cx = 0;
-    let cy = 0;
-    let cz = 0;
-    for (let j = 0; j < 3; j++) {
-      const a = ix[i + j];
-      cx += p.getX(a);
-      cy += p.getY(a);
-      cz += p.getZ(a);
-    }
-    cx /= 3;
-    cy /= 3;
-    cz /= 3;
-    const fr = o.fy + o.fw * Math.sin(cx * o.fk) + (o.sl || 0) * cx;
-    if (cz > 0.1 && Math.abs(cx) < 0.29 && cy < fr) continue; // chừa mặt
-    if (cy < bot) continue; // cắt đáy
-    keep.push(ix[i], ix[i + 1], ix[i + 2]);
-  }
-  g.setIndex(keep);
+  g.computeBoundingSphere();
   return new THREE.Mesh(
     g,
-    new THREE.MeshStandardMaterial({vertexColors: true, roughness: 0.52, side: THREE.DoubleSide}),
+    new THREE.MeshStandardMaterial({vertexColors: true, roughness: 0.4, side: THREE.DoubleSide}),
   );
 }
 
