@@ -8755,12 +8755,12 @@ export function buildAvatarRig(
   headPivot.position.set(0, HEAD_PIVOT_Y, 0);
   bodyPivot.add(headPivot);
 
-  // Cổ ngắn, mập và chắc: nối liền đầu với thân (không dài, không mảnh, không thọt)
+  // Cổ ngắn vừa phải, thon gọn: nối liền đầu với thân (không dài, không mảnh, không thọt)
   const neck = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.1, 0.118, 0.15, 24),
+    new THREE.CylinderGeometry(0.072, 0.088, 0.14, 24),
     skinMat,
   );
-  neck.position.y = 0.014;
+  neck.position.y = 0.018;
   headPivot.add(neck);
 
   const headScaleGroup = new THREE.Group();

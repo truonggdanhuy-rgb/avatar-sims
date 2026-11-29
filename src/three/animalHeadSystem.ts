@@ -10,7 +10,7 @@ import {
 } from '../types/game';
 import {clayMat, createKhanRanTexture, glossyClayMat} from './materials';
 
-export const ANIMAL_HEAD_SCALE = 0.88;
+export const ANIMAL_HEAD_SCALE = 0.86;
 export const ANIMAL_HEAD_CY = 0.255;
 
 export interface AnimalHeadAssembly {
@@ -115,17 +115,17 @@ function createFivePointStarShape(outerR: number, innerR: number): THREE.Shape {
  * dáng bầu tròn phần má dưới, thuôn gọn lên đỉnh trán.
  */
 function createSmoothChibiHeadGeometry(): THREE.LatheGeometry {
-  // Đầu tròn bầu "mochi": má đầy, cằm tròn, đỉnh đầu cao mềm
+  // Đầu hình trứng thanh thoát: rộng ở tầm mắt, cằm thon nhỏ (không béo má / hàm bạnh)
   const pts = [
-    new THREE.Vector2(0.0, -0.178),
-    new THREE.Vector2(0.09, -0.174),
-    new THREE.Vector2(0.17, -0.15),
-    new THREE.Vector2(0.23, -0.105),
-    new THREE.Vector2(0.268, -0.04),
-    new THREE.Vector2(0.28, 0.02),
-    new THREE.Vector2(0.27, 0.085),
-    new THREE.Vector2(0.24, 0.15),
-    new THREE.Vector2(0.185, 0.203),
+    new THREE.Vector2(0.0, -0.176),
+    new THREE.Vector2(0.07, -0.172),
+    new THREE.Vector2(0.128, -0.152),
+    new THREE.Vector2(0.18, -0.112),
+    new THREE.Vector2(0.222, -0.052),
+    new THREE.Vector2(0.25, 0.015),
+    new THREE.Vector2(0.258, 0.085),
+    new THREE.Vector2(0.238, 0.148),
+    new THREE.Vector2(0.188, 0.2),
     new THREE.Vector2(0.11, 0.232),
     new THREE.Vector2(0.04, 0.242),
     new THREE.Vector2(0.0, 0.244),
@@ -311,7 +311,7 @@ function buildBunnyHead(
 
   // 1. Đầu thỏ chibi bo tròn mượt mà (không gồ ghề)
   const headMesh = new THREE.Mesh(createSmoothChibiHeadGeometry(), furMat);
-  headMesh.scale.set(1.06, 1.0, 0.94);
+  headMesh.scale.set(1.0, 1.0, 0.94);
   headMesh.position.set(0, ANIMAL_HEAD_CY, -0.01);
   root.add(headMesh);
 
