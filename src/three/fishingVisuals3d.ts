@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import {ROD_BOBBER_SPECS} from '../data/fishingCatalog';
 import {RodSkinId, ToolId} from '../types/game';
-import {buildSquirrelBobber} from './rodSkins3d';
+import {buildPhoenixBobber, buildSquirrelBobber} from './rodSkins3d';
 import {glossyClayMat} from './materials';
 
 export interface FishingVisualFrame {
@@ -40,7 +40,7 @@ export interface FishingSpotVisuals {
   dispose: () => void;
 }
 
-/** Skin cần câu đang dùng: đổi skin thì mọi phao đang có trong thế giới đổi theo ngay. */
+/** Cần câu đang dùng: đổi cần thì mọi phao đang có trong thế giới đổi theo ngay. */
 const rodSkinListeners = new Set<(skin: RodSkinId) => void>();
 let activeRodSkin: RodSkinId = 'wooden';
 export function setActiveRodSkin(skin: RodSkinId): void {
@@ -54,7 +54,12 @@ export function createFishingSpotVisuals(options: {
   toolId?: ToolId;
 }): FishingSpotVisuals {
   const {waterY, defaultPos, toolId = 'wooden_rod'} = options;
-  const spec = toolId === 'wooden_rod' ? ROD_BOBBER_SPECS.wooden_rod : ROD_BOBBER_SPECS.wooden_rod;
+  const spec =
+    toolId === 'phoenix_rod'
+      ? ROD_BOBBER_SPECS.phoenix_rod
+      : toolId === 'squirrel_rod'
+        ? ROD_BOBBER_SPECS.squirrel_rod
+        : ROD_BOBBER_SPECS.wooden_rod;
 
   const group = new THREE.Group();
 
@@ -89,19 +94,80 @@ export function createFishingSpotVisuals(options: {
   bobberPin.renderOrder = 7;
   bobberGroup.add(bobberSphere, bobberBand, bobberPin);
 
-  // Phao chú sóc (skin Sóc Nhí)
+  // Phao chú sóc (Cần Sóc Nhí - Bậc A)
   const squirrelBobber = buildSquirrelBobber();
   squirrelBobber.traverse((o) => {
     o.renderOrder = 7;
   });
   squirrelBobber.visible = false;
   bobberGroup.add(squirrelBobber);
+
+  // Phao chim Phượng Hoàng (Cần Phượng Hoàng - Bậc S)
+  const phoenixBobberRig = buildPhoenixBobber();
+  phoenixBobberRig.group.traverse((o) => {
+    o.renderOrder = 7;
+  });
+  phoenixBobberRig.group.visible = false;
+  bobberGroup.add(phoenixBobberRig.group);
+
+  // Vầng sáng lửa vàng nhẹ dưới mặt nước khi dùng phao Phượng Hoàng
+  const phoenixAuraGeo = new THREE.RingGeometry(0.18, 0.56, 28);
+  phoenixAuraGeo.rotateX(-Math.PI / 2);
+  const phoenixAuraMat = new THREE.MeshBasicMaterial({
+    color: '#FF9A2E',
+    transparent: true,
+    opacity: 0.34,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -1,
+    polygonOffsetUnits: -1,
+  });
+  const phoenixAuraMesh = new THREE.Mesh(phoenixAuraGeo, phoenixAuraMat);
+  phoenixAuraMesh.position.set(defaultPos[0], waterY + 0.02, defaultPos[2]);
+  phoenixAuraMesh.renderOrder = 5;
+  phoenixAuraMesh.visible = false;
+  group.add(phoenixAuraMesh);
+
+  // Hạt lửa nhẹ lơ lửng quanh phao Phượng Hoàng
+  const phoenixEmbers: {mesh: THREE.Mesh; mat: THREE.MeshBasicMaterial; angle: number; speed: number; phase: number; radius: number}[] = [];
+  const emberGeo = new THREE.SphereGeometry(0.032, 7, 7);
+  const emberColors = ['#FFE066', '#FF9A2E', '#FF5526'];
+  for (let i = 0; i < 12; i++) {
+    const eMat = new THREE.MeshBasicMaterial({
+      color: emberColors[i % emberColors.length],
+      transparent: true,
+      opacity: 0.72,
+      depthWrite: false,
+    });
+    const ember = new THREE.Mesh(emberGeo, eMat);
+    ember.visible = false;
+    ember.renderOrder = 8;
+    group.add(ember);
+    phoenixEmbers.push({
+      mesh: ember,
+      mat: eMat,
+      angle: (i / 12) * Math.PI * 2,
+      speed: 0.72 + (i % 3) * 0.22,
+      phase: i * 0.31,
+      radius: 0.22 + (i % 4) * 0.11,
+    });
+  }
+
   const applyRodSkin = (skin: RodSkinId) => {
     const sq = skin === 'squirrel';
+    const ph = skin === 'phoenix';
     squirrelBobber.visible = sq;
-    bobberSphere.visible = !sq;
-    bobberBand.visible = !sq;
-    bobberPin.visible = !sq;
+    phoenixBobberRig.group.visible = ph;
+    bobberSphere.visible = !sq && !ph;
+    bobberBand.visible = !sq && !ph;
+    bobberPin.visible = !sq && !ph;
+    if (!ph) {
+      phoenixAuraMesh.visible = false;
+      phoenixEmbers.forEach((e) => {
+        e.mesh.visible = false;
+      });
+    }
   };
   rodSkinListeners.add(applyRodSkin);
   applyRodSkin(activeRodSkin);
@@ -236,7 +302,41 @@ export function createFishingSpotVisuals(options: {
     if (frame.bobberVisible) {
       bobberGroup.position.set(frame.bobberX, frame.bobberY, frame.bobberZ);
       bobberGroup.rotation.set(frame.bobberTiltX, 0, frame.bobberTiltZ);
+      if (activeRodSkin === 'phoenix') {
+        const flap = Math.sin(elapsed * 3.1) * 0.085;
+        phoenixBobberRig.leftWing.rotation.z = flap;
+        phoenixBobberRig.rightWing.rotation.z = -flap;
+        phoenixBobberRig.tailGroup.rotation.x = Math.sin(elapsed * 2.4) * 0.07;
+        phoenixBobberRig.tailGroup.rotation.y = Math.cos(elapsed * 1.9) * 0.09;
+      }
     }
+
+    const showPhoenixFx = activeRodSkin === 'phoenix' && frame.bobberVisible;
+    phoenixAuraMesh.visible = showPhoenixFx;
+    if (showPhoenixFx) {
+      const pulse = 0.94 + Math.sin(elapsed * 3.2) * 0.08;
+      phoenixAuraMesh.position.set(frame.bobberX, waterY + 0.02, frame.bobberZ);
+      phoenixAuraMesh.scale.set(pulse, pulse, 1);
+      phoenixAuraMat.opacity = 0.28 + Math.sin(elapsed * 4.0) * 0.08;
+    }
+    phoenixEmbers.forEach((e) => {
+      if (!showPhoenixFx) {
+        e.mesh.visible = false;
+        return;
+      }
+      e.mesh.visible = true;
+      const cycle = ((elapsed * e.speed + e.phase) % 1 + 1) % 1;
+      const ang = e.angle + elapsed * 0.95;
+      const r = e.radius * (0.85 + cycle * 0.45);
+      e.mesh.position.set(
+        frame.bobberX + Math.cos(ang) * r,
+        waterY + 0.06 + cycle * 0.42,
+        frame.bobberZ + Math.sin(ang) * r,
+      );
+      const sc = 0.55 + Math.sin(cycle * Math.PI) * 0.65;
+      e.mesh.scale.setScalar(sc);
+      e.mat.opacity = Math.sin(cycle * Math.PI) * 0.78;
+    });
 
     rippleMesh.visible = frame.rippleVisible;
     if (frame.rippleVisible) {
@@ -290,6 +390,10 @@ export function createFishingSpotVisuals(options: {
     if (state === 'idle') {
       burstMesh.visible = false;
       shadowGroup.visible = false;
+      phoenixAuraMesh.visible = false;
+      phoenixEmbers.forEach((e) => {
+        e.mesh.visible = false;
+      });
     }
   };
 
@@ -302,6 +406,11 @@ export function createFishingSpotVisuals(options: {
         : waterY + Math.sin(elapsed * 3.2) * 0.03,
       defaultPos[2],
     );
+    if (activeRodSkin === 'phoenix') {
+      const flap = Math.sin(elapsed * 3.1) * 0.085;
+      phoenixBobberRig.leftWing.rotation.z = flap;
+      phoenixBobberRig.rightWing.rotation.z = -flap;
+    }
     const rt = (elapsed * (legacyState === 'bite' ? 1.9 : 0.75)) % 1;
     const sc = 0.65 + rt * 1.55;
     rippleMesh.position.set(defaultPos[0], waterY + 0.018, defaultPos[2]);

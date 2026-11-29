@@ -19,7 +19,7 @@ import {
 import {isDollHandheld} from '../data/hddollCatalog';
 import {buildBoxHeadHairOrHood3D} from './boxHairHats3d';
 import {createFaceFx, type FaceFx} from './faceFx';
-import {buildSquirrelBobber} from './rodSkins3d';
+import {buildPhoenixBobber, buildSquirrelBobber} from './rodSkins3d';
 import {buildDollPlushModel, DollPlushRig, updateDollPlushAnimation} from './dollPlush3d';
 import {clayMat, createKhanRanTexture, glossyClayMat, makeShadowed} from './materials';
 import {buildPetModel, PetRig, updatePetAnimation} from './pets3d';
@@ -6992,7 +6992,7 @@ export function buildAvatarRig(
   const isHoldingCamera =
     config.accessory === 'camera_strap' && !equippedTool && !equippedFood && !handheld;
   const holdPose: HoldPose = equippedTool
-    ? equippedTool === 'wooden_net'
+    ? equippedTool === 'wooden_net' || equippedTool === 'tennis_net'
       ? 'carry_net'
       : 'carry_front'
     : equippedFood
@@ -7416,19 +7416,41 @@ export function buildAvatarRig(
       leftHandAnchor.quaternion.copy(leftHandWorldQuat).invert().multiply(leftDesiredQuat);
     }
 
-    if (equippedTool === 'wooden_rod' || equippedTool === 'squirrel_rod') {
+    if (
+      equippedTool === 'wooden_rod' ||
+      equippedTool === 'squirrel_rod' ||
+      equippedTool === 'phoenix_rod'
+    ) {
       const isSquirrelRod = equippedTool === 'squirrel_rod';
+      const isPhoenixRod = equippedTool === 'phoenix_rod';
       const rodGroup = new THREE.Group();
       // Tilt rod forward and slightly upward (~48 deg) from the hand grip
       rodGroup.rotation.x = 0.72;
       rodGroup.rotation.z = -0.08;
 
-      const corkMat = clayMat(isSquirrelRod ? '#F3E3C8' : '#B88450', 0.78);
-      const darkWoodMat = clayMat(isSquirrelRod ? '#9A5F34' : '#7D502E', 0.68);
-      const bambooMat = clayMat(isSquirrelRod ? '#B5754A' : '#D2A466', 0.56);
-      const brassMat = glossyClayMat(isSquirrelRod ? '#E9B65C' : '#DDA844', 0.25);
+      const corkMat = isPhoenixRod
+        ? glossyClayMat('#6E1019', 0.34)
+        : clayMat(isSquirrelRod ? '#F3E3C8' : '#B88450', 0.78);
+      const darkWoodMat = isPhoenixRod
+        ? glossyClayMat('#C91D2A', 0.24)
+        : clayMat(isSquirrelRod ? '#9A5F34' : '#7D502E', 0.68);
+      const bambooMat = isPhoenixRod
+        ? glossyClayMat('#E8332A', 0.22)
+        : clayMat(isSquirrelRod ? '#B5754A' : '#D2A466', 0.56);
+      const brassMat = isPhoenixRod
+        ? new THREE.MeshStandardMaterial({
+            color: '#FFD147',
+            emissive: '#FF8A1E',
+            emissiveIntensity: 0.35,
+            roughness: 0.24,
+            metalness: 0.3,
+          })
+        : glossyClayMat(isSquirrelRod ? '#E9B65C' : '#DDA844', 0.25);
 
-      const buttCap = new THREE.Mesh(new THREE.SphereGeometry(0.024, 10, 8), darkWoodMat);
+      const buttCap = new THREE.Mesh(
+        new THREE.SphereGeometry(0.025, 10, 8),
+        isPhoenixRod ? brassMat : darkWoodMat,
+      );
       buttCap.position.set(0, -0.14, 0);
 
       const handle = new THREE.Mesh(
@@ -7455,6 +7477,30 @@ export function buildAvatarRig(
         darkWoodMat,
       );
       shaftButt.position.set(0, 0.26, 0);
+
+      if (isPhoenixRod) {
+        // Viền vàng lửa trên tay cầm & khớp cần Phượng Hoàng
+        [-0.08, 0.06, 0.16, 0.35].forEach((ry) => {
+          const trimRing = new THREE.Mesh(
+            new THREE.TorusGeometry(ry < 0.1 ? 0.023 : 0.019, 0.0042, 6, 14),
+            brassMat,
+          );
+          trimRing.rotation.x = Math.PI / 2;
+          trimRing.position.set(0, ry, 0);
+          rodGroup.add(trimRing);
+        });
+        // Đôi cánh vàng lửa nhỏ trang trí ngay cổ cần
+        ([-1, 1] as const).forEach((s) => {
+          const collarWing = new THREE.Mesh(
+            new THREE.ConeGeometry(0.015, 0.078, 6),
+            brassMat,
+          );
+          collarWing.position.set(s * 0.036, 0.205, 0.008);
+          collarWing.rotation.z = -s * 0.92;
+          collarWing.rotation.x = 0.24;
+          rodGroup.add(collarWing);
+        });
+      }
 
       // Universal Flex Pivot 1 (Mid Shaft): rotates +X to flex rod cleanly downward under fish tension
       rodMidPivot = new THREE.Group();
@@ -7490,7 +7536,7 @@ export function buildAvatarRig(
 
       const lineDrop = new THREE.Mesh(
         new THREE.CylinderGeometry(0.002, 0.002, 0.34, 4),
-        clayMat('#F5FAFF', 0.3),
+        clayMat(isPhoenixRod ? '#FFE066' : '#F5FAFF', 0.3),
       );
       lineDrop.position.set(0, 0.5, 0.16);
       lineDrop.rotation.x = -0.72;
@@ -7508,7 +7554,11 @@ export function buildAvatarRig(
       );
       miniBobberBand.rotation.x = Math.PI / 2;
       miniBobberBand.position.y = -0.003;
-      if (isSquirrelRod) {
+      if (isPhoenixRod) {
+        const miniPhoenix = buildPhoenixBobber().group;
+        miniPhoenix.scale.setScalar(0.032 / 0.16);
+        miniBobberGroup.add(miniPhoenix);
+      } else if (isSquirrelRod) {
         const miniSquirrel = buildSquirrelBobber();
         miniSquirrel.scale.setScalar(0.025 / 0.16);
         miniBobberGroup.add(miniSquirrel);
@@ -7528,68 +7578,221 @@ export function buildAvatarRig(
         rodMidPivot,
       );
       handAnchor.add(rodGroup);
-    } else if (equippedTool === 'wooden_net') {
+    } else if (equippedTool === 'wooden_net' || equippedTool === 'tennis_net') {
       const netGroup = new THREE.Group();
       // Rest pole comfortably backward & slightly outward over right shoulder
       netGroup.rotation.x = -0.82;
       netGroup.rotation.z = -0.22;
 
-      const darkWoodMat = clayMat('#7D4F2D', 0.68);
-      const handleWoodMat = clayMat('#B87F4D', 0.64);
-      const shaftWoodMat = clayMat('#9D6639', 0.62);
-      const netSackMat = new THREE.MeshStandardMaterial({
-        color: '#ECF7FC',
-        roughness: 0.78,
-        metalness: 0.02,
-        side: THREE.DoubleSide,
-      });
+      if (equippedTool === 'tennis_net') {
+        const gripBlueMat = clayMat('#3663C9', 0.56);
+        const capWhiteMat = glossyClayMat('#F8FAFC', 0.26);
+        const frameBlueMat = glossyClayMat('#38A3F1', 0.25);
+        const ribbonOrangeMat = glossyClayMat('#FF8B2E', 0.35);
+        const crownYellowMat = glossyClayMat('#FDE047', 0.25);
+        const starLimeMat = new THREE.MeshStandardMaterial({
+          color: '#E5F63B',
+          emissive: '#94B816',
+          emissiveIntensity: 0.22,
+          roughness: 0.28,
+          metalness: 0.1,
+        });
+        const stringMat = clayMat('#F1F5F9', 0.4);
 
-      const buttCap = new THREE.Mesh(new THREE.SphereGeometry(0.024, 10, 8), darkWoodMat);
-      buttCap.position.set(0, -0.15, 0);
+        const buttCap = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.024, 0.026, 0.028, 12),
+          capWhiteMat,
+        );
+        buttCap.position.set(0, -0.155, 0);
 
-      const handleGrip = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.021, 0.022, 0.28, 12),
-        handleWoodMat,
-      );
-      handleGrip.position.set(0, -0.01, 0);
+        const handleGrip = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.021, 0.023, 0.27, 12),
+          gripBlueMat,
+        );
+        handleGrip.position.set(0, -0.015, 0);
 
-      const pole = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.016, 0.019, 0.64, 10),
-        shaftWoodMat,
-      );
-      pole.position.set(0, 0.42, 0);
+        // Vòng ruy-băng cam & 2 dải đuôi dưới tay cầm giống ảnh mẫu
+        const ribbonBand = new THREE.Mesh(
+          new THREE.TorusGeometry(0.024, 0.0055, 6, 14),
+          ribbonOrangeMat,
+        );
+        ribbonBand.rotation.x = Math.PI / 2;
+        ribbonBand.position.set(0, -0.115, 0);
 
-      const socket = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.028, 0.02, 0.075, 10),
-        darkWoodMat,
-      );
-      socket.position.set(0, 0.74, 0);
+        ([-1, 1] as const).forEach((s) => {
+          const tail = new THREE.Mesh(
+            new RoundedBoxGeometry(0.012, 0.09, 0.005, 2, 0.002),
+            ribbonOrangeMat,
+          );
+          tail.position.set(s * 0.022, -0.165, -0.014);
+          tail.rotation.z = s * 0.38;
+          tail.rotation.x = -0.25;
+          netGroup.add(tail);
+        });
 
-      const hoopGroup = new THREE.Group();
-      hoopGroup.position.set(0, 0.96, 0);
-      hoopGroup.rotation.x = 0.06;
+        // Cán chữ Y trắng nối lên mặt vợt tennis
+        const shaftCollar = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.019, 0.021, 0.075, 10),
+          capWhiteMat,
+        );
+        shaftCollar.position.set(0, 0.15, 0);
 
-      const hoop = new THREE.Mesh(
-        new THREE.TorusGeometry(0.215, 0.02, 10, 26),
-        darkWoodMat,
-      );
+        ([-1, 1] as const).forEach((s) => {
+          const throatArm = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.012, 0.014, 0.24, 8),
+            capWhiteMat,
+          );
+          throatArm.position.set(s * 0.056, 0.28, 0);
+          throatArm.rotation.z = -s * 0.42;
+          netGroup.add(throatArm);
+        });
 
-      // Deep tapered white mesh sack hanging backward behind the shoulder
-      const sackPts = [
-        new THREE.Vector2(0.0, -0.49),
-        new THREE.Vector2(0.055, -0.45),
-        new THREE.Vector2(0.115, -0.32),
-        new THREE.Vector2(0.175, -0.14),
-        new THREE.Vector2(0.208, 0.0),
-      ];
-      const sackGeo = new THREE.LatheGeometry(sackPts, 20);
-      const sack = new THREE.Mesh(sackGeo, netSackMat);
-      sack.rotation.x = Math.PI / 2;
-      sack.position.set(0, 0, 0.0);
+        const bridgeBar = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.01, 0.01, 0.16, 8),
+          capWhiteMat,
+        );
+        bridgeBar.rotation.z = Math.PI / 2;
+        bridgeBar.position.set(0, 0.385, 0);
 
-      hoopGroup.add(hoop, sack);
-      netGroup.add(buttCap, handleGrip, pole, socket, hoopGroup);
-      handAnchor.add(netGroup);
+        // Mặt vợt oval xanh da trời - trắng
+        const racketHead = new THREE.Group();
+        racketHead.position.set(0, 0.61, 0);
+        racketHead.rotation.x = 0.05;
+
+        const outerFrame = new THREE.Mesh(
+          new THREE.TorusGeometry(0.205, 0.02, 10, 28),
+          frameBlueMat,
+        );
+        outerFrame.scale.set(0.86, 1.18, 1);
+
+        const innerFrame = new THREE.Mesh(
+          new THREE.TorusGeometry(0.189, 0.011, 8, 28),
+          capWhiteMat,
+        );
+        innerFrame.scale.set(0.86, 1.18, 1);
+
+        // Vương miện vàng trên đỉnh vợt
+        const crownGroup = new THREE.Group();
+        crownGroup.position.set(0, 0.252, 0);
+        const crownBase = new THREE.Mesh(
+          new RoundedBoxGeometry(0.072, 0.022, 0.022, 2, 0.004),
+          crownYellowMat,
+        );
+        crownGroup.add(crownBase);
+        [-0.022, 0, 0.022].forEach((cx, ci) => {
+          const spike = new THREE.Mesh(
+            new THREE.ConeGeometry(0.012, ci === 1 ? 0.036 : 0.028, 6),
+            crownYellowMat,
+          );
+          spike.position.set(cx, 0.022, 0);
+          crownGroup.add(spike);
+        });
+
+        // Dây đan dọc & ngang màu trắng
+        [-0.12, -0.07, -0.024, 0.024, 0.07, 0.12].forEach((sx) => {
+          const norm = sx / 0.17;
+          const halfH = Math.sqrt(Math.max(0.08, 1 - norm * norm)) * 0.225;
+          const vStr = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.0026, 0.0026, halfH * 2, 5),
+            stringMat,
+          );
+          vStr.position.set(sx, 0, 0);
+          racketHead.add(vStr);
+        });
+        [-0.17, -0.11, -0.055, 0, 0.055, 0.11, 0.17].forEach((sy) => {
+          const norm = sy / 0.23;
+          const halfW = Math.sqrt(Math.max(0.08, 1 - norm * norm)) * 0.168;
+          const hStr = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.0026, 0.0026, halfW * 2, 5),
+            stringMat,
+          );
+          hStr.rotation.z = Math.PI / 2;
+          hStr.position.set(0, sy, 0);
+          racketHead.add(hStr);
+        });
+
+        // Ngôi sao vàng chanh nổi bật giữa mặt lưới
+        const starShape = new THREE.Shape();
+        for (let si = 0; si < 10; si++) {
+          const ang = (si / 10) * Math.PI * 2 - Math.PI / 2;
+          const rad = si % 2 === 0 ? 0.078 : 0.038;
+          const px = Math.cos(ang) * rad;
+          const py = -Math.sin(ang) * rad;
+          if (si === 0) starShape.moveTo(px, py);
+          else starShape.lineTo(px, py);
+        }
+        starShape.closePath();
+        const starGeo = new THREE.ExtrudeGeometry(starShape, {
+          depth: 0.012,
+          bevelEnabled: true,
+          bevelSize: 0.002,
+          bevelThickness: 0.002,
+          bevelSegments: 2,
+        });
+        starGeo.translate(0, 0, -0.006);
+        const centerStar = new THREE.Mesh(starGeo, starLimeMat);
+
+        racketHead.add(outerFrame, innerFrame, crownGroup, centerStar);
+        netGroup.add(buttCap, handleGrip, ribbonBand, shaftCollar, bridgeBar, racketHead);
+        handAnchor.add(netGroup);
+      } else {
+        const darkWoodMat = clayMat('#7D4F2D', 0.68);
+        const handleWoodMat = clayMat('#B87F4D', 0.64);
+        const shaftWoodMat = clayMat('#9D6639', 0.62);
+        const netSackMat = new THREE.MeshStandardMaterial({
+          color: '#ECF7FC',
+          roughness: 0.78,
+          metalness: 0.02,
+          side: THREE.DoubleSide,
+        });
+
+        const buttCap = new THREE.Mesh(new THREE.SphereGeometry(0.024, 10, 8), darkWoodMat);
+        buttCap.position.set(0, -0.15, 0);
+
+        const handleGrip = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.021, 0.022, 0.28, 12),
+          handleWoodMat,
+        );
+        handleGrip.position.set(0, -0.01, 0);
+
+        const pole = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.016, 0.019, 0.64, 10),
+          shaftWoodMat,
+        );
+        pole.position.set(0, 0.42, 0);
+
+        const socket = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.028, 0.02, 0.075, 10),
+          darkWoodMat,
+        );
+        socket.position.set(0, 0.74, 0);
+
+        const hoopGroup = new THREE.Group();
+        hoopGroup.position.set(0, 0.96, 0);
+        hoopGroup.rotation.x = 0.06;
+
+        const hoop = new THREE.Mesh(
+          new THREE.TorusGeometry(0.215, 0.02, 10, 26),
+          darkWoodMat,
+        );
+
+        // Deep tapered white mesh sack hanging backward behind the shoulder
+        const sackPts = [
+          new THREE.Vector2(0.0, -0.49),
+          new THREE.Vector2(0.055, -0.45),
+          new THREE.Vector2(0.115, -0.32),
+          new THREE.Vector2(0.175, -0.14),
+          new THREE.Vector2(0.208, 0.0),
+        ];
+        const sackGeo = new THREE.LatheGeometry(sackPts, 20);
+        const sack = new THREE.Mesh(sackGeo, netSackMat);
+        sack.rotation.x = Math.PI / 2;
+        sack.position.set(0, 0, 0.0);
+
+        hoopGroup.add(hoop, sack);
+        netGroup.add(buttCap, handleGrip, pole, socket, hoopGroup);
+        handAnchor.add(netGroup);
+      }
     } else if (handheld === 'milk_tea') {
       const cup = new THREE.Mesh(
         new THREE.CylinderGeometry(0.074, 0.052, 0.185, 16),
