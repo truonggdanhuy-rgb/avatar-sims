@@ -9,6 +9,44 @@
     <meta name="apple-mobile-web-app-title" content="Thị Trấn Mây" />
     <meta name="theme-color" content="#BFE6F7" />
     <script>
+      // Chế độ gỡ lỗi: thêm ?debug=1 vào cuối đường dẫn game để hiện lỗi ngay trên màn hình (chụp gửi lại để sửa).
+      (function () {
+        if (!/[?&]debug=1/.test(location.search)) return;
+        var lines = [];
+        var box;
+        function render() {
+          if (!box && document.body) {
+            box = document.createElement('div');
+            box.style.cssText = 'position:fixed;left:0;right:0;bottom:0;max-height:55%;overflow:hidden;z-index:2147483647;background:rgba(0,0,0,.85);color:#7CFC00;font:10px/1.35 monospace;padding:6px;pointer-events:none;white-space:pre-wrap;word-break:break-all';
+            document.body.appendChild(box);
+          }
+          if (box) box.textContent = lines.slice(-14).join('\n');
+        }
+        function add(t) {
+          lines.push(String(t).slice(0, 220));
+          render();
+        }
+        add('DEBUG | ban: ' + (location.pathname.indexOf('/legacy/') > -1 ? 'LEGACY' : 'thuong'));
+        try {
+          var c = document.createElement('canvas');
+          var g2 = c.getContext('webgl2');
+          var g1 = g2 || document.createElement('canvas').getContext('webgl');
+          add('WebGL2: ' + (g2 ? 'co' : 'KHONG') + ' | WebGL1: ' + (g1 ? 'co' : 'KHONG'));
+          if (g1) {
+            var e = g1.getExtension('WEBGL_debug_renderer_info');
+            add('GPU: ' + (e ? g1.getParameter(e.UNMASKED_RENDERER_WEBGL) : g1.getParameter(g1.RENDERER)));
+            add('maxTex: ' + g1.getParameter(g1.MAX_TEXTURE_SIZE) + ' | float RT: ' + !!g1.getExtension('WEBGL_color_buffer_float') + ' | half RT: ' + !!g1.getExtension('EXT_color_buffer_half_float') + ' | inst: ' + !!(g2 || g1.getExtension('ANGLE_instanced_arrays')));
+          }
+        } catch (err) { add('probe loi: ' + err); }
+        var oe = console.error, ow = console.warn;
+        console.error = function () { add('E: ' + Array.prototype.join.call(arguments, ' ')); oe.apply(console, arguments); };
+        console.warn = function () { add('W: ' + Array.prototype.join.call(arguments, ' ')); ow.apply(console, arguments); };
+        window.addEventListener('error', function (ev) { add('ERR: ' + ev.message + ' @' + (ev.filename || '').split('/').pop() + ':' + ev.lineno); });
+        window.addEventListener('unhandledrejection', function (ev) { add('REJ: ' + (ev.reason && (ev.reason.message || ev.reason))); });
+        document.addEventListener('DOMContentLoaded', render);
+      })();
+    </script>
+    <script>
       // Máy đời cũ chỉ có WebGL1 (không có WebGL2): chuyển sang bản /legacy/ (three.js r162, hỗ trợ WebGL1).
       (function () {
         try {
