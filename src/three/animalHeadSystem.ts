@@ -10,7 +10,7 @@ import {
 } from '../types/game';
 import {clayMat, createKhanRanTexture, glossyClayMat} from './materials';
 
-export const ANIMAL_HEAD_SCALE = 0.92;
+export const ANIMAL_HEAD_SCALE = 0.88;
 export const ANIMAL_HEAD_CY = 0.255;
 
 export interface AnimalHeadAssembly {

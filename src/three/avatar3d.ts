@@ -26,7 +26,7 @@ export type HoldPose =
   | 'carry_camera'
   | 'carry_doll';
 
-const HEAD_PIVOT_Y = 0.968;
+const HEAD_PIVOT_Y = 0.934;
 
 const HAND_POSES: Record<HoldPose, {armX: number; armZ: number; elbowX: number; elbowZ: number}> = {
   none: {armX: 0, armZ: 0.36, elbowX: -0.12, elbowZ: -0.05},
@@ -8755,17 +8755,13 @@ export function buildAvatarRig(
   headPivot.position.set(0, HEAD_PIVOT_Y, 0);
   bodyPivot.add(headPivot);
 
-  // Cổ nối liền đầu và thân (cao hơn + chui vào dưới cằm, không còn khe hở "đứt cổ")
+  // Cổ ngắn, mập và chắc: nối liền đầu với thân (không dài, không mảnh, không thọt)
   const neck = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.07, 0.084, 0.15, 20),
+    new THREE.CylinderGeometry(0.1, 0.118, 0.15, 24),
     skinMat,
   );
-  neck.position.y = 0.022;
+  neck.position.y = 0.014;
   headPivot.add(neck);
-  const neckRuff = new THREE.Mesh(new THREE.SphereGeometry(0.1, 20, 14), skinMat);
-  neckRuff.scale.set(0.88, 0.45, 0.8);
-  neckRuff.position.set(0, 0.056, 0.004);
-  headPivot.add(neckRuff);
 
   const headScaleGroup = new THREE.Group();
   headScaleGroup.scale.setScalar(ANIMAL_HEAD_SCALE);
