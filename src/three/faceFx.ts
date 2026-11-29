@@ -24,6 +24,10 @@ export function createFaceFx(
   if (expr === 'fox_cool') {
     fns.push(gumBubble(parent, phase, snoutZ, mouthY));
   }
+  if (expr === 'bunny_bubble') {
+    // Thỏ nữ: bong bóng nằm chính giữa mõm, đẩy nhẹ ra trước
+    fns.push(gumBubble(parent, phase, snoutZ + 0.004, mouthY - 0.004, 0));
+  }
   if (expr === 'bunny_pout' || expr === 'fox_pout') {
     fns.push(tears(parent, phase, species === 'fox' ? 0.246 : 0.244, eyeY));
   }
@@ -34,10 +38,16 @@ export function createFaceFx(
   return (e) => fns.forEach((f) => f(e));
 }
 
-/** Thổi bong bóng singum ở mõm Cáo Đỏ (fox_cool). */
-function gumBubble(parent: THREE.Object3D, ph: number, z: number, y: number): FaceFx {
+/** Thổi bong bóng singum ở mõm Cáo Đỏ (fox_cool) và Thỏ Xinh (bunny_bubble). */
+function gumBubble(
+  parent: THREE.Object3D,
+  ph: number,
+  z: number,
+  y: number,
+  x = 0.015,
+): FaceFx {
   const g = new THREE.Group();
-  g.position.set(0.015, y + 0.004, z + 0.004);
+  g.position.set(x, y + 0.004, z + 0.004);
   parent.add(g);
 
   const bubble = new THREE.Mesh(

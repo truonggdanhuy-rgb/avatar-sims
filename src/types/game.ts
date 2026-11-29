@@ -37,6 +37,7 @@ export type ExpressionStyle =
   | 'bunny_sleepy'
   | 'bunny_love'
   | 'bunny_confident'
+  | 'bunny_bubble'
   | 'fox_smirk'
   | 'fox_sparkle'
   | 'fox_wink'

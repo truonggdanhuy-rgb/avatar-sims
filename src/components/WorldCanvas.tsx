@@ -32,6 +32,7 @@ import {
   X,
 } from 'lucide-react';
 import * as THREE from 'three';
+import {isIOSLike} from '../utils/platform';
 import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
 import {WELL_WATER_MAX} from '../data/farmCatalog';
@@ -7017,10 +7018,11 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
       }
     };
 
+    // iPhone/iPad (Safari) không hỗ trợ Fullscreen API đúng cách → bỏ qua, chỉ tự toàn màn hình trên Android.
     const shouldAutoFullscreen =
       typeof navigator !== 'undefined' &&
-      (/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
-        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+      !isIOSLike() &&
+      /Android|Mobile/i.test(navigator.userAgent);
 
     let fullscreenUnavailable = false;
     const tryEnterBrowserFullscreen = () => {

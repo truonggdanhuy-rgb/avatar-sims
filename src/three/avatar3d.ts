@@ -34,7 +34,8 @@ const HAND_POSES: Record<HoldPose, {armX: number; armZ: number; elbowX: number; 
   carry_lantern: {armX: -0.78, armZ: 0.38, elbowX: -0.68, elbowZ: 0.1},
   carry_front: {armX: -0.42, armZ: 0.44, elbowX: -0.98, elbowZ: 0.08},
   carry_bag: {armX: -0.06, armZ: 0.52, elbowX: -0.14, elbowZ: 0.06},
-  carry_net: {armX: -1.16, armZ: 0.24, elbowX: -1.24, elbowZ: -0.18},
+  // Hạ tay xuống gần vai để đầu vợt không che mặt nhân vật (chỉ ảnh hưởng hình dáng, không đổi vùng bắt bọ)
+  carry_net: {armX: -0.82, armZ: 0.24, elbowX: -1.08, elbowZ: -0.18},
   carry_camera: {armX: -0.84, armZ: 0.08, elbowX: -0.94, elbowZ: -0.44},
   carry_doll: {armX: -0.72, armZ: 0.17, elbowX: -0.72, elbowZ: -0.42},
 };
@@ -1557,62 +1558,115 @@ function getMidAutumnCloudTexture(): THREE.CanvasTexture | null {
 
 function getMidAutumnGirlSkirtTexture(): THREE.CanvasTexture | null {
   if (typeof document === 'undefined') return null;
-  const key = 'midautumn_girl_skirt_wave';
+  const key = 'midautumn_girl_skirt_v2';
   const cached = _varsityPatchCache.get(key);
   if (cached) return cached;
 
-  const size = 256;
+  const size = 512;
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
 
-  ctx.fillStyle = '#FFFDF9';
+  const GOLD = '#F2C14E';
+  const scallopN = 16; // khớp scallopCount của hình học váy
+  const w = size / scallopN;
+
+  // Nền lụa trắng kem, ửng hồng nhẹ dần về gấu
+  const bg = ctx.createLinearGradient(0, 0, 0, size);
+  bg.addColorStop(0, '#FFFDF8');
+  bg.addColorStop(0.55, '#FFF6EE');
+  bg.addColorStop(1, '#FFEDE6');
+  ctx.fillStyle = bg;
   ctx.fillRect(0, 0, size, size);
 
-  // Bold crimson lower scalloped hem band around full skirt
-  ctx.fillStyle = '#D92626';
-  ctx.beginPath();
-  ctx.moveTo(0, size * 0.62);
-  for (let x = 0; x <= size; x += 32) {
-    ctx.quadraticCurveTo(x + 16, size * 0.54, x + 32, size * 0.62);
+  // Hoạ tiết nhỏ: sao 4 cánh vàng rải đều (chia hết 512 nên khớp liền mạch)
+  const sparkle = (cx: number, cy: number, r: number) => {
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - r);
+    ctx.quadraticCurveTo(cx, cy, cx + r, cy);
+    ctx.quadraticCurveTo(cx, cy, cx, cy + r);
+    ctx.quadraticCurveTo(cx, cy, cx - r, cy);
+    ctx.quadraticCurveTo(cx, cy, cx, cy - r);
+    ctx.closePath();
+    ctx.fill();
+  };
+  ctx.fillStyle = GOLD;
+  for (let row = 0; row < 3; row++) {
+    const y = size * (0.13 + row * 0.13);
+    for (let col = 0; col < 16; col++) {
+      const x = (col + (row % 2 ? 0.5 : 0)) * w;
+      sparkle(x, y, row === 1 ? 6 : 8);
+    }
   }
+
+  // Trăng khuyết vàng (Trung Thu) ở 4 hướng, chính giữa mặt trước váy
+  [0, 0.25, 0.5, 0.75, 1].forEach((u) => {
+    const mx = u * size;
+    const my = size * 0.5;
+    ctx.fillStyle = GOLD;
+    ctx.beginPath();
+    ctx.arc(mx, my, 15, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#FFF6EE';
+    ctx.beginPath();
+    ctx.arc(mx + 7, my - 4, 13, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // Dải gấu đỏ viền vỏ sò (scallop) với viền vàng
+  const bandTop = size * 0.6;
+  const scallopPath = () => {
+    ctx.beginPath();
+    ctx.moveTo(0, bandTop);
+    for (let x = 0; x < size; x += w) {
+      ctx.quadraticCurveTo(x + w / 2, bandTop + 22, x + w, bandTop);
+    }
+  };
+  const redGrad = ctx.createLinearGradient(0, bandTop, 0, size);
+  redGrad.addColorStop(0, '#E8363B');
+  redGrad.addColorStop(1, '#C91F27');
+  scallopPath();
   ctx.lineTo(size, size);
   ctx.lineTo(0, size);
   ctx.closePath();
+  ctx.fillStyle = redGrad;
   ctx.fill();
 
-  // Golden edge trim & traditional white sea-wave motif on front panel center (around u = 0 & 1 / 0.5)
-  ctx.strokeStyle = '#F7CA48';
-  ctx.lineWidth = 4;
-  ctx.beginPath();
-  ctx.moveTo(0, size - 3);
-  ctx.lineTo(size, size - 3);
-  ctx.stroke();
-
-  const drawWavePatch = (centerX: number) => {
-    ctx.save();
-    ctx.fillStyle = '#FFFFFF';
-    ctx.strokeStyle = '#D92626';
-    ctx.lineWidth = 2.4;
-    for (let r = 0; r < 3; r++) {
-      const cy = size * 0.72 + r * 24;
-      for (let c = -1; c <= 1; c++) {
-        const cx = centerX + c * 28 + (r % 2) * 14;
-        for (let k = 3; k >= 1; k--) {
-          ctx.beginPath();
-          ctx.arc(cx, cy, k * 6.5, Math.PI, 0);
-          ctx.fill();
-          ctx.stroke();
-        }
+  // Sóng biển vàng (seigaiha) phủ đều quanh gấu
+  ctx.save();
+  scallopPath();
+  ctx.lineTo(size, size);
+  ctx.lineTo(0, size);
+  ctx.closePath();
+  ctx.clip();
+  const rowGap = 13;
+  for (let r = 0; r < 12; r++) {
+    const cy = bandTop + 34 + r * rowGap;
+    for (let c = -1; c <= scallopN; c++) {
+      const cx = c * w + (r % 2 ? w / 2 : 0) + w / 2;
+      for (let k = 3; k >= 1; k--) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, k * 5.4, Math.PI, 0);
+        ctx.fillStyle = k % 2 ? '#D52A31' : '#E8454A';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(246,208,96,0.95)';
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
       }
     }
-    ctx.restore();
-  };
-  // Center front of UV cylinder (theta=0 is u=0 / u=1!)
-  drawWavePatch(0);
-  drawWavePatch(size);
+  }
+  ctx.restore();
+
+  // Viền vàng theo mép vỏ sò + 2 đường chỉ vàng sát gấu
+  scallopPath();
+  ctx.strokeStyle = GOLD;
+  ctx.lineWidth = 4;
+  ctx.stroke();
+  ctx.fillStyle = GOLD;
+  ctx.fillRect(0, size - 5, size, 5);
+  ctx.fillRect(0, size - 16, size, 2.5);
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -5556,12 +5610,6 @@ export function buildAvatarRig(
       ),
       redSilkMat,
     );
-    const capeGoldRim = new THREE.Mesh(
-      new THREE.TorusGeometry(0.232, 0.0085, 8, 28),
-      goldTrimMat,
-    );
-    capeGoldRim.rotation.x = Math.PI / 2;
-    capeGoldRim.position.set(0, 0.045, 0);
 
     // Standing red mandarin collar + jade-gold knot button + red tassel
     const neckBand = new THREE.Mesh(
@@ -5576,17 +5624,95 @@ export function buildAvatarRig(
     const tassel = new THREE.Mesh(new THREE.ConeGeometry(0.014, 0.075, 8), redSilkMat);
     tassel.position.set(0, 0.055, 0.198);
 
-    // Vertical crimson front trim bands framing the white dress front
+    // Vòng cánh hoa đỏ viền vàng quanh áo choàng (thay cho mép tròn trơn)
+    const petalGeo = new THREE.SphereGeometry(0.055, 12, 8);
+    const petalCount = 14;
+    for (let i = 0; i < petalCount; i++) {
+      const ang = (i / petalCount) * Math.PI * 2;
+      const gold = new THREE.Mesh(petalGeo, goldTrimMat);
+      gold.scale.set(1.0, 0.64, 0.3);
+      gold.position.set(Math.sin(ang) * 0.2205, 0.034, Math.cos(ang) * 0.2205);
+      gold.rotation.y = ang;
+      const petal = new THREE.Mesh(petalGeo, redSilkMat);
+      petal.scale.set(0.93, 0.58, 0.3);
+      petal.position.set(Math.sin(ang) * 0.224, 0.04, Math.cos(ang) * 0.224);
+      petal.rotation.y = ang;
+      torsoGroup.add(gold, petal);
+    }
+
+    // Viền vàng trên cổ đứng
+    const neckGoldRim = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.0052, 6, 24), goldTrimMat);
+    neckGoldRim.rotation.x = Math.PI / 2;
+    neckGoldRim.position.set(0, 0.223, 0);
+    torsoGroup.add(neckGoldRim);
+
+    // Hai dải đỏ dọc thân áo (ngắn lại để chừa chỗ cho đai lưng) + chỉ vàng bên cạnh
     [-1, 1].forEach((s) => {
       const strip = new THREE.Mesh(
-        new RoundedBoxGeometry(0.015, 0.24, 0.012, 2, 0.004),
+        new RoundedBoxGeometry(0.015, 0.17, 0.012, 2, 0.004),
         redSilkMat,
       );
-      strip.position.set(s * 0.058, -0.06, 0.186);
+      strip.position.set(s * 0.058, 0.025, 0.186);
       strip.rotation.y = s * 0.18;
-      torsoGroup.add(strip);
+      const stripGold = new THREE.Mesh(
+        new RoundedBoxGeometry(0.004, 0.17, 0.013, 2, 0.0015),
+        goldTrimMat,
+      );
+      stripGold.position.set(s * 0.0715, 0.025, 0.1865);
+      stripGold.rotation.y = s * 0.18;
+      torsoGroup.add(strip, stripGold);
     });
-    torsoGroup.add(capelet, capeGoldRim, neckBand, jadeOrb, goldClasp, tassel);
+
+    // Hai nút khuyết vàng nhỏ dưới nút ngọc
+    [-0.02, -0.065].forEach((by, bi) => {
+      const frog = new THREE.Mesh(new THREE.SphereGeometry(0.012, 10, 8), goldTrimMat);
+      frog.scale.set(1, 1, 0.6);
+      frog.position.set(0, by, bi === 0 ? 0.188 : 0.176);
+      torsoGroup.add(frog);
+    });
+
+    // Đai lưng lụa đỏ viền vàng, khoá vàng phía trước, nơ lớn phía sau
+    const sashY = -0.118;
+    const sash = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.02, 10, 32), redSilkMat);
+    sash.rotation.x = Math.PI / 2;
+    sash.position.set(0, sashY, 0);
+    sash.scale.set(1, 1, 1.45);
+    torsoGroup.add(sash);
+    [-1, 1].forEach((s) => {
+      const sashEdge = new THREE.Mesh(
+        new THREE.TorusGeometry(0.1705, 0.0036, 6, 32),
+        goldTrimMat,
+      );
+      sashEdge.rotation.x = Math.PI / 2;
+      sashEdge.position.set(0, sashY + s * 0.0195, 0);
+      sashEdge.scale.set(1, 1, 1.45);
+      torsoGroup.add(sashEdge);
+    });
+    const sashBuckle = new THREE.Mesh(
+      new RoundedBoxGeometry(0.046, 0.038, 0.014, 2, 0.006),
+      goldTrimMat,
+    );
+    sashBuckle.position.set(0, sashY, 0.176);
+    const sashJade = new THREE.Mesh(new THREE.SphereGeometry(0.0095, 8, 6), jadeGemMat);
+    sashJade.position.set(0, sashY, 0.185);
+    torsoGroup.add(sashBuckle, sashJade);
+
+    const bowKnot = new THREE.Mesh(new THREE.SphereGeometry(0.02, 10, 8), redSilkMat);
+    bowKnot.scale.set(1, 1, 0.8);
+    bowKnot.position.set(0, sashY, -0.2);
+    torsoGroup.add(bowKnot);
+    [-1, 1].forEach((s) => {
+      const loop = new THREE.Mesh(new THREE.SphereGeometry(0.04, 12, 8), redSilkMat);
+      loop.scale.set(1.15, 0.8, 0.42);
+      loop.position.set(s * 0.05, sashY + 0.004, -0.206);
+      loop.rotation.z = s * 0.22;
+      const tail = new THREE.Mesh(new RoundedBoxGeometry(0.026, 0.1, 0.008, 2, 0.003), redSilkMat);
+      tail.position.set(s * 0.03, sashY - 0.06, -0.202);
+      tail.rotation.z = s * 0.18;
+      torsoGroup.add(loop, tail);
+    });
+
+    torsoGroup.add(capelet, neckBand, jadeOrb, goldClasp, tassel);
   } else if (config.top === 'midautumn_boy_top') {
     const blackCollarMat = clayMat('#1B1A20', 0.62);
     const goldTrimMat = clayMat('#F6C948', 0.3, 0.25);
@@ -6050,6 +6176,8 @@ export function buildAvatarRig(
       gatherCount: 10,
       gatherAmp: 0.011,
       swayAmp: 0.006,
+      scallopCount: 16,
+      scallopAmp: 0.013,
     });
     const offsetY = -0.125;
     const girlMesh = new THREE.Mesh(girlGeo, girlSkirtMat);
@@ -7775,8 +7903,8 @@ export function buildAvatarRig(
       handAnchor.add(rodGroup);
     } else if (equippedTool === 'wooden_net' || equippedTool === 'tennis_net') {
       const netGroup = new THREE.Group();
-      // Rest pole comfortably backward & slightly outward over right shoulder
-      netGroup.rotation.x = -0.82;
+      // Rest pole comfortably backward & slightly outward over right shoulder (ngả ra sau nhiều hơn để đầu vợt thấp hơn)
+      netGroup.rotation.x = -0.98;
       netGroup.rotation.z = -0.22;
 
       if (equippedTool === 'tennis_net') {

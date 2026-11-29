@@ -572,13 +572,26 @@ export const GarmentPreview: React.FC<GarmentPreviewProps> = ({
           );
         }
         if (style === 'midautumn_girl_top') {
+          const waveArcs = [24, 28.5, 33, 37.5, 42, 46.5, 51].map((x) => `M${x} 62 q2.25 -3.2 4.5 0`).join(' ');
           return (
             <g>
-              <path d="M25 22 L12 37 L18 43 L26 33 L21 63 H59 L54 33 L62 43 L68 37 L55 22 Z" fill={col} stroke={outline} strokeWidth="2.2" strokeLinejoin="round" />
-              <path d="M25 22 C28 31, 52 31, 55 22 Z" fill="#DA2A2E" stroke="#F4C542" strokeWidth="1.6" />
-              <path d="M24 52 Q32 48 40 53 Q48 48 56 52 L59 63 H21 Z" fill="#DA2A2E" stroke="#F4C542" strokeWidth="1.4" />
-              <circle cx="40" cy="30" r="2.5" fill="#46B966" stroke={outline} strokeWidth="1.1" />
-              <line x1="40" y1="32.5" x2="40" y2="41" stroke="#DA2A2E" strokeWidth="2.6" strokeLinecap="round" />
+              {/* Thân & tay áo lụa trắng kem */}
+              <path d="M25 22 L12 37 L18 43 L26 33 L21 63 H59 L54 33 L62 43 L68 37 L55 22 Z" fill="#FFFDF9" stroke={outline} strokeWidth="2.2" strokeLinejoin="round" />
+              {/* Cổ tay đỏ viền vàng */}
+              <path d="M13.2 38.4 L18.6 43.6 M66.8 38.4 L61.4 43.6" stroke="#DA2A2E" strokeWidth="4" strokeLinecap="round" />
+              <path d="M12.2 37.2 L17.6 42.4 M67.8 37.2 L62.4 42.4" stroke="#F4C542" strokeWidth="1" strokeLinecap="round" />
+              {/* Áo choàng đỏ viền cánh hoa vàng */}
+              <path d="M23 28.5 Q26.5 36 30 30 Q33.5 37 37 31 Q40 37.5 43 31 Q46.5 37 50 30 Q53.5 36 57 28.5 L55 22 L25 22 Z" fill="#DA2A2E" stroke="#F4C542" strokeWidth="1.5" strokeLinejoin="round" />
+              <path d="M34 22 Q40 27 46 22" stroke="#F4C542" strokeWidth="1.4" fill="none" strokeLinecap="round" />
+              {/* Nút ngọc & tua rua */}
+              <circle cx="40" cy="31.5" r="2.3" fill="#46B966" stroke={outline} strokeWidth="1" />
+              <line x1="40" y1="34" x2="40" y2="41" stroke="#DA2A2E" strokeWidth="2.4" strokeLinecap="round" />
+              {/* Đai lưng đỏ, khoá vàng */}
+              <rect x="25.6" y="45" width="28.8" height="4.6" rx="1.6" fill="#DA2A2E" stroke="#F4C542" strokeWidth="1" />
+              <rect x="37.3" y="44.4" width="5.4" height="5.8" rx="1.2" fill="#F4C542" stroke={outline} strokeWidth="0.7" />
+              {/* Gấu váy đỏ vỏ sò, sóng vàng */}
+              <path d="M22.5 55.5 Q26 60.5 29.5 55.5 Q33 60.5 36.5 55.5 Q40 60.5 43.5 55.5 Q47 60.5 50.5 55.5 Q54 60.5 57.5 55.5 L59 63 H21 Z" fill="#DA2A2E" stroke="#F4C542" strokeWidth="1.2" strokeLinejoin="round" />
+              <path d={waveArcs} stroke="#F4C542" strokeWidth="0.9" fill="none" strokeLinecap="round" />
             </g>
           );
         }
@@ -1061,6 +1074,7 @@ export const GarmentPreview: React.FC<GarmentPreviewProps> = ({
         const isPout = expr === 'bunny_pout' || eyeStyle === 'bunny_pout';
         const isLove = expr === 'bunny_love' || eyeStyle === 'bunny_love';
         const isConfident = expr === 'bunny_confident' || eyeStyle === 'bunny_confident';
+        const isBubble = expr === 'bunny_bubble';
 
         return (
           <g>
@@ -1153,6 +1167,12 @@ export const GarmentPreview: React.FC<GarmentPreviewProps> = ({
                 <path d="M36 58 Q40 54.5 44 58" stroke="#241C24" strokeWidth="2" strokeLinecap="round" fill="none" />
                 <circle cx="24" cy="49" r="1.8" fill="#7CC8FF" />
                 <circle cx="56" cy="49" r="1.8" fill="#7CC8FF" />
+              </g>
+            ) : isBubble ? (
+              <g>
+                <ellipse cx="40" cy="57" rx="2" ry="2.3" fill="#9E5664" />
+                <circle cx="40" cy="60" r="7.5" fill="#FF9DC6" fillOpacity="0.88" stroke="#FF5FA2" strokeWidth="1.1" />
+                <ellipse cx="37.4" cy="57.4" rx="2.2" ry="1.2" fill="#FFFFFF" fillOpacity="0.85" transform="rotate(-30 37.4 57.4)" />
               </g>
             ) : isSleepy ? (
               <ellipse cx="40" cy="57" rx="2" ry="2.4" fill="#9E5664" />

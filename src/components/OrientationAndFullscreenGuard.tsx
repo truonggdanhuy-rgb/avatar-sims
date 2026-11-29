@@ -1,5 +1,6 @@
 import React, {useEffect, useState} from 'react';
 import {Maximize2, RotateCw, Smartphone} from 'lucide-react';
+import {isIOSLike, isStandaloneDisplay} from '../utils/platform';
 
 function detectNonDesktopTouchDevice(): boolean {
   if (typeof window === 'undefined' || typeof navigator === 'undefined') return false;
@@ -15,6 +16,8 @@ function detectNonDesktopTouchDevice(): boolean {
 
 async function enterFullscreenAndLandscape(): Promise<void> {
   if (typeof document === 'undefined') return;
+  // iPhone/iPad: Fullscreen API làm Safari tự thoát khi vuốt + hiện cảnh báo bàn phím giả → không dùng.
+  if (isIOSLike()) return;
   const docEl = document.documentElement as HTMLElement & {
     webkitRequestFullscreen?: () => Promise<void> | void;
   };
@@ -55,6 +58,8 @@ export const OrientationAndFullscreenGuard: React.FC = () => {
     return window.innerWidth < window.innerHeight;
   });
   const [isNonDesktop] = useState<boolean>(() => detectNonDesktopTouchDevice());
+  const [isIOS] = useState<boolean>(() => isIOSLike());
+  const [isStandalone] = useState<boolean>(() => isStandaloneDisplay());
 
   useEffect(() => {
     const updateOrientation = () => {
@@ -71,7 +76,7 @@ export const OrientationAndFullscreenGuard: React.FC = () => {
 
   // Auto-enter fullscreen on touch for all non-PC devices (phones / tablets)
   useEffect(() => {
-    if (!isNonDesktop) return;
+    if (!isNonDesktop || isIOS) return;
     let lastAttemptAt = 0;
 
     const handleFirstOrSubseqTouch = () => {
@@ -93,6 +98,46 @@ export const OrientationAndFullscreenGuard: React.FC = () => {
     return () => {
       document.removeEventListener('pointerdown', handleFirstOrSubseqTouch, {capture: true});
       document.removeEventListener('touchend', handleFirstOrSubseqTouch, {capture: true});
+    };
+  }, [isNonDesktop, isIOS]);
+
+  // Chặn trình duyệt chiếm cú vuốt (kéo-làm-mới, co giãn trang, bật/tắt thanh địa chỉ) trên điện thoại/máy tính bảng.
+  // Vẫn cho cuộn bình thường bên trong các bảng/menu có thanh cuộn.
+  useEffect(() => {
+    if (!isNonDesktop) return;
+    const isEditable = (el: Element | null) =>
+      Boolean(el && el.closest('input, textarea, select, [contenteditable="true"]'));
+    const isScrollable = (start: Element | null): boolean => {
+      let el: Element | null = start;
+      while (el && el !== document.body && el !== document.documentElement) {
+        const st = window.getComputedStyle(el);
+        const canY =
+          (st.overflowY === 'auto' || st.overflowY === 'scroll') && el.scrollHeight > el.clientHeight + 1;
+        const canX =
+          (st.overflowX === 'auto' || st.overflowX === 'scroll') && el.scrollWidth > el.clientWidth + 1;
+        if (canY || canX) return true;
+        el = el.parentElement;
+      }
+      return false;
+    };
+    let blockMove = true;
+    const onTouchStart = (e: TouchEvent) => {
+      const target = e.target instanceof Element ? e.target : null;
+      blockMove = !isEditable(target) && !isScrollable(target);
+    };
+    const onTouchMove = (e: TouchEvent) => {
+      if (blockMove || e.touches.length > 1) e.preventDefault();
+    };
+    const onGesture = (e: Event) => e.preventDefault();
+    document.addEventListener('touchstart', onTouchStart, {passive: true});
+    document.addEventListener('touchmove', onTouchMove, {passive: false});
+    document.addEventListener('gesturestart', onGesture);
+    document.addEventListener('gesturechange', onGesture);
+    return () => {
+      document.removeEventListener('touchstart', onTouchStart);
+      document.removeEventListener('touchmove', onTouchMove);
+      document.removeEventListener('gesturestart', onGesture);
+      document.removeEventListener('gesturechange', onGesture);
     };
   }, [isNonDesktop]);
 
@@ -122,7 +167,14 @@ export const OrientationAndFullscreenGuard: React.FC = () => {
           </p>
         </div>
 
-        {isNonDesktop && (
+        {isNonDesktop && isIOS && !isStandalone && (
+          <p className="mx-auto max-w-xs rounded-2xl bg-white/10 px-4 py-3 text-xs font-semibold leading-relaxed text-sky-100">
+            Muốn chơi toàn màn hình trên iPhone/iPad: bấm nút <span className="font-bold text-amber-300">Chia sẻ</span> của Safari
+            → <span className="font-bold text-amber-300">Thêm vào Màn hình chính</span>, rồi mở game từ biểu tượng mới.
+          </p>
+        )}
+
+        {isNonDesktop && !isIOS && (
           <button
             type="button"
             onClick={() => {

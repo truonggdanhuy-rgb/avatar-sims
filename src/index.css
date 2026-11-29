@@ -17,7 +17,15 @@
     overflow: hidden;
     font-family: var(--font-body);
     -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
     touch-action: manipulation;
+    overscroll-behavior: none;
+  }
+
+  /* Khoá trang tại chỗ để vuốt trong game không kéo giãn/cuộn cả trang Safari */
+  body {
+    position: fixed;
+    inset: 0;
   }
 }
 

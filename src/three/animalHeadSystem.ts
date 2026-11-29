@@ -553,7 +553,8 @@ function buildBunnyHead(
     poutArc.position.set(0, mouthY - 0.008, mouthZ + 0.012);
     poutArc.rotation.z = 0.22;
     root.add(poutArc);
-  } else if (expr === 'bunny_sleepy') {
+  } else if (expr === 'bunny_sleepy' || expr === 'bunny_bubble') {
+    // bunny_bubble: miệng chúm nhỏ để thổi bong bóng (bong bóng do faceFx vẽ)
     const oMouth = new THREE.Mesh(
       new THREE.SphereGeometry(0.014, 12, 10),
       clayMat('#C6657A', 0.5),

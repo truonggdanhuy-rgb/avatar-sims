@@ -1107,8 +1107,22 @@ export const SHOP_ITEMS: ShopItem[] = [
       blush: false,
     },
   },
+  {
+    id: 'face_bunny_bubble',
+    category: 'face',
+    species: 'bunny',
+    name: 'Thỏ Xinh Thổi Bong Bóng Singum',
+    price: 105,
+    patch: {
+      species: 'bunny',
+      eyeStyle: 'bunny_default',
+      eyeColor: '#7E49B3',
+      expression: 'bunny_bubble',
+      blush: true,
+    },
+  },
 
-  // --- 7 Biểu Cảm Cáo Đỏ (Nam) ---
+  // --- Biểu Cảm Cáo Đỏ (Nam) ---
   {
     id: 'face_fox_default',
     category: 'face',
@@ -2355,6 +2369,7 @@ const EXPR_SWAP_MAP: Record<ExpressionStyle, ExpressionStyle> = {
   bunny_sleepy: 'fox_sleepy',
   bunny_love: 'fox_love',
   bunny_confident: 'fox_cool',
+  bunny_bubble: 'fox_cool',
   fox_smirk: 'bunny_sweet',
   fox_sparkle: 'bunny_sparkle',
   fox_wink: 'bunny_wink',
@@ -2589,6 +2604,7 @@ const VALID_BUNNY_EXPRS = new Set<ExpressionStyle>([
   'bunny_sleepy',
   'bunny_love',
   'bunny_confident',
+  'bunny_bubble',
 ]);
 const VALID_FOX_EXPRS = new Set<ExpressionStyle>([
   'fox_smirk',
@@ -2730,7 +2746,9 @@ export function normalizeLoadedAvatar(rawInput: unknown): AvatarConfig {
     expression = isFox ? 'fox_sleepy' : 'bunny_sleepy';
   } else if (rawExpr === 'kiss' || rawExpr === 'cat_w') {
     expression = isFox ? 'fox_love' : 'bunny_love';
-  } else if (rawExpr === 'bubblegum' || rawExpr === 'confident' || rawExpr === 'smug') {
+  } else if (rawExpr === 'bubblegum') {
+    expression = isFox ? 'fox_cool' : 'bunny_bubble';
+  } else if (rawExpr === 'confident' || rawExpr === 'smug') {
     expression = isFox ? 'fox_cool' : 'bunny_confident';
   } else {
     expression = starterBase.expression;
