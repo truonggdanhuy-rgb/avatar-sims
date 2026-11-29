@@ -13,6 +13,7 @@ import {isDollHandheld} from '../data/hddollCatalog';
 import {createFaceFx, type FaceFx} from './faceFx';
 import {
   BROOM_ARM_REACH,
+  BROOM_ARM_SCALE,
   BROOM_GRIP_X,
   BROOM_GRIP_Z,
   BROOM_LEAN_IDLE,
@@ -59,9 +60,10 @@ function solveArmToPoint(
   elbow: THREE.Group,
   target: THREE.Vector3,
   side: -1 | 1,
+  armScale = 1,
 ): void {
-  const L1 = ARM_UPPER_LEN;
-  const L2 = ARM_FORE_LEN;
+  const L1 = ARM_UPPER_LEN * armScale;
+  const L2 = ARM_FORE_LEN * armScale;
   _ikDir.copy(target).sub(shoulder.position);
   const dist = THREE.MathUtils.clamp(_ikDir.length(), 0.06, L1 + L2 - 0.003);
   _ikDir.normalize();
@@ -9911,6 +9913,10 @@ export function updateAvatarRigAnimation(
     rig.rightWing.rotation.z = wingLift;
   }
 
+  // Mỗi khung hình trả tay về cỡ chuẩn (riêng tư thế ngồi chổi sẽ kéo dài tay ra để với tới cán)
+  rig.leftArm.scale.setScalar(1);
+  rig.rightArm.scale.setScalar(1);
+
   if (pose !== 'sit' && pose !== 'bath' && !isBikePose) {
     rig.leftLeg.position.z = 0;
     rig.rightLeg.position.z = 0;
@@ -10666,19 +10672,21 @@ export function updateAvatarRigAnimation(
     ([-1, 1] as const).forEach((side) => {
       const shoulder = side === -1 ? rig.leftArm : rig.rightArm;
       const elbow = side === -1 ? rig.leftElbow : rig.rightElbow;
+      shoulder.scale.setScalar(BROOM_ARM_SCALE);
       // Vị trí vai trong hệ gốc mount (sau khi khom người)
       _broomShoulder.copy(shoulder.position).applyQuaternion(_broomQuatFwd).add(rig.bodyPivot.position);
       // Điểm nắm: trên mặt cán chổi, đủ XA phía trước bụng để tay thò ra ngoài thân (không chìm vào áo)
       broomLocalToRoot(st, side * BROOM_GRIP_X, BROOM_STICK_R + 0.01, 0, _broomGrip);
+      const reachNow = BROOM_ARM_REACH * BROOM_ARM_SCALE;
       const gdx = _broomGrip.x - _broomShoulder.x;
       const gdy = _broomGrip.y - _broomShoulder.y;
       const gdz = Math.sqrt(
-        Math.max(0.0025, BROOM_ARM_REACH * BROOM_ARM_REACH - gdx * gdx - gdy * gdy),
+        Math.max(0.0025, reachNow * reachNow - gdx * gdx - gdy * gdy),
       );
-      const gripZ = THREE.MathUtils.clamp(_broomShoulder.z + gdz, BROOM_GRIP_Z - 0.1, BROOM_GRIP_Z + 0.2);
+      const gripZ = THREE.MathUtils.clamp(_broomShoulder.z + gdz, BROOM_GRIP_Z - 0.12, BROOM_GRIP_Z + 0.16);
       broomLocalToRoot(st, side * BROOM_GRIP_X, BROOM_STICK_R + 0.01, gripZ, _broomGrip);
       _broomGrip.sub(rig.bodyPivot.position).applyQuaternion(_broomQuat);
-      if (elbow) solveArmToPoint(shoulder, elbow, _broomGrip, side);
+      if (elbow) solveArmToPoint(shoulder, elbow, _broomGrip, side, BROOM_ARM_SCALE);
     });
 
     // 4) Hai chân vắt hai bên cán, đầu gối gập, bàn chân đung đưa nhẹ

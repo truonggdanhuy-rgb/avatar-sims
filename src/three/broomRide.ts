@@ -12,12 +12,14 @@ export const BROOM_STICK_R = 0.034;
 /** Vị trí ngồi (tâm hông) dọc theo cán chổi (trục +Z hướng về phía trước). */
 export const BROOM_SEAT_Z = -0.08;
 /** Hông nằm cao hơn trục cán bao nhiêu. */
-export const BROOM_SEAT_LIFT = -0.07;
+export const BROOM_SEAT_LIFT = -0.1;
 /** Điểm hai bàn tay nắm trên cán chổi (+Z = phía trước người ngồi). */
-export const BROOM_GRIP_Z = 0.3;
-export const BROOM_GRIP_X = 0.075;
+export const BROOM_GRIP_Z = 0.42;
+export const BROOM_GRIP_X = 0.085;
 /** Khoảng cách vai -> bàn tay mong muốn (tay dài tối đa ~0.31 nên 0.27 = tay hơi gập, đưa ra trước bụng). */
 export const BROOM_ARM_REACH = 0.27;
+/** Khi ngồi chổi, tay được kéo dài ra ×1.3 để vươn hẳn ra trước bụng nắm cán (tay gốc quá ngắn so với thân). */
+export const BROOM_ARM_SCALE = 1.3;
 /** Độ khom người (rad) khi bay / khi lơ lửng. */
 export const BROOM_LEAN_MOVING = 0.6;
 export const BROOM_LEAN_IDLE = 0.5;
