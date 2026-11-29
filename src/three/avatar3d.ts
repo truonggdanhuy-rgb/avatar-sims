@@ -10691,11 +10691,15 @@ export function updateAvatarRigAnimation(
 
     // 4) Hai chân vắt hai bên cán, đầu gối gập, bàn chân đung đưa nhẹ
     const legBob = Math.sin(elapsed * 2.5 + 0.6) * 0.05;
-    const thigh = isMoving ? -0.4 : -0.52;
-    rig.leftLeg.rotation.set(thigh + legBob, 0, -0.1);
-    rig.rightLeg.rotation.set(thigh - legBob, 0, 0.1);
-    if (rig.leftKnee) rig.leftKnee.rotation.x = (isMoving ? 0.82 : 0.96) - legBob * 0.6;
-    if (rig.rightKnee) rig.rightKnee.rotation.x = (isMoving ? 0.78 : 0.92) + legBob * 0.6;
+    // Chân là con của bodyPivot nên đã bị xoay theo độ khom (lean). Phải bù lại: đùi ĐƯA RA TRƯỚC
+    // (tuyệt đối ≈ 55° so với phương thẳng đứng), hai bên cán chổi; cẳng chân gập xuống buông nhẹ ra sau.
+    const thighAbs = isMoving ? 0.95 : 1.05; // đùi hướng ra trước bao nhiêu rad
+    const thigh = -(lean + thighAbs);
+    const kneeBend = isMoving ? 1.4 : 1.5;
+    rig.leftLeg.rotation.set(thigh + legBob, 0, -0.14);
+    rig.rightLeg.rotation.set(thigh - legBob, 0, 0.14);
+    if (rig.leftKnee) rig.leftKnee.rotation.x = kneeBend - legBob * 0.8;
+    if (rig.rightKnee) rig.rightKnee.rotation.x = kneeBend + legBob * 0.8;
 
     // 5) Váy / vạt áo dài: giữ buông thẳng theo trọng lực, bay nhẹ phía sau
     if (rig.skirtPivot) {
