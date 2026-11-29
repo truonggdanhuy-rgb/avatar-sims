@@ -52,6 +52,46 @@ export function WoodenNetIcon({className = 'w-8 h-8'}: {className?: string}) {
   );
 }
 
+/** Icon Vợt Tennis (Bậc A: tay cầm xanh dương + dải ruy-băng cam, khung trắng xanh da trời có vương miện vàng & ngôi sao vàng chanh giữa lưới) */
+export function TennisNetIcon({className = 'w-8 h-8'}: {className?: string}) {
+  return (
+    <svg viewBox="0 0 48 48" fill="none" className={className}>
+      {/* Ribbon tails at bottom-left grip */}
+      <path d="M8.5 39.5 L4 42.5 M9.5 40.5 L6.5 45" stroke="#F59E0B" strokeWidth="2" strokeLinecap="round" />
+      {/* Blue grip */}
+      <path d="M9 39 L18 30" stroke="#3663C9" strokeWidth="5.2" strokeLinecap="round" />
+      {/* Orange ribbon band around grip base */}
+      <path d="M9.5 36.5 L11.5 38.5" stroke="#FF8B2E" strokeWidth="3.4" strokeLinecap="round" />
+      {/* White Y-throat */}
+      <path d="M17.5 30.5 L20.5 22 M17.5 30.5 L26 27.5" stroke="#E2E8F0" strokeWidth="2.6" strokeLinecap="round" />
+      <path d="M17.5 30.5 L20.5 22 M17.5 30.5 L26 27.5" stroke="#FFFFFF" strokeWidth="1.8" strokeLinecap="round" />
+      {/* Tennis racket oval head & strings */}
+      <g transform="rotate(42 30 18)">
+        {/* Strings */}
+        <path
+          d="M22.5 14 H37.5 M21.5 18 H38.5 M22.5 22 H37.5 M25.5 10 V26 M30 9.5 V26.5 M34.5 10 V26"
+          stroke="#CBD5E1"
+          strokeWidth="1.05"
+          strokeLinecap="round"
+        />
+        {/* Blue outer rim + crisp white inner rim */}
+        <ellipse cx="30" cy="18" rx="9" ry="11.2" stroke="#38A3F1" strokeWidth="3.6" />
+        <ellipse cx="30" cy="18" rx="7.8" ry="10" stroke="#FFFFFF" strokeWidth="1.6" />
+        {/* Top yellow crown accent */}
+        <path d="M27.2 6.8 L28.2 3.8 L30 5.6 L31.8 3.8 L32.8 6.8 Z" fill="#FDE047" stroke="#D97706" strokeWidth="0.9" strokeLinejoin="round" />
+        {/* Center bright lime-yellow star */}
+        <path
+          d="M30 12.8 L31.5 16.1 L35 16.6 L32.4 19 L33.1 22.5 L30 20.8 L26.9 22.5 L27.6 19 L25 16.6 L28.5 16.1 Z"
+          fill="#E5F63B"
+          stroke="#FFFFFF"
+          strokeWidth="1"
+          strokeLinejoin="round"
+        />
+      </g>
+    </svg>
+  );
+}
+
 /** Icon Sổ Sinh Vật (Cá + Bướm kết hợp) */
 export function CreatureBookIcon({className = 'w-7 h-7'}: {className?: string}) {
   return (

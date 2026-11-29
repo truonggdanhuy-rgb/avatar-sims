@@ -1,5 +1,27 @@
 import React from 'react';
-import {BoatId, FishSpeciesId} from '../types/game';
+import {BoatId, FishSpeciesId, ToolRank} from '../types/game';
+
+export function ToolRankBadge({
+  rank,
+  className = '',
+}: {
+  rank: ToolRank;
+  className?: string;
+}) {
+  const palette =
+    rank === 'S'
+      ? 'bg-gradient-to-r from-[#D92626] via-[#F26A1B] to-[#F7B529] text-white border-[#FFE28A] shadow-xs'
+      : rank === 'A'
+        ? 'bg-[#EAF4FF] text-[#2262A8] border-[#9EC8F5]'
+        : 'bg-[#F3ECE0] text-[#7D6346] border-[#D9C7A9]';
+  return (
+    <span
+      className={`inline-flex items-center px-2 py-0.5 rounded-full border text-[10px] font-black tracking-wide shrink-0 ${palette} ${className}`}
+    >
+      Bậc {rank}
+    </span>
+  );
+}
 
 /**
  * Combined icon showing 1 wooden fishing rod + 1 bug net together (Cần & Vợt)
@@ -116,7 +138,37 @@ export function FishBasketIcon({className = 'w-11 h-11'}: {className?: string}) 
 }
 
 /**
- * Wooden Fishing Rod standalone icon (Cần Câu Gỗ)
+ * Phoenix Rod icon (Cần Câu Phượng Hoàng - Bậc S)
+ */
+export function PhoenixRodIcon({className = 'w-10 h-10'}: {className?: string}) {
+  return (
+    <svg viewBox="0 0 64 64" fill="none" className={className}>
+      {/* Soft warm fire glow behind phoenix bobber */}
+      <circle cx="49" cy="41" r="11" fill="#FFB830" opacity="0.22" />
+      {/* Crimson shaft with fiery gold edge */}
+      <path d="M11 53 L47 13" stroke="#C91D2A" strokeWidth="5.2" strokeLinecap="round" />
+      <path d="M11 53 L47 13" stroke="#FFD147" strokeWidth="1.5" strokeDasharray="4 4" strokeLinecap="round" />
+      {/* Dark crimson & gold grip */}
+      <path d="M10.5 53.5 L20 43" stroke="#6E1019" strokeWidth="7.2" strokeLinecap="round" />
+      <path d="M13 51 L15 48.8 M17 46.5 L19 44.3" stroke="#FFD147" strokeWidth="2.4" strokeLinecap="round" />
+      {/* Fiery gold reel */}
+      <circle cx="23.5" cy="40" r="5" fill="#FFB830" stroke="#9B1C1C" strokeWidth="1.9" />
+      <circle cx="23.5" cy="40" r="2" fill="#FFF3B0" />
+      {/* Golden line */}
+      <path d="M47 13 Q53 22 49 33" stroke="#FFE066" strokeWidth="1.8" strokeLinecap="round" />
+      {/* Phoenix bird bobber with outstretched long wings */}
+      <path d="M37 39 C41 34, 46 37, 48 40 L44 43 C40 43, 38 41, 37 39 Z" fill="#E8332A" stroke="#FFB830" strokeWidth="1.1" />
+      <path d="M60 39 C56 34, 51 37, 49 40 L53 43 C57 43, 59 41, 60 39 Z" fill="#E8332A" stroke="#FFB830" strokeWidth="1.1" />
+      <ellipse cx="48.5" cy="41" rx="4.2" ry="3.2" fill="#C91D2A" stroke="#FFD147" strokeWidth="1.2" />
+      <circle cx="48.5" cy="36.2" r="2.6" fill="#E8332A" stroke="#FFD147" strokeWidth="1" />
+      <path d="M48.5 33.5 L47 30.5 L49.5 32.5 L51 30.2 L50 33.5" fill="#FFE066" />
+      <path d="M47.2 44 L45.5 50 M48.5 44.5 L48.5 52 M49.8 44 L51.5 50" stroke="#FF9A2E" strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+/**
+ * Squirrel Rod icon (Cần Câu Sóc Nhí - Bậc A)
  */
 export function SquirrelRodIcon({className = 'w-10 h-10'}: {className?: string}) {
   return (

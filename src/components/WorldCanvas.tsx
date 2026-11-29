@@ -38,12 +38,21 @@ import {WELL_WATER_MAX} from '../data/farmCatalog';
 import {
   BOAT_CATALOG,
   FISH_RARITY_CONFIG,
+  getActiveRodId,
   getRodRareBonusPct,
   getRodRepairCost,
+  getRodToolId,
+  ROD_CATALOG,
   rollRandomRiverFish,
   rollRandomSeaFish,
+  WOODEN_ROD_PRICE,
 } from '../data/fishingCatalog';
-import {getNetRepairCost} from '../data/insectCatalog';
+import {
+  BUG_NET_CATALOG,
+  getActiveNetId,
+  getNetRepairCost,
+  getNetToolId,
+} from '../data/insectCatalog';
 import {MAX_PET_INTIMACY, PET_CATALOG} from '../data/petCatalog';
 import {getMountDefinition} from '../data/mountCatalog';
 import {PLAYER_ACTION_CATALOG, PLAYER_ACTION_SLOT_COUNT} from '../data/progressionCatalog';
@@ -298,6 +307,7 @@ interface WorldCanvasProps {
     rarity: InsectRarity;
     lengthMm: number;
     sellPrice: number;
+    bonusCoins?: number;
     isNewRecord: boolean;
     isFirstDiscovery: boolean;
     durabilityLeft: number;
@@ -420,6 +430,7 @@ type CatchCelebrationData =
       rarity: InsectRarity;
       lengthMm: number;
       sellPrice: number;
+      bonusCoins?: number;
       isNewRecord: boolean;
       isFirstDiscovery: boolean;
       durabilityLeft: number;
@@ -1524,10 +1535,12 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
   const [brokenRodPrompt, setBrokenRodPrompt] = useState<{
     repairCost: number;
     maxDurability: number;
+    toolName?: string;
   } | null>(null);
   const [brokenNetPrompt, setBrokenNetPrompt] = useState<{
     repairCost: number;
     maxDurability: number;
+    toolName?: string;
   } | null>(null);
   const [catchCelebration, setCatchCelebration] = useState<CatchCelebrationData | null>(null);
   const [nearbyDoor, setNearbyDoor] = useState<{id: string; label: string; isOpen: boolean} | null>(
@@ -1986,8 +1999,8 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
   }, [zone, fishingState]);
 
   useEffect(() => {
-    setActiveRodSkin(fishingRod.skin ?? 'wooden');
-  }, [fishingRod.skin]);
+    setActiveRodSkin(getActiveRodId(fishingRod));
+  }, [fishingRod.activeRodId, fishingRod.skin]);
 
   useEffect(() => {
     const carryingPet =
@@ -1995,11 +2008,9 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
         ? {speciesId: activePet.speciesId, sick: activePet.sick}
         : null;
     const equippedTool: ToolId | null = fishingRod.equipped
-      ? fishingRod.skin === 'squirrel'
-        ? 'squirrel_rod'
-        : 'wooden_rod'
+      ? getRodToolId(fishingRod)
       : bugNet.equipped
-        ? 'wooden_net'
+        ? getNetToolId(bugNet)
         : null;
     rebuildAvatarTriggerRef.current?.(avatar, equippedTool, equippedFoodId, carryingPet);
     syncPetCompanionRef.current?.();
@@ -2010,8 +2021,10 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
   }, [
     avatar,
     fishingRod.equipped,
+    fishingRod.activeRodId,
     fishingRod.skin,
     bugNet.equipped,
+    bugNet.activeNetId,
     equippedFoodId,
     carriedPetId,
     activePet?.id,
@@ -2158,11 +2171,9 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
         : null;
     let playerRig: AvatarRig = buildAvatarRig(stateRef.current.avatar, {
       equippedTool: stateRef.current.fishingRod.equipped
-        ? stateRef.current.fishingRod.skin === 'squirrel'
-          ? 'squirrel_rod'
-          : 'wooden_rod'
+        ? getRodToolId(stateRef.current.fishingRod)
         : stateRef.current.bugNet.equipped
-          ? 'wooden_net'
+          ? getNetToolId(stateRef.current.bugNet)
           : null,
       equippedFood: stateRef.current.equippedFoodId,
       carryingPet: initCarriedPet,
@@ -4146,7 +4157,7 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
       if (!rod.owned) {
         soundFX.tap();
         showBubble(
-          'Cần mua Cần Câu Gỗ (100 Xu) ở sạp anh Koi gần hồ!',
+          `Cần mua Cần Câu Gỗ (${WOODEN_ROD_PRICE} Xu) ở sạp anh Koi gần hồ!`,
           spotX,
           2.25,
           spotZ,
@@ -4164,10 +4175,12 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
         return;
       }
       if (rod.durability <= 0) {
+        const activeRodId = getActiveRodId(rod);
         soundFX.tap();
         setBrokenRodPrompt({
-          repairCost: getRodRepairCost(rod.durability, rod.maxDurability),
+          repairCost: getRodRepairCost(rod.durability, rod.maxDurability, activeRodId),
           maxDurability: rod.maxDurability,
+          toolName: ROD_CATALOG[activeRodId].name,
         });
         return;
       }
@@ -4583,10 +4596,12 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
       const net = stateRef.current.bugNet;
       if (!net.owned || !net.equipped) return;
       if (net.durability <= 0) {
+        const activeNetId = getActiveNetId(net);
         soundFX.tap();
         setBrokenNetPrompt({
-          repairCost: getNetRepairCost(net.durability, net.maxDurability),
+          repairCost: getNetRepairCost(net.durability, net.maxDurability, activeNetId),
           maxDurability: net.maxDurability,
+          toolName: BUG_NET_CATALOG[activeNetId].name,
         });
         return;
       }
@@ -4618,10 +4633,12 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
       const rod = stateRef.current.fishingRod;
       if (!rod.owned || !rod.equipped) return;
       if (rod.durability <= 0) {
+        const activeRodId = getActiveRodId(rod);
         soundFX.tap();
         setBrokenRodPrompt({
-          repairCost: getRodRepairCost(rod.durability, rod.maxDurability),
+          repairCost: getRodRepairCost(rod.durability, rod.maxDurability, activeRodId),
           maxDurability: rod.maxDurability,
+          toolName: ROD_CATALOG[activeRodId].name,
         });
         return;
       }
@@ -6170,9 +6187,11 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
                 const tryRiverShoreCast = (spotX: number, spotZ: number) => {
                   const rodNow = stateRef.current.fishingRod;
                   if (rodNow.durability <= 0) {
+                    const activeRodId = getActiveRodId(rodNow);
                     setBrokenRodPrompt({
-                      repairCost: getRodRepairCost(rodNow.durability, rodNow.maxDurability),
+                      repairCost: getRodRepairCost(rodNow.durability, rodNow.maxDurability, activeRodId),
                       maxDurability: rodNow.maxDurability,
+                      toolName: ROD_CATALOG[activeRodId].name,
                     });
                     return;
                   }
@@ -6242,10 +6261,12 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
             if (stateRef.current.fishingRod.equipped) {
               const rodNow = stateRef.current.fishingRod;
               if (rodNow.durability <= 0) {
+                const activeRodId = getActiveRodId(rodNow);
                 soundFX.tap();
                 setBrokenRodPrompt({
-                  repairCost: getRodRepairCost(rodNow.durability, rodNow.maxDurability),
+                  repairCost: getRodRepairCost(rodNow.durability, rodNow.maxDurability, activeRodId),
                   maxDurability: rodNow.maxDurability,
+                  toolName: ROD_CATALOG[activeRodId].name,
                 });
                 return;
               }
@@ -6712,10 +6733,12 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
               if (stateRef.current.fishingRod.equipped) {
                 const rodNow = stateRef.current.fishingRod;
                 if (rodNow.durability <= 0) {
+                  const activeRodId = getActiveRodId(rodNow);
                   soundFX.tap();
                   setBrokenRodPrompt({
-                    repairCost: getRodRepairCost(rodNow.durability, rodNow.maxDurability),
+                    repairCost: getRodRepairCost(rodNow.durability, rodNow.maxDurability, activeRodId),
                     maxDurability: rodNow.maxDurability,
+                    toolName: ROD_CATALOG[activeRodId].name,
                   });
                   return;
                 }
@@ -6775,9 +6798,11 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
               const trySeaBeachCast = (spotX: number, spotZ: number) => {
                 const rodNow = stateRef.current.fishingRod;
                 if (rodNow.durability <= 0) {
+                  const activeRodId = getActiveRodId(rodNow);
                   setBrokenRodPrompt({
-                    repairCost: getRodRepairCost(rodNow.durability, rodNow.maxDurability),
+                    repairCost: getRodRepairCost(rodNow.durability, rodNow.maxDurability, activeRodId),
                     maxDurability: rodNow.maxDurability,
+                    toolName: ROD_CATALOG[activeRodId].name,
                   });
                   return;
                 }
@@ -8878,6 +8903,7 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
                 rarity: catchRes.rarity,
                 lengthMm: catchRes.lengthMm,
                 sellPrice: catchRes.sellPrice,
+                bonusCoins: catchRes.bonusCoins,
                 isNewRecord: catchRes.isNewRecord,
                 isFirstDiscovery: catchRes.isFirstDiscovery,
                 durabilityLeft: catchRes.durabilityLeft,
@@ -8886,9 +8912,10 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
             }
           } else {
             const durRes = callbacksRef.current.onLoseNetDurability();
+            const netName = BUG_NET_CATALOG[getActiveNetId(stateRef.current.bugNet)].name;
             const durInfo =
               durRes.durabilityLeft === 0
-                ? ' Vợt gỗ đã hỏng! Chạm nút Bắt để sửa.'
+                ? ` ${netName} đã hỏng! Chạm nút Bắt để sửa.`
                 : durRes.durabilityLost > 0
                   ? ` (Độ bền ${durRes.durabilityLeft}/${durRes.maxDurability})`
                   : '';
@@ -11528,7 +11555,7 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
                 </div>
 
                 <div
-                  className={`flex items-center gap-2 text-xs font-extrabold tabular-nums ${
+                  className={`flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-extrabold tabular-nums ${
                     catchCelebration.rarity === 'rare' ? 'text-[#E8DDF7]' : 'text-[#5B4530]'
                   }`}
                 >
@@ -11545,6 +11572,13 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
                   >
                     Giá ~{catchCelebration.sellPrice} Xu
                   </span>
+                  {catchCelebration.kind === 'insect' &&
+                    typeof catchCelebration.bonusCoins === 'number' &&
+                    catchCelebration.bonusCoins > 0 && (
+                      <span className="rounded-md bg-[#E6F8EE] px-1.5 py-0.5 text-[10px] font-black text-[#1B7F50]">
+                        +{catchCelebration.bonusCoins} Xu (Vợt Tennis)
+                      </span>
+                    )}
                 </div>
 
                 <div
@@ -11581,7 +11615,9 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
                 <Wrench className="h-6 w-6" />
               </div>
               <div>
-                <h3 className="text-base font-black">Cần câu đang hỏng</h3>
+                <h3 className="text-base font-black">
+                  {brokenRodPrompt.toolName ?? 'Cần câu'} đang hỏng
+                </h3>
                 <p className="text-xs font-bold text-[#7A6048]">
                   Độ bền: 0/{brokenRodPrompt.maxDurability}
                 </p>
@@ -11589,7 +11625,7 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
             </div>
 
             <p className="mt-3 rounded-2xl border border-[#EADBC2] bg-white px-3.5 py-3 text-xs font-bold leading-relaxed text-[#523D28]">
-              Cần câu đang hỏng! Bạn muốn sửa cần với giá{' '}
+              {brokenRodPrompt.toolName ?? 'Cần câu'} đang hỏng! Bạn muốn sửa cần với giá{' '}
               <span className="font-black text-[#C47C1A]">
                 {brokenRodPrompt.repairCost} Xu
               </span>{' '}
@@ -11656,7 +11692,9 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
                 <Wrench className="h-6 w-6" />
               </div>
               <div>
-                <h3 className="text-base font-black">Vợt gỗ đang hỏng</h3>
+                <h3 className="text-base font-black">
+                  {brokenNetPrompt.toolName ?? 'Vợt'} đang hỏng
+                </h3>
                 <p className="text-xs font-bold text-[#7A6048]">
                   Độ bền: 0/{brokenNetPrompt.maxDurability}
                 </p>
@@ -11664,7 +11702,7 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
             </div>
 
             <p className="mt-3 rounded-2xl border border-[#EADBC2] bg-white px-3.5 py-3 text-xs font-bold leading-relaxed text-[#523D28]">
-              Vợt bắt côn trùng đang hỏng! Bạn muốn sửa vợt với giá{' '}
+              {brokenNetPrompt.toolName ?? 'Vợt bắt côn trùng'} đang hỏng! Bạn muốn sửa vợt với giá{' '}
               <span className="font-black text-[#C47C1A]">
                 {brokenNetPrompt.repairCost} Xu
               </span>{' '}
@@ -11702,8 +11740,9 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
                 onClick={() => {
                   const ok = onRepairBugNet();
                   if (ok) {
+                    const name = brokenNetPrompt.toolName ?? 'vợt';
                     setBrokenNetPrompt(null);
-                    showBubble('Đã sửa vợt gỗ xong! Tiếp tục rình bắt côn trùng nào.');
+                    showBubble(`Đã sửa ${name} xong! Tiếp tục rình bắt côn trùng nào.`);
                   }
                 }}
                 className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#48A674] py-2.5 text-xs font-black text-white shadow-sm transition hover:bg-[#3A9162] disabled:opacity-45 active:scale-95"
