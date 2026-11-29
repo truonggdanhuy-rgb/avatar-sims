@@ -89,24 +89,36 @@ import {
   createInitialBoatsState,
   createInitialFishDex,
   createInitialFishingRod,
+  getActiveRodId,
+  getRodDurabilitySavePct,
+  getRodItemState,
   getRodRareBonusPct,
   getRodRepairCost,
+  getRodToolId,
+  normalizeFishingRodState,
+  ROD_CATALOG,
   rollRandomRiverFish,
   rollRandomSeaFish,
   rollRodDurabilityLoss,
+  syncFishingRodState,
   WOODEN_ROD_MAX_DURABILITY,
-  SQUIRREL_ROD_PRICE,
-  WOODEN_ROD_PRICE,
 } from './data/fishingCatalog';
 import {
+  BUG_NET_CATALOG,
   computeInsectSellPrice,
   createInitialBugNet,
   createInitialInsectDex,
+  getActiveNetId,
+  getNetCatchBonusCoins,
+  getNetDurabilitySavePct,
+  getNetItemState,
   getNetRepairCost,
+  getNetToolId,
   INSECT_CATALOG,
+  normalizeBugNetState,
   rollNetDurabilityLoss,
+  syncBugNetState,
   WOODEN_NET_MAX_DURABILITY,
-  WOODEN_NET_PRICE,
 } from './data/insectCatalog';
 import {
   ANIMALS,
@@ -185,6 +197,7 @@ import {
   BbqFoodId,
   BoatId,
   BoatsState,
+  BugNetId,
   BugNetState,
   CaughtFishItem,
   CaughtInsectItem,
@@ -204,9 +217,9 @@ import {
   FarmSupplies,
   FishDexRecord,
   FishingRodState,
-  RodSkinId,
   FishSpeciesId,
   FishWaterType,
+  RodId,
   FurnitureCatalogItem,
   FurnitureCategory,
   FurnitureDisplayItem,
@@ -1302,27 +1315,7 @@ function GameWorld({
       if (saved) {
         const parsed = JSON.parse(saved);
         if (parsed.fishingRod && typeof parsed.fishingRod === 'object') {
-          const r = parsed.fishingRod;
-          const maxDur =
-            typeof r.maxDurability === 'number' && r.maxDurability > 0
-              ? r.maxDurability
-              : WOODEN_ROD_MAX_DURABILITY;
-          return {
-            owned: Boolean(r.owned),
-            equipped: Boolean(r.owned && r.equipped),
-            durability:
-              typeof r.durability === 'number'
-                ? Math.max(0, Math.min(maxDur, Math.floor(r.durability)))
-                : maxDur,
-            maxDurability: maxDur,
-            ...(() => {
-              const hasSquirrel = Array.isArray(r.ownedSkins) && r.ownedSkins.includes('squirrel');
-              return {
-                skin: (hasSquirrel && r.skin === 'squirrel' ? 'squirrel' : 'wooden') as RodSkinId,
-                ownedSkins: (hasSquirrel ? ['wooden', 'squirrel'] : ['wooden']) as RodSkinId[],
-              };
-            })(),
-          };
+          return normalizeFishingRodState(parsed.fishingRod);
         }
       }
     } catch {
@@ -1510,20 +1503,7 @@ function GameWorld({
       if (saved) {
         const parsed = JSON.parse(saved);
         if (parsed.bugNet && typeof parsed.bugNet === 'object') {
-          const n = parsed.bugNet;
-          const maxDur =
-            typeof n.maxDurability === 'number' && n.maxDurability > 0
-              ? n.maxDurability
-              : WOODEN_NET_MAX_DURABILITY;
-          return {
-            owned: Boolean(n.owned),
-            equipped: Boolean(n.owned && n.equipped),
-            durability:
-              typeof n.durability === 'number'
-                ? Math.max(0, Math.min(maxDur, Math.floor(n.durability)))
-                : maxDur,
-            maxDurability: maxDur,
-          };
+          return normalizeBugNetState(parsed.bugNet);
         }
       }
     } catch {
@@ -3248,45 +3228,50 @@ function GameWorld({
   };
 
   // === FISHING SYSTEM (KOI STALL, BAG ROD/NET, BASKET & FISHDEX) ===
-  const handleBuyFishingRod = () => {
-    if (fishingRod.owned || stats.coins < WOODEN_ROD_PRICE) return;
+  const handleBuyRod = (rodId: RodId) => {
+    const spec = ROD_CATALOG[rodId];
+    const item = getRodItemState(fishingRod, rodId);
+    if (!spec || item.owned || stats.coins < spec.price) return;
     soundFX.sparkle();
     setStats((prev) => ({
       ...prev,
-      coins: prev.coins - WOODEN_ROD_PRICE,
-      mood: Math.min(100, prev.mood + 5),
+      coins: prev.coins - spec.price,
+      mood: Math.min(100, prev.mood + (spec.rank === 'S' ? 12 : spec.rank === 'A' ? 8 : 5)),
     }));
-    setFishingRod((prev) => ({
-      ...prev,
-      owned: true,
-      equipped: false,
-      durability: WOODEN_ROD_MAX_DURABILITY,
-      maxDurability: WOODEN_ROD_MAX_DURABILITY,
-    }));
+    setFishingRod((prev) => {
+      const nextItems = {
+        ...prev.items,
+        [rodId]: {
+          owned: true,
+          durability: spec.maxDurability,
+          maxDurability: spec.maxDurability,
+        },
+      };
+      return syncFishingRodState({...prev, equipped: true, items: nextItems}, rodId);
+    });
+    setBugNet((prev) => (prev.equipped ? syncBugNetState({...prev, equipped: false}) : prev));
+    setEquippedFoodId(null);
+    setOwnedMounts((prev) => (prev.activeMountId ? {...prev, activeMountId: null} : prev));
+    setAvatar((prev) => (prev.handheld !== 'none' ? {...prev, handheld: 'none'} : prev));
   };
 
-  const handleBuySquirrelRod = () => {
-    if (fishingRod.ownedSkins?.includes('squirrel') || stats.coins < SQUIRREL_ROD_PRICE) return;
-    soundFX.sparkle();
-    setStats((prev) => ({
-      ...prev,
-      coins: prev.coins - SQUIRREL_ROD_PRICE,
-      mood: Math.min(100, prev.mood + 8),
-    }));
-    setFishingRod((prev) => ({
-      ...prev,
-      owned: true,
-      equipped: prev.owned ? prev.equipped : false,
-      durability: prev.owned ? prev.durability : prev.maxDurability,
-      skin: 'squirrel',
-      ownedSkins: ['wooden', 'squirrel'],
-    }));
-  };
-
-  const handleSetRodSkin = (skin: RodSkinId) => {
-    setFishingRod((prev) =>
-      skin === 'squirrel' && !prev.ownedSkins?.includes('squirrel') ? prev : {...prev, skin},
-    );
+  const handleSelectRod = (rodId: RodId, toggleIfActive = true) => {
+    const curItem = getRodItemState(fishingRodRef.current, rodId);
+    if (!curItem.owned) return;
+    const isSameActive =
+      getActiveRodId(fishingRodRef.current) === rodId && fishingRodRef.current.equipped;
+    const nextEquipped = toggleIfActive ? !isSameActive : true;
+    soundFX.tap();
+    setFishingRod((prev) => {
+      if (!getRodItemState(prev, rodId).owned) return prev;
+      return syncFishingRodState({...prev, equipped: nextEquipped}, rodId);
+    });
+    if (nextEquipped) {
+      setBugNet((prev) => (prev.equipped ? syncBugNetState({...prev, equipped: false}) : prev));
+      setEquippedFoodId(null);
+      setOwnedMounts((prev) => (prev.activeMountId ? {...prev, activeMountId: null} : prev));
+      setAvatar((prev) => (prev.handheld !== 'none' ? {...prev, handheld: 'none'} : prev));
+    }
   };
 
   const handleBuyBoat = (boatId: BoatId) => {
@@ -3410,33 +3395,30 @@ function GameWorld({
     return {doll, isDuplicate, refundXu};
   };
 
-  const handleRepairFishingRod = () => {
-    if (!fishingRod.owned || fishingRod.durability >= fishingRod.maxDurability) return false;
-    const cost = getRodRepairCost(fishingRod.durability, fishingRod.maxDurability);
+  const handleRepairRod = (rodId?: RodId) => {
+    const rod = fishingRodRef.current;
+    const targetId = rodId ?? getActiveRodId(rod);
+    const item = getRodItemState(rod, targetId);
+    if (!item.owned || item.durability >= item.maxDurability) return false;
+    const cost = getRodRepairCost(item.durability, item.maxDurability, targetId);
     if (stats.coins < cost) return false;
     soundFX.sparkle();
     setStats((prev) => ({
       ...prev,
       coins: prev.coins - cost,
     }));
-    setFishingRod((prev) => ({
-      ...prev,
-      durability: prev.maxDurability,
-    }));
+    setFishingRod((prev) => {
+      const curItem = getRodItemState(prev, targetId);
+      if (!curItem.owned) return prev;
+      return syncFishingRodState({
+        ...prev,
+        items: {
+          ...prev.items,
+          [targetId]: {...curItem, durability: curItem.maxDurability},
+        },
+      });
+    });
     return true;
-  };
-
-  const handleToggleEquipRod = () => {
-    if (!fishingRod.owned) return;
-    const nextEquipped = !fishingRod.equipped;
-    setFishingRod((prev) => ({...prev, equipped: nextEquipped}));
-    // Stowing bug net, handheld food, mount & fashion item back when equipping fishing rod
-    if (nextEquipped) {
-      setBugNet((prev) => (prev.equipped ? {...prev, equipped: false} : prev));
-      setEquippedFoodId(null);
-      setOwnedMounts((prev) => (prev.activeMountId ? {...prev, activeMountId: null} : prev));
-      setAvatar((prev) => (prev.handheld !== 'none' ? {...prev, handheld: 'none'} : prev));
-    }
   };
 
   const handleCatchRiverFish = (preRolled?: {
@@ -3446,7 +3428,9 @@ function GameWorld({
     waterType?: FishWaterType;
   }) => {
     const rod = fishingRodRef.current;
-    if (!rod.owned || !rod.equipped || rod.durability <= 0) return null;
+    const activeId = getActiveRodId(rod);
+    const activeItem = getRodItemState(rod, activeId);
+    if (!activeItem.owned || !rod.equipped || activeItem.durability <= 0) return null;
 
     const isSea = (preRolled?.waterType ?? (zone === 'island' ? 'sea' : 'river')) === 'sea';
     const caught = preRolled
@@ -3460,8 +3444,8 @@ function GameWorld({
         : rollRandomRiverFish(getRodRareBonusPct(rod));
     const spec = caught.species;
 
-    const durLost = rollRodDurabilityLoss('catch', spec.rarity);
-    const nextDur = Math.max(0, rod.durability - durLost);
+    const durLost = rollRodDurabilityLoss('catch', spec.rarity, getRodDurabilitySavePct(rod));
+    const nextDur = Math.max(0, activeItem.durability - durLost);
 
     const existingDex = fishDex[spec.id];
     const isFirstDiscovery = !existingDex || existingDex.caughtCount === 0;
@@ -3480,10 +3464,16 @@ function GameWorld({
     };
 
     if (durLost > 0) {
-      setFishingRod((prev) => ({
-        ...prev,
-        durability: Math.max(0, prev.durability - durLost),
-      }));
+      setFishingRod((prev) => {
+        const curItem = getRodItemState(prev, activeId);
+        return syncFishingRodState({
+          ...prev,
+          items: {
+            ...prev.items,
+            [activeId]: {...curItem, durability: Math.max(0, curItem.durability - durLost)},
+          },
+        });
+      });
     }
     setFishBasket((prev) => [newItem, ...prev]);
     setFishDex((prev) => {
@@ -3517,23 +3507,31 @@ function GameWorld({
       isNewRecord,
       isFirstDiscovery,
       durabilityLeft: nextDur,
-      maxDurability: rod.maxDurability,
+      maxDurability: activeItem.maxDurability,
       durabilityLost: durLost,
     };
   };
 
   const handleLoseFishingDurability = () => {
     const rod = fishingRodRef.current;
-    if (!rod.owned) {
+    const activeId = getActiveRodId(rod);
+    const activeItem = getRodItemState(rod, activeId);
+    if (!activeItem.owned) {
       return {durabilityLeft: 0, maxDurability: WOODEN_ROD_MAX_DURABILITY, durabilityLost: 0};
     }
-    const durLost = rollRodDurabilityLoss('escape');
-    const nextDur = Math.max(0, rod.durability - durLost);
+    const durLost = rollRodDurabilityLoss('escape', undefined, getRodDurabilitySavePct(rod));
+    const nextDur = Math.max(0, activeItem.durability - durLost);
     if (durLost > 0) {
-      setFishingRod((prev) => ({
-        ...prev,
-        durability: Math.max(0, prev.durability - durLost),
-      }));
+      setFishingRod((prev) => {
+        const curItem = getRodItemState(prev, activeId);
+        return syncFishingRodState({
+          ...prev,
+          items: {
+            ...prev.items,
+            [activeId]: {...curItem, durability: Math.max(0, curItem.durability - durLost)},
+          },
+        });
+      });
     }
     setStats((prev) => ({
       ...prev,
@@ -3541,7 +3539,7 @@ function GameWorld({
     }));
     return {
       durabilityLeft: nextDur,
-      maxDurability: rod.maxDurability,
+      maxDurability: activeItem.maxDurability,
       durabilityLost: durLost,
     };
   };
@@ -3582,44 +3580,76 @@ function GameWorld({
   };
 
   // === BUG NET & INSECT CATCHING SYSTEM ===
-  const handleBuyBugNet = () => {
-    if (bugNet.owned || stats.coins < WOODEN_NET_PRICE) return;
+  const handleBuyNet = (netId: BugNetId) => {
+    const spec = BUG_NET_CATALOG[netId];
+    const item = getNetItemState(bugNet, netId);
+    if (!spec || item.owned || stats.coins < spec.price) return;
     soundFX.sparkle();
     setStats((prev) => ({
       ...prev,
-      coins: prev.coins - WOODEN_NET_PRICE,
-      mood: Math.min(100, prev.mood + 5),
+      coins: prev.coins - spec.price,
+      mood: Math.min(100, prev.mood + (spec.rank === 'A' ? 8 : 5)),
     }));
-    setBugNet({
-      owned: true,
-      equipped: false,
-      durability: WOODEN_NET_MAX_DURABILITY,
-      maxDurability: WOODEN_NET_MAX_DURABILITY,
+    setBugNet((prev) => {
+      const nextItems = {
+        ...prev.items,
+        [netId]: {
+          owned: true,
+          durability: spec.maxDurability,
+          maxDurability: spec.maxDurability,
+        },
+      };
+      return syncBugNetState({...prev, equipped: true, items: nextItems}, netId);
     });
+    setFishingRod((prev) =>
+      prev.equipped ? syncFishingRodState({...prev, equipped: false}) : prev,
+    );
+    setEquippedFoodId(null);
+    setOwnedMounts((prev) => (prev.activeMountId ? {...prev, activeMountId: null} : prev));
+    setAvatar((prev) => (prev.handheld !== 'none' ? {...prev, handheld: 'none'} : prev));
   };
 
-  const handleRepairBugNet = () => {
-    if (!bugNet.owned || bugNet.durability >= bugNet.maxDurability) return false;
-    const cost = getNetRepairCost(bugNet.durability, bugNet.maxDurability);
+  const handleRepairNet = (netId?: BugNetId) => {
+    const net = bugNetRef.current;
+    const targetId = netId ?? getActiveNetId(net);
+    const item = getNetItemState(net, targetId);
+    if (!item.owned || item.durability >= item.maxDurability) return false;
+    const cost = getNetRepairCost(item.durability, item.maxDurability, targetId);
     if (stats.coins < cost) return false;
     soundFX.sparkle();
     setStats((prev) => ({
       ...prev,
       coins: prev.coins - cost,
     }));
-    setBugNet((prev) => ({
-      ...prev,
-      durability: prev.maxDurability,
-    }));
+    setBugNet((prev) => {
+      const curItem = getNetItemState(prev, targetId);
+      if (!curItem.owned) return prev;
+      return syncBugNetState({
+        ...prev,
+        items: {
+          ...prev.items,
+          [targetId]: {...curItem, durability: curItem.maxDurability},
+        },
+      });
+    });
     return true;
   };
 
-  const handleToggleEquipNet = () => {
-    if (!bugNet.owned) return;
-    const nextEquipped = !bugNet.equipped;
-    setBugNet((prev) => ({...prev, equipped: nextEquipped}));
+  const handleSelectNet = (netId: BugNetId, toggleIfActive = true) => {
+    const curItem = getNetItemState(bugNetRef.current, netId);
+    if (!curItem.owned) return;
+    const isSameActive =
+      getActiveNetId(bugNetRef.current) === netId && bugNetRef.current.equipped;
+    const nextEquipped = toggleIfActive ? !isSameActive : true;
+    soundFX.tap();
+    setBugNet((prev) => {
+      if (!getNetItemState(prev, netId).owned) return prev;
+      return syncBugNetState({...prev, equipped: nextEquipped}, netId);
+    });
     if (nextEquipped) {
-      setFishingRod((prev) => (prev.equipped ? {...prev, equipped: false} : prev));
+      setFishingRod((prev) =>
+        prev.equipped ? syncFishingRodState({...prev, equipped: false}) : prev,
+      );
       setEquippedFoodId(null);
       setOwnedMounts((prev) => (prev.activeMountId ? {...prev, activeMountId: null} : prev));
       setAvatar((prev) => (prev.handheld !== 'none' ? {...prev, handheld: 'none'} : prev));
@@ -3632,13 +3662,16 @@ function GameWorld({
     sellPrice: number;
   }) => {
     const net = bugNetRef.current;
-    if (!net.owned || !net.equipped || net.durability <= 0) return null;
+    const activeId = getActiveNetId(net);
+    const activeItem = getNetItemState(net, activeId);
+    if (!activeItem.owned || !net.equipped || activeItem.durability <= 0) return null;
 
     const spec = INSECT_CATALOG[caught.speciesId];
     if (!spec) return null;
 
-    const durLost = rollNetDurabilityLoss('catch', spec.rarity);
-    const nextDur = Math.max(0, net.durability - durLost);
+    const durLost = rollNetDurabilityLoss('catch', spec.rarity, getNetDurabilitySavePct(net));
+    const nextDur = Math.max(0, activeItem.durability - durLost);
+    const bonusCoins = getNetCatchBonusCoins(net);
 
     const existingDex = insectDex[spec.id];
     const isFirstDiscovery = !existingDex || existingDex.caughtCount === 0;
@@ -3656,10 +3689,16 @@ function GameWorld({
     };
 
     if (durLost > 0) {
-      setBugNet((prev) => ({
-        ...prev,
-        durability: Math.max(0, prev.durability - durLost),
-      }));
+      setBugNet((prev) => {
+        const curItem = getNetItemState(prev, activeId);
+        return syncBugNetState({
+          ...prev,
+          items: {
+            ...prev.items,
+            [activeId]: {...curItem, durability: Math.max(0, curItem.durability - durLost)},
+          },
+        });
+      });
     }
     setInsectBasket((prev) => [newItem, ...prev]);
     setInsectDex((prev) => {
@@ -3677,6 +3716,7 @@ function GameWorld({
     });
     setStats((prev) => ({
       ...prev,
+      coins: prev.coins + bonusCoins,
       energy: Math.max(5, prev.energy - 2),
       hunger: Math.max(0, (prev.hunger ?? 90) - 1),
       mood: Math.min(100, prev.mood + 2),
@@ -3690,26 +3730,35 @@ function GameWorld({
       rarity: spec.rarity,
       lengthMm: caught.lengthMm,
       sellPrice: caught.sellPrice,
+      bonusCoins: bonusCoins > 0 ? bonusCoins : undefined,
       isNewRecord,
       isFirstDiscovery,
       durabilityLeft: nextDur,
-      maxDurability: net.maxDurability,
+      maxDurability: activeItem.maxDurability,
       durabilityLost: durLost,
     };
   };
 
   const handleLoseNetDurability = () => {
     const net = bugNetRef.current;
-    if (!net.owned) {
+    const activeId = getActiveNetId(net);
+    const activeItem = getNetItemState(net, activeId);
+    if (!activeItem.owned) {
       return {durabilityLeft: 0, maxDurability: WOODEN_NET_MAX_DURABILITY, durabilityLost: 0};
     }
-    const durLost = rollNetDurabilityLoss('miss');
-    const nextDur = Math.max(0, net.durability - durLost);
+    const durLost = rollNetDurabilityLoss('miss', undefined, getNetDurabilitySavePct(net));
+    const nextDur = Math.max(0, activeItem.durability - durLost);
     if (durLost > 0) {
-      setBugNet((prev) => ({
-        ...prev,
-        durability: Math.max(0, prev.durability - durLost),
-      }));
+      setBugNet((prev) => {
+        const curItem = getNetItemState(prev, activeId);
+        return syncBugNetState({
+          ...prev,
+          items: {
+            ...prev.items,
+            [activeId]: {...curItem, durability: Math.max(0, curItem.durability - durLost)},
+          },
+        });
+      });
     }
     setStats((prev) => ({
       ...prev,
@@ -3717,7 +3766,7 @@ function GameWorld({
     }));
     return {
       durabilityLeft: nextDur,
-      maxDurability: net.maxDurability,
+      maxDurability: activeItem.maxDurability,
       durabilityLost: durLost,
     };
   };
@@ -4731,7 +4780,11 @@ function GameWorld({
     homeHostId: localHomeHostId,
     avatar,
     activeMountId: ownedMounts.activeMountId,
-    equippedTool: fishingRod.equipped ? 'wooden_rod' : bugNet.equipped ? 'wooden_net' : null,
+    equippedTool: fishingRod.equipped
+      ? getRodToolId(fishingRod)
+      : bugNet.equipped
+        ? getNetToolId(bugNet)
+        : null,
     equippedFood: equippedFoodId,
     carriedPet:
       effectiveCarriedPetId && activePet && activePet.id === effectiveCarriedPetId
@@ -4847,7 +4900,10 @@ function GameWorld({
     playerLevel.level,
     ownedMounts.activeMountId,
     fishingRod.equipped,
+    fishingRod.activeRodId,
+    fishingRod.skin,
     bugNet.equipped,
+    bugNet.activeNetId,
     equippedFoodId,
     activePet,
     effectiveCarriedPetId,
@@ -5121,10 +5177,10 @@ function GameWorld({
         onCompleteJoyboyDelivery={handleCompleteJoyboyDelivery}
         onCatchRiverFish={handleCatchRiverFish}
         onLoseFishingDurability={handleLoseFishingDurability}
-        onRepairFishingRod={handleRepairFishingRod}
+        onRepairFishingRod={() => handleRepairRod()}
         onCatchInsect={handleCatchInsect}
         onLoseNetDurability={handleLoseNetDurability}
-        onRepairBugNet={handleRepairBugNet}
+        onRepairBugNet={() => handleRepairNet()}
         onRestoreEnergy={() => setStats((prev) => ({...prev, energy: 100}))}
         onBoostMood={() =>
           setStats((prev) => ({...prev, mood: Math.min(100, prev.mood + 10)}))
@@ -5338,10 +5394,12 @@ function GameWorld({
           bugNet={bugNet}
           fishBasket={fishBasket}
           insectBasket={insectBasket}
-          onBuyRod={handleBuyFishingRod}
-          onBuySquirrelRod={handleBuySquirrelRod}
-          onSetRodSkin={handleSetRodSkin}
-          onBuyNet={handleBuyBugNet}
+          onBuyRod={handleBuyRod}
+          onSelectRod={handleSelectRod}
+          onRepairRod={handleRepairRod}
+          onBuyNet={handleBuyNet}
+          onSelectNet={handleSelectNet}
+          onRepairNet={handleRepairNet}
           onToggleFishLock={handleToggleFishLock}
           onSellFish={handleSellFish}
           onSellAllUnlocked={handleSellAllUnlockedFish}
@@ -5576,6 +5634,7 @@ function GameWorld({
 
       {bagOpen && (
         <BackpackModal
+          coins={stats.coins}
           fishingRod={fishingRod}
           bugNet={bugNet}
           boats={boats}
@@ -5588,9 +5647,10 @@ function GameWorld({
           farmDishes={farmInventory.dishes}
           peppaDishes={peppaDishes}
           initialSubTab={bagInitialSubTab}
-          onToggleEquipRod={handleToggleEquipRod}
-          onSetRodSkin={handleSetRodSkin}
-          onToggleEquipNet={handleToggleEquipNet}
+          onSelectRod={handleSelectRod}
+          onRepairRod={handleRepairRod}
+          onSelectNet={handleSelectNet}
+          onRepairNet={handleRepairNet}
           onSelectBoat={handleSelectBoat}
           onToggleEquipFood={handleToggleEquipFood}
           onEatPeppaDish={handleEatPeppaDish}
