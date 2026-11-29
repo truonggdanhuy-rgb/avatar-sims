@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import {MOUNT_CATALOG} from '../data/mountCatalog';
 import {MountDefinition, MountId, MountKind} from '../types/game';
+import {BROOM_STICK_R, BROOM_STICK_Y, getBroomRideState} from './broomRide';
 
 export const BICYCLE_CRANK_Y = 0.28;
 export const BICYCLE_CRANK_Z = -0.01;
@@ -91,6 +92,9 @@ export interface MountRig {
   broomCatGroup?: THREE.Group | null;
   broomCatTail?: THREE.Group | null;
   broomPouchGroup?: THREE.Group | null;
+  broomCatHead?: THREE.Group | null;
+  broomTailGroup?: THREE.Group | null;
+  broomSparkles?: THREE.Mesh[];
   wheels: THREE.Object3D[];
   dispose: () => void;
 }
@@ -2193,10 +2197,103 @@ function buildDongThapLotusRig(def: MountDefinition): MountRig {
   };
 }
 
+/** Ống cong có bán kính thu nhỏ dần từ r0 -> r1 (dùng cho đuôi mèo mượt, không bị đốt). */
+function createTaperedTubeGeometry(
+  curve: THREE.Curve<THREE.Vector3>,
+  tubularSegments: number,
+  radialSegments: number,
+  r0: number,
+  r1: number,
+): THREE.BufferGeometry {
+  const frames = curve.computeFrenetFrames(tubularSegments, false);
+  const positions: number[] = [];
+  const indices: number[] = [];
+  const p = new THREE.Vector3();
+  for (let i = 0; i <= tubularSegments; i++) {
+    const t = i / tubularSegments;
+    curve.getPointAt(t, p);
+    const N = frames.normals[i];
+    const B = frames.binormals[i];
+    // thân đuôi hơi phình ở giữa rồi thon dần về đầu tròn
+    const r = THREE.MathUtils.lerp(r0, r1, t) * (1 + Math.sin(t * Math.PI) * 0.12);
+    const rr = i === tubularSegments ? r * 0.55 : r;
+    for (let j = 0; j <= radialSegments; j++) {
+      const a = (j / radialSegments) * Math.PI * 2;
+      const cx = Math.cos(a);
+      const sx = Math.sin(a);
+      positions.push(
+        p.x + rr * (cx * N.x + sx * B.x),
+        p.y + rr * (cx * N.y + sx * B.y),
+        p.z + rr * (cx * N.z + sx * B.z),
+      );
+    }
+  }
+  for (let i = 0; i < tubularSegments; i++) {
+    for (let j = 0; j < radialSegments; j++) {
+      const a = i * (radialSegments + 1) + j;
+      const b = (i + 1) * (radialSegments + 1) + j;
+      indices.push(a, b, a + 1, b, b + 1, a + 1);
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+/** Texture sợi dọc (u = quanh thân, v = dọc thân): dùng cho gỗ cán chổi & chùm lông chổi. */
+function createFiberTexture(
+  baseTop: string,
+  baseBottom: string,
+  fiberColors: string[],
+  fiberCount: number,
+  seed: number,
+): THREE.CanvasTexture {
+  const W = 512;
+  const H = 256;
+  const canvas = document.createElement('canvas');
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d')!;
+  const grad = ctx.createLinearGradient(0, 0, 0, H);
+  grad.addColorStop(0, baseTop);
+  grad.addColorStop(1, baseBottom);
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+
+  let rnd = seed >>> 0;
+  const rand = () => {
+    rnd = (rnd * 1664525 + 1013904223) >>> 0;
+    return rnd / 4294967296;
+  };
+  ctx.lineCap = 'round';
+  for (let i = 0; i < fiberCount; i++) {
+    const x = rand() * W;
+    const y0 = rand() * H * 0.35;
+    const y1 = H * (0.55 + rand() * 0.45);
+    ctx.strokeStyle = fiberColors[Math.floor(rand() * fiberColors.length)];
+    ctx.globalAlpha = 0.14 + rand() * 0.3;
+    ctx.lineWidth = 0.8 + rand() * 2.2;
+    ctx.beginPath();
+    ctx.moveTo(x, y0);
+    ctx.lineTo(x + (rand() - 0.5) * 3, y1);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return tex;
+}
+
 function buildWitchBroomRig(def: MountDefinition): MountRig {
   const root = new THREE.Group();
   const geometries: THREE.BufferGeometry[] = [];
   const materials: THREE.Material[] = [];
+  const textures: THREE.Texture[] = [];
 
   const trackGeo = <T extends THREE.BufferGeometry>(g: T): T => {
     geometries.push(g);
@@ -2206,168 +2303,287 @@ function buildWitchBroomRig(def: MountDefinition): MountRig {
     materials.push(m);
     return m;
   };
+  const trackTex = <T extends THREE.Texture>(t: T): T => {
+    textures.push(t);
+    return t;
+  };
 
+  // Gốc broomPivot = trục cán chổi (z hướng về phía trước). Nhân vật & tay vịn bám theo trục này.
   const broomPivot = new THREE.Group();
-  broomPivot.position.set(0, 0.92, 0);
+  broomPivot.position.set(0, BROOM_STICK_Y, 0);
   root.add(broomPivot);
 
-  const woodMat = trackMat(makeStandard('#633C22', 0.52, 0.06));
-  const woodDarkMat = trackMat(makeStandard('#472915', 0.58, 0.04));
-  const strawMat = trackMat(makeStandard('#C88D48', 0.72, 0.02));
-  const strawLightMat = trackMat(makeStandard('#E3AD62', 0.68, 0.02));
-  const redRibbonMat = trackMat(makeStandard('#DF2B32', 0.44, 0.04));
-  const goldMat = trackMat(makeStandard('#F8CE48', 0.34, 0.16));
-  const goldShadeMat = trackMat(makeStandard('#D99A22', 0.42, 0.12));
-
-  // Long sculpted slightly arched wooden broomstick extending forward (+Z) & rear (-Z)
-  const stickPts = [
-    new THREE.Vector3(0, 0.02, 0.74),
-    new THREE.Vector3(0, 0.015, 0.36),
-    new THREE.Vector3(0, 0.0, 0.0),
-    new THREE.Vector3(0, -0.01, -0.44),
-  ];
-  const stickCurve = new THREE.CatmullRomCurve3(stickPts);
-  const stickMesh = new THREE.Mesh(
-    trackGeo(new THREE.TubeGeometry(stickCurve, 22, 0.032, 12, false)),
-    woodMat,
+  // ───────── Cán chổi: 1 khối gỗ tiện mượt, hơi phình về phía đầu, có núm tròn ─────────
+  const woodTex = trackTex(
+    createFiberTexture('#7A4B2A', '#6A3F23', ['#4E2C16', '#8D5B34', '#5E3519', '#A06A3E'], 260, 7),
   );
-  broomPivot.add(stickMesh);
-
-  const frontCap = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(0.034, 12, 10)), woodDarkMat);
-  frontCap.position.set(0, 0.02, 0.74);
-  const frontGoldBand = new THREE.Mesh(
-    trackGeo(new THREE.TorusGeometry(0.033, 0.008, 8, 16)),
-    goldMat,
+  const woodMat = trackMat(
+    new THREE.MeshStandardMaterial({map: woodTex, roughness: 0.46, metalness: 0.04}),
   );
-  frontGoldBand.position.set(0, 0.019, 0.67);
-  broomPivot.add(frontCap, frontGoldBand);
-
-  // Flared sculpted broom bristles at rear (-Z)
-  const bristlePts = [
-    new THREE.Vector2(0.042, 0.0),
-    new THREE.Vector2(0.095, -0.14),
-    new THREE.Vector2(0.155, -0.34),
-    new THREE.Vector2(0.172, -0.5),
-    new THREE.Vector2(0.13, -0.55),
+  const goldMat = trackMat(makeStandard('#F6C945', 0.3, 0.28));
+  const R = BROOM_STICK_R;
+  const stickProfile = [
     new THREE.Vector2(0.0, -0.52),
+    new THREE.Vector2(R * 0.92, -0.52),
+    new THREE.Vector2(R * 0.94, -0.4),
+    new THREE.Vector2(R * 0.98, -0.1),
+    new THREE.Vector2(R * 1.0, 0.3),
+    new THREE.Vector2(R * 1.06, 0.6),
+    new THREE.Vector2(R * 1.22, 0.69),
+    new THREE.Vector2(R * 1.38, 0.735),
+    new THREE.Vector2(R * 1.3, 0.775),
+    new THREE.Vector2(R * 0.9, 0.8),
+    new THREE.Vector2(0.0, 0.81),
   ];
-  const bristleGeo = trackGeo(new THREE.LatheGeometry(bristlePts, 24));
-  bristleGeo.rotateX(Math.PI / 2);
-  const bristles = new THREE.Mesh(bristleGeo, strawMat);
-  bristles.scale.set(1.06, 0.86, 1.0);
-  bristles.position.set(0, -0.015, -0.41);
-  broomPivot.add(bristles);
+  const stickGeo = trackGeo(
+    new THREE.LatheGeometry(
+      new THREE.SplineCurve(stickProfile)
+        .getPoints(60)
+        .map((q) => new THREE.Vector2(Math.max(0, q.x), q.y)),
+      28,
+    ),
+  );
+  stickGeo.rotateX(Math.PI / 2);
+  const stick = new THREE.Mesh(stickGeo, woodMat);
+  broomPivot.add(stick);
 
-  // Subtle ribbed straw ridges around tail for rich clay craftsmanship
-  for (let i = 0; i < 8; i++) {
-    const a = (i / 8) * Math.PI * 2;
-    const rib = new THREE.Mesh(
-      trackGeo(new THREE.CapsuleGeometry(0.024, 0.36, 4, 8)),
-      i % 2 === 0 ? strawLightMat : strawMat,
-    );
-    rib.position.set(Math.cos(a) * 0.115, -0.018 + Math.sin(a) * 0.095, -0.71);
-    rib.rotation.x = Math.PI / 2 + Math.sin(a) * 0.2;
-    rib.rotation.z = -Math.cos(a) * 0.2;
-    broomPivot.add(rib);
+  const ferrule = new THREE.Mesh(trackGeo(new THREE.TorusGeometry(R * 1.1, 0.0085, 10, 28)), goldMat);
+  ferrule.position.z = 0.625;
+  const ferrule2 = new THREE.Mesh(trackGeo(new THREE.TorusGeometry(R * 1.04, 0.006, 8, 24)), goldMat);
+  ferrule2.position.z = 0.595;
+  broomPivot.add(ferrule, ferrule2);
+
+  // ───────── Chùm lông chổi: MỘT khối liền, mềm mượt như 1 búi lông (không tỉa, không rời rạc) ─────────
+  const broomTailGroup = new THREE.Group();
+  broomTailGroup.position.set(0, 0, -0.4); // điểm buộc, đuôi lắc nhẹ quanh điểm này
+  broomPivot.add(broomTailGroup);
+
+  const strawTex = trackTex(
+    createFiberTexture(
+      '#B07A3B',
+      '#F4D48E',
+      ['#FFE4A8', '#E4B25F', '#C98F46', '#9C6630', '#F7D898'],
+      1400,
+      23,
+    ),
+  );
+  const strawMat = trackMat(
+    new THREE.MeshStandardMaterial({
+      map: strawTex,
+      roughness: 0.88,
+      metalness: 0,
+      side: THREE.DoubleSide,
+    }),
+  );
+  // profile (bán kính, khoảng cách d tính từ điểm buộc). Đường cong spline => bề mặt rất trơn.
+  const plumeProfileRaw: Array<[number, number]> = [
+    [0.0, 0.0],
+    [0.037, 0.0],
+    [0.052, 0.045],
+    [0.098, 0.13],
+    [0.145, 0.25],
+    [0.168, 0.37],
+    [0.166, 0.48],
+    [0.142, 0.58],
+    [0.098, 0.65],
+    [0.05, 0.695],
+    [0.0, 0.715],
+  ];
+  // thứ tự điểm từ đầu lông (-d lớn) về chân buộc (0) để pháp tuyến hướng ra ngoài
+  const plumePts = new THREE.SplineCurve(
+    plumeProfileRaw.map(([r, d]) => new THREE.Vector2(r, -d)).reverse(),
+  )
+    .getPoints(72)
+    .map((q) => new THREE.Vector2(Math.max(0, q.x), q.y));
+  const PLUME_SEGS = 48;
+  const plumeGeo = trackGeo(new THREE.LatheGeometry(plumePts, PLUME_SEGS));
+  {
+    // Gợn sợi lông mềm: bề mặt gợn rất nhẹ theo chiều dài, xoắn chút xíu => nhìn như 1 chùm sợi mịn,
+    // vẫn là MỘT khối liền (không tỉa, không sợi rời).
+    const pos = plumeGeo.getAttribute('position') as THREE.BufferAttribute;
+    const smooth = (e0: number, e1: number, v: number) => {
+      const t = Math.min(1, Math.max(0, (v - e0) / (e1 - e0)));
+      return t * t * (3 - 2 * t);
+    };
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i);
+      const z = pos.getZ(i);
+      const r = Math.hypot(x, z);
+      if (r < 1e-5) continue;
+      const th = Math.atan2(z, x);
+      const d = -pos.getY(i);
+      const env = smooth(0.03, 0.3, d);
+      const wave = Math.sin(th * 16 + d * 5) * 0.6 + Math.sin(th * 27 - d * 3) * 0.4;
+      const k = 1 + 0.045 * env * wave;
+      pos.setX(i, x * k);
+      pos.setZ(i, z * k);
+    }
+    plumeGeo.computeVertexNormals();
+    // vá đường nối của lathe (hàng đầu & hàng cuối) cho pháp tuyến liền mạch
+    const nrm = plumeGeo.getAttribute('normal') as THREE.BufferAttribute;
+    const rowLen = plumePts.length;
+    for (let j = 0; j < rowLen; j++) {
+      const i0 = j;
+      const i1 = PLUME_SEGS * rowLen + j;
+      const nx = nrm.getX(i0) + nrm.getX(i1);
+      const ny = nrm.getY(i0) + nrm.getY(i1);
+      const nz = nrm.getZ(i0) + nrm.getZ(i1);
+      const len = Math.hypot(nx, ny, nz) || 1;
+      nrm.setXYZ(i0, nx / len, ny / len, nz / len);
+      nrm.setXYZ(i1, nx / len, ny / len, nz / len);
+    }
+    nrm.needsUpdate = true;
   }
+  plumeGeo.rotateX(Math.PI / 2); // trục lathe (y) -> z, d>0 nằm ở phía -z (đuôi)
+  const plume = new THREE.Mesh(plumeGeo, strawMat);
+  plume.scale.set(1, 0.9, 1);
+  broomTailGroup.add(plume);
 
-  // Crimson ribbon collar + double sculpted ribbon bow tying the bristles
-  const tieBand = new THREE.Mesh(
-    trackGeo(new THREE.CylinderGeometry(0.056, 0.062, 0.072, 18)),
-    redRibbonMat,
-  );
-  tieBand.rotation.x = Math.PI / 2;
-  tieBand.position.set(0, -0.012, -0.42);
-  const bowKnot = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(0.036, 10, 8)), redRibbonMat);
-  bowKnot.position.set(0, 0.05, -0.42);
-  broomPivot.add(tieBand, bowKnot);
-  [-1, 1].forEach((s) => {
-    const loop = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(0.048, 10, 8)), redRibbonMat);
-    loop.scale.set(1.5, 0.72, 0.5);
-    loop.position.set(s * 0.064, 0.062, -0.42);
-    loop.rotation.z = s * 0.32;
-    broomPivot.add(loop);
-  });
+  // dải buộc ở chân chùm lông
+  const bindMat = trackMat(makeStandard('#C8323A', 0.5, 0.04));
+  const bind = new THREE.Mesh(trackGeo(new THREE.TorusGeometry(0.044, 0.013, 12, 32)), bindMat);
+  bind.position.z = -0.012;
+  const bindGold = new THREE.Mesh(trackGeo(new THREE.TorusGeometry(0.047, 0.005, 8, 32)), goldMat);
+  bindGold.position.z = -0.045;
+  broomTailGroup.add(bind, bindGold);
 
-  // Crescent-moon golden pouch hanging from side of broomstick (matches Image 1)
-  const broomPouchGroup = new THREE.Group();
-  broomPouchGroup.position.set(-0.15, 0.04, -0.24);
-  const strapCord = new THREE.Mesh(
-    trackGeo(new THREE.TorusGeometry(0.07, 0.008, 6, 16)),
-    goldShadeMat,
-  );
-  strapCord.position.set(0.07, 0.04, 0);
-  strapCord.rotation.y = Math.PI / 2;
-  const crescentMoon = new THREE.Mesh(
-    trackGeo(new THREE.TorusGeometry(0.115, 0.045, 10, 20, Math.PI * 1.15)),
-    goldMat,
-  );
-  crescentMoon.rotation.z = -Math.PI * 0.72;
-  crescentMoon.rotation.y = -0.3;
-  crescentMoon.position.set(-0.02, -0.03, 0);
-  broomPouchGroup.add(strapCord, crescentMoon);
-  broomPivot.add(broomPouchGroup);
-
-  // Cute perched miniature Black Cat (Mèo Đen) riding along behind the player!
+  // ───────── Mèo đen nhỏ ngồi sau lưng nhân vật ─────────
   const broomCatGroup = new THREE.Group();
-  broomCatGroup.position.set(-0.08, 0.09, -0.38);
-  broomCatGroup.rotation.y = 0.22;
+  broomCatGroup.position.set(0, R * 0.9, -0.31);
+  broomCatGroup.rotation.y = 0.12;
+  broomCatGroup.scale.setScalar(0.92);
+  broomPivot.add(broomCatGroup);
 
-  const catFurMat = trackMat(makeStandard('#282233', 0.65, 0.02));
-  const catPinkMat = trackMat(makeStandard('#EF8FA6', 0.68, 0.02));
-  const catEyeMat = trackMat(makeStandard('#F59E0B', 0.16, 0.05));
-  const catPupilMat = trackMat(makeStandard('#120E17', 0.08, 0.05));
-  const catGlintMat = trackMat(new THREE.MeshBasicMaterial({color: '#FFFFFF'}));
+  const furMat = trackMat(makeStandard('#25202E', 0.74, 0.0));
+  const furSoftMat = trackMat(makeStandard('#322B3D', 0.78, 0.0));
+  const pinkMat = trackMat(makeStandard('#F0929F', 0.6, 0.0));
+  const eyeMat = trackMat(makeStandard('#FFC53D', 0.16, 0.0));
+  const pupilMat = trackMat(new THREE.MeshBasicMaterial({color: '#0B0810'}));
+  const glintMat = trackMat(new THREE.MeshBasicMaterial({color: '#FFFFFF'}));
+  const whiskerMat = trackMat(new THREE.MeshBasicMaterial({color: '#D9D6E2'}));
+  const collarMat = trackMat(makeStandard('#D9363E', 0.5, 0.05));
 
-  const cBody = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(0.075, 14, 12)), catFurMat);
-  cBody.scale.set(0.86, 0.88, 1.24);
-  cBody.position.set(0, 0.035, -0.02);
+  const sph = (r: number, mat: THREE.Material, w = 22, h = 18) =>
+    new THREE.Mesh(trackGeo(new THREE.SphereGeometry(r, w, h)), mat);
 
-  const cHead = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(0.082, 16, 14)), catFurMat);
-  cHead.scale.set(1.06, 0.94, 0.96);
-  cHead.position.set(0, 0.135, 0.065);
-  broomCatGroup.add(cBody, cHead);
-
-  [-1, 1].forEach((side) => {
-    const ear = new THREE.Mesh(trackGeo(new THREE.ConeGeometry(0.032, 0.068, 8)), catFurMat);
-    ear.scale.set(0.95, 1, 0.56);
-    ear.position.set(side * 0.058, 0.21, 0.062);
-    ear.rotation.z = side * -0.34;
-    const inner = new THREE.Mesh(trackGeo(new THREE.ConeGeometry(0.018, 0.044, 6)), catPinkMat);
-    inner.scale.set(0.85, 1, 0.42);
-    inner.position.set(side * 0.058, 0.205, 0.071);
-    inner.rotation.z = side * -0.34;
-
-    const iris = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(0.024, 12, 10)), catEyeMat);
-    iris.scale.set(1.02, 1.06, 0.7);
-    iris.position.set(side * 0.035, 0.145, 0.13);
-    const pupil = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(0.015, 10, 8)), catPupilMat);
-    pupil.scale.set(0.68, 1.04, 0.7);
-    pupil.position.set(side * 0.035, 0.145, 0.138);
-    const glint = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(0.006, 6, 6)), catGlintMat);
-    glint.position.set(side * 0.04, 0.153, 0.149);
-
-    const paw = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(0.024, 8, 8)), catFurMat);
-    paw.scale.set(0.9, 0.7, 1.2);
-    paw.position.set(side * 0.042, -0.02, 0.058);
-    broomCatGroup.add(ear, inner, iris, pupil, glint, paw);
+  // thân ngồi (hình giọt nước) + hai đùi sau tròn
+  const catBody = sph(0.086, furMat, 26, 20);
+  catBody.scale.set(0.95, 1.12, 0.98);
+  catBody.position.set(0, 0.092, 0);
+  const catChest = sph(0.06, furSoftMat);
+  catChest.scale.set(0.95, 1.0, 0.8);
+  catChest.position.set(0, 0.11, 0.05);
+  broomCatGroup.add(catBody, catChest);
+  [-1, 1].forEach((s) => {
+    const haunch = sph(0.058, furMat);
+    haunch.scale.set(0.82, 0.88, 1.15);
+    haunch.position.set(s * 0.062, 0.05, -0.02);
+    // chân trước thẳng, bàn chân đặt lên cán chổi
+    const foreLeg = new THREE.Mesh(
+      trackGeo(new THREE.CapsuleGeometry(0.019, 0.07, 6, 12)),
+      furMat,
+    );
+    foreLeg.position.set(s * 0.036, 0.056, 0.062);
+    foreLeg.rotation.x = -0.12;
+    const paw = sph(0.024, furMat, 14, 12);
+    paw.scale.set(0.95, 0.62, 1.35);
+    paw.position.set(s * 0.036, 0.008, 0.082);
+    broomCatGroup.add(haunch, foreLeg, paw);
   });
 
+  // đầu (có thể xoay) — má phính, tai nhọn viền hồng, mắt hổ phách to, mũi hồng, râu
+  const broomCatHead = new THREE.Group();
+  broomCatHead.position.set(0, 0.215, 0.03);
+  broomCatGroup.add(broomCatHead);
+  const head = sph(0.084, furMat, 28, 22);
+  head.scale.set(1.18, 0.98, 1.0);
+  broomCatHead.add(head);
+  [-1, 1].forEach((s) => {
+    const cheek = sph(0.042, furMat, 16, 14);
+    cheek.scale.set(1, 0.85, 0.9);
+    cheek.position.set(s * 0.062, -0.026, 0.026);
+
+    const ear = new THREE.Mesh(trackGeo(new THREE.ConeGeometry(0.038, 0.082, 16)), furMat);
+    ear.scale.set(1, 1, 0.55);
+    ear.position.set(s * 0.058, 0.082, -0.004);
+    ear.rotation.z = -s * 0.3;
+    const earIn = new THREE.Mesh(trackGeo(new THREE.ConeGeometry(0.022, 0.055, 12)), pinkMat);
+    earIn.scale.set(1, 1, 0.4);
+    earIn.position.set(s * 0.056, 0.076, 0.01);
+    earIn.rotation.z = -s * 0.3;
+
+    const iris = sph(0.024, eyeMat, 18, 16);
+    iris.scale.set(0.92, 1.22, 0.5);
+    iris.position.set(s * 0.04, 0.012, 0.081);
+    const pupil = sph(0.0175, pupilMat, 12, 12);
+    pupil.scale.set(0.34, 1.16, 0.5);
+    pupil.position.set(s * 0.04, 0.012, 0.0895);
+    const glint = sph(0.0068, glintMat, 8, 8);
+    glint.position.set(s * 0.034, 0.024, 0.0975);
+
+    // râu (3 sợi mỗi bên)
+    for (let k = 0; k < 3; k++) {
+      const wh = new THREE.Mesh(
+        trackGeo(new THREE.CylinderGeometry(0.0013, 0.0007, 0.075, 5)),
+        whiskerMat,
+      );
+      wh.rotation.z = Math.PI / 2 + s * (k - 1) * 0.16;
+      wh.rotation.y = -s * 0.28;
+      wh.position.set(s * 0.082, -0.022 + (k - 1) * -0.008, 0.07);
+      broomCatHead.add(wh);
+    }
+    broomCatHead.add(cheek, ear, earIn, iris, pupil, glint);
+  });
+  const nose = sph(0.009, pinkMat, 10, 8);
+  nose.scale.set(1.25, 0.8, 0.8);
+  nose.position.set(0, -0.012, 0.0905);
+  broomCatHead.add(nose);
+  [-1, 1].forEach((s) => {
+    const mouth = new THREE.Mesh(
+      trackGeo(new THREE.TorusGeometry(0.0095, 0.0017, 6, 14, Math.PI)),
+      pupilMat,
+    );
+    mouth.rotation.z = Math.PI;
+    mouth.position.set(s * 0.0095, -0.024, 0.0895);
+    broomCatHead.add(mouth);
+  });
+  // vòng cổ đỏ + chuông vàng
+  const collar = new THREE.Mesh(trackGeo(new THREE.TorusGeometry(0.06, 0.0085, 10, 26)), collarMat);
+  collar.rotation.x = Math.PI / 2 - 0.2;
+  collar.position.set(0, 0.162, 0.026);
+  const bell = sph(0.0145, goldMat, 12, 10);
+  bell.position.set(0, 0.148, 0.084);
+  broomCatGroup.add(collar, bell);
+
+  // đuôi mèo thon dần, cong vút lên (1 mặt liền, mượt)
   const broomCatTail = new THREE.Group();
-  broomCatTail.position.set(0, 0.06, -0.11);
-  const cTailCurve = new THREE.CatmullRomCurve3([
+  broomCatTail.position.set(0, 0.04, -0.07);
+  const tailCurve = new THREE.CatmullRomCurve3([
     new THREE.Vector3(0, 0, 0),
-    new THREE.Vector3(0, 0.05, -0.06),
-    new THREE.Vector3(0, 0.14, -0.065),
-    new THREE.Vector3(0, 0.19, -0.02),
+    new THREE.Vector3(0, 0.015, -0.07),
+    new THREE.Vector3(0, 0.07, -0.125),
+    new THREE.Vector3(0, 0.15, -0.135),
+    new THREE.Vector3(0, 0.225, -0.105),
+    new THREE.Vector3(0, 0.27, -0.055),
   ]);
-  const cTailMesh = new THREE.Mesh(
-    trackGeo(new THREE.TubeGeometry(cTailCurve, 12, 0.014, 8, false)),
-    catFurMat,
+  broomCatTail.add(
+    new THREE.Mesh(trackGeo(createTaperedTubeGeometry(tailCurve, 28, 14, 0.027, 0.012)), furMat),
   );
-  broomCatTail.add(cTailMesh);
   broomCatGroup.add(broomCatTail);
-  broomPivot.add(broomCatGroup);
+
+  // ───────── Bụi phép lấp lánh quanh đuôi chổi ─────────
+  const sparkleMat = trackMat(
+    new THREE.MeshBasicMaterial({color: '#FFE9A6', transparent: true, opacity: 0.9, depthWrite: false}),
+  );
+  const sparkleGeo = trackGeo(new THREE.OctahedronGeometry(0.02, 0));
+  const broomSparkles: THREE.Mesh[] = [];
+  for (let i = 0; i < 7; i++) {
+    const m = new THREE.Mesh(sparkleGeo, sparkleMat);
+    m.userData = {phase: i / 7, ang: i * 2.4, rad: 0.08 + (i % 3) * 0.05};
+    m.visible = false;
+    broomPivot.add(m);
+    broomSparkles.push(m);
+  }
 
   return {
     mountId: def.id,
@@ -2383,11 +2599,15 @@ function buildWitchBroomRig(def: MountDefinition): MountRig {
     broomPivot,
     broomCatGroup,
     broomCatTail,
-    broomPouchGroup,
+    broomCatHead,
+    broomTailGroup,
+    broomSparkles,
+    broomPouchGroup: null,
     wheels: [],
     dispose: () => {
       geometries.forEach((g) => g.dispose());
       materials.forEach((m) => m.dispose());
+      textures.forEach((t) => t.dispose());
     },
   };
 }
@@ -2420,22 +2640,44 @@ export function updateMountAnimation(rig: MountRig, state: MountAnimationState):
   if (rig.kind === 'witch_broom') {
     rig.root.rotation.z = 0;
     const isMoving = state.pose === 'broom_ride';
-    const floatBob = Math.sin(state.elapsed * 2.5) * 0.075;
+    // Cùng công thức với tư thế ngồi của nhân vật => tay & hông luôn bám đúng cán chổi
+    const st = getBroomRideState(state.elapsed, isMoving);
     if (rig.broomPivot) {
-      rig.broomPivot.position.y = 0.94 + floatBob;
-      rig.broomPivot.rotation.x = isMoving ? 0.14 : 0.03 + Math.sin(state.elapsed * 2.0) * 0.025;
-      rig.broomPivot.rotation.z = Math.sin(state.elapsed * 1.9) * 0.045;
+      rig.broomPivot.position.y = BROOM_STICK_Y + st.bob;
+      rig.broomPivot.rotation.set(st.tilt, 0, st.roll);
+    }
+    if (rig.broomTailGroup) {
+      // chùm lông bay lả lướt theo gió: lắc nhẹ + hơi cong về phía sau khi đang bay
+      rig.broomTailGroup.rotation.y = Math.sin(state.elapsed * 3.1) * (isMoving ? 0.1 : 0.05);
+      rig.broomTailGroup.rotation.x =
+        (isMoving ? 0.1 : 0.03) + Math.sin(state.elapsed * 2.3 + 0.8) * 0.035;
     }
     if (rig.broomCatGroup) {
-      rig.broomCatGroup.rotation.z = Math.sin(state.elapsed * 2.2) * 0.05;
-      rig.broomCatGroup.rotation.y = 0.22 + Math.sin(state.elapsed * 1.4) * 0.12;
+      rig.broomCatGroup.rotation.z = Math.sin(state.elapsed * 2.2) * 0.03;
+      rig.broomCatGroup.position.y = BROOM_STICK_R * 0.9 + Math.sin(state.elapsed * 2.6) * 0.004;
+    }
+    if (rig.broomCatHead) {
+      // mèo thỉnh thoảng ngoái đầu nhìn quanh
+      rig.broomCatHead.rotation.y = Math.sin(state.elapsed * 0.8) * 0.35;
+      rig.broomCatHead.rotation.z = Math.sin(state.elapsed * 1.3) * 0.06;
+      rig.broomCatHead.rotation.x = -0.05 + Math.sin(state.elapsed * 1.7) * 0.03;
     }
     if (rig.broomCatTail) {
-      rig.broomCatTail.rotation.y = Math.sin(state.elapsed * 4.5) * 0.28;
-      rig.broomCatTail.rotation.z = Math.cos(state.elapsed * 3.4) * 0.14;
+      rig.broomCatTail.rotation.y = Math.sin(state.elapsed * 3.4) * 0.3;
+      rig.broomCatTail.rotation.z = Math.cos(state.elapsed * 2.6) * 0.12;
     }
-    if (rig.broomPouchGroup) {
-      rig.broomPouchGroup.rotation.z = Math.sin(state.elapsed * 3.2) * 0.08 + (isMoving ? 0.16 : 0);
+    if (rig.broomSparkles) {
+      for (let i = 0; i < rig.broomSparkles.length; i++) {
+        const m = rig.broomSparkles[i];
+        const ph = (((m.userData.phase as number) + state.elapsed * (isMoving ? 0.55 : 0.25)) % 1 + 1) % 1;
+        const ang = (m.userData.ang as number) + state.elapsed * 1.4;
+        const rad = (m.userData.rad as number) * (0.6 + ph);
+        m.visible = true;
+        m.position.set(Math.cos(ang) * rad, Math.sin(ang) * rad * 0.8, -0.55 - ph * 0.7);
+        const sc = Math.sin(ph * Math.PI) * 1.1;
+        m.scale.setScalar(Math.max(0.001, sc));
+        m.rotation.set(state.elapsed * 2 + i, state.elapsed * 1.6, 0);
+      }
     }
     return;
   }

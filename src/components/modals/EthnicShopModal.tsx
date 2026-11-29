@@ -1,6 +1,12 @@
 import React, {useEffect, useState} from 'react';
 import {Check, Coins, RotateCcw, Sparkles, Store, X} from 'lucide-react';
-import {SHOP_ITEMS, SHOP_SETS, applyFashionPatch} from '../../data/avatarCatalog';
+import {
+  SHOP_ITEMS,
+  SHOP_SETS,
+  applyFashionPatch,
+  genderLabelVi,
+  isShopEntryBlockedForSpecies,
+} from '../../data/avatarCatalog';
 import {AvatarConfig, ShopItem, ShopSet} from '../../types/game';
 import {soundFX} from '../../utils/sound';
 import {AvatarPreview3D} from '../AvatarPreview3D';
@@ -46,16 +52,19 @@ export const EthnicShopModal: React.FC<EthnicShopModalProps> = ({
   const isPreviewDirty = JSON.stringify(previewAvatar) !== JSON.stringify(avatar);
 
   const handleTry = (item: ShopItem) => {
+    if (isShopEntryBlockedForSpecies(item, avatar.species)) return;
     soundFX.tap();
     setPreviewAvatar((prev) => applyFashionPatch(prev, item.patch, item.species));
   };
 
   const handleTrySet = (set: ShopSet) => {
+    if (isShopEntryBlockedForSpecies(set, avatar.species)) return;
     soundFX.tap();
     setPreviewAvatar((prev) => applyFashionPatch(prev, set.patch, set.species));
   };
 
   const handleEquip = (item: ShopItem) => {
+    if (isShopEntryBlockedForSpecies(item, avatar.species)) return;
     soundFX.sparkle();
     const next = applyFashionPatch(avatar, item.patch, item.species);
     onEquipAvatar(next);
@@ -63,6 +72,7 @@ export const EthnicShopModal: React.FC<EthnicShopModalProps> = ({
   };
 
   const handleEquipSet = (set: ShopSet) => {
+    if (isShopEntryBlockedForSpecies(set, avatar.species)) return;
     soundFX.sparkle();
     const next = applyFashionPatch(avatar, set.patch, set.species);
     onEquipAvatar(next);
@@ -70,6 +80,7 @@ export const EthnicShopModal: React.FC<EthnicShopModalProps> = ({
   };
 
   const handleBuy = (item: ShopItem) => {
+    if (isShopEntryBlockedForSpecies(item, avatar.species)) return;
     if (coins < item.price) {
       soundFX.tap();
       return;
@@ -79,6 +90,7 @@ export const EthnicShopModal: React.FC<EthnicShopModalProps> = ({
   };
 
   const handleBuySetClick = (set: ShopSet, finalPrice: number) => {
+    if (isShopEntryBlockedForSpecies(set, avatar.species)) return;
     if (coins < finalPrice) {
       soundFX.tap();
       return;
@@ -173,6 +185,7 @@ export const EthnicShopModal: React.FC<EthnicShopModalProps> = ({
             {ethnicSets.map((set) => {
               const missingIds = set.itemIds.filter((id) => !ownedIds.includes(id));
               const ownedAll = missingIds.length === 0;
+              const setBlocked = isShopEntryBlockedForSpecies(set, avatar.species);
               const equipped = isSetEquipped(avatar, set);
               const previewing = isSetEquipped(previewAvatar, set);
               const finalPrice = ownedAll
@@ -249,6 +262,11 @@ export const EthnicShopModal: React.FC<EthnicShopModalProps> = ({
                       ))}
                   </div>
 
+                  {setBlocked ? (
+                    <div className="flex min-h-[38px] items-center justify-center rounded-xl bg-[#E6DDD1] px-3 text-xs font-black text-[#8A7A6B]">
+                      {genderLabelVi(setBlocked)}
+                    </div>
+                  ) : (
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
@@ -295,6 +313,7 @@ export const EthnicShopModal: React.FC<EthnicShopModalProps> = ({
                       </button>
                     )}
                   </div>
+                  )}
                 </div>
               );
             })}
@@ -309,6 +328,7 @@ export const EthnicShopModal: React.FC<EthnicShopModalProps> = ({
                   const owned = ownedIds.includes(item.id);
                   const equipped = isItemEquipped(avatar, item);
                   const canAfford = coins >= item.price;
+                  const itemBlocked = isShopEntryBlockedForSpecies(item, avatar.species);
 
                   const itemSubLabel =
                     item.category === 'head'
@@ -346,6 +366,11 @@ export const EthnicShopModal: React.FC<EthnicShopModalProps> = ({
                         </div>
                       </div>
 
+                      {itemBlocked ? (
+                        <div className="mt-2.5 flex min-h-[34px] items-center justify-center rounded-xl bg-[#E6DDD1] px-2 text-[11px] font-black text-[#8A7A6B]">
+                          {genderLabelVi(itemBlocked)}
+                        </div>
+                      ) : (
                       <div className="mt-2.5 flex items-center gap-1.5">
                         <button
                           type="button"
@@ -383,6 +408,7 @@ export const EthnicShopModal: React.FC<EthnicShopModalProps> = ({
                           </button>
                         )}
                       </div>
+                      )}
                     </div>
                   );
                 })}

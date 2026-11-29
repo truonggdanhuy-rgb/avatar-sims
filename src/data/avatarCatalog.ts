@@ -2441,7 +2441,160 @@ function findSwappedAccessory(
   return swapStyle;
 }
 
+// ───────────────────────── GIỚI TÍNH CỦA TRANG PHỤC ─────────────────────────
+// Trong game: Cáo Đỏ = Nam, Thỏ Xinh = Nữ. Đồ "chỉ dành cho Nữ" (áo dài nữ, váy, đầm...) và
+// đồ "chỉ dành cho Nam" (áo dài nam, sơ mi cà vạt...) KHÔNG được mặc chéo giới.
+
+export type WearGender = 'male' | 'female';
+
+const FEMALE_ONLY_TOPS: ReadonlySet<string> = new Set([
+  'judy_uniform',
+  'sundress',
+  'sailor_blouse',
+  'ribbon_blouse',
+  'pinafore_dress',
+  'office_female',
+  'coin_tunic',
+  'ao_dai_lotus',
+  'ao_dai_peach',
+  'ao_dai_white',
+  'lolita_dress',
+  'picnic_dress',
+  'goose_pinafore_dress',
+  'midautumn_girl_top',
+]);
+const MALE_ONLY_TOPS: ReadonlySet<string> = new Set([
+  'nick_shirt',
+  'office_male',
+  'ao_dai_nam',
+  'midautumn_boy_top',
+  'picnic_shirt',
+  'goose_raglan_tee',
+  'vampire_prince_coat',
+]);
+const FEMALE_ONLY_BOTTOMS: ReadonlySet<string> = new Set([
+  'judy_pants',
+  'pleated_skirt',
+  'midi_skirt',
+  'office_skirt',
+  'a_line_skirt',
+  'tiered_lace_skirt',
+  'plaid_skirt',
+  'midautumn_bloomers',
+]);
+const MALE_ONLY_BOTTOMS: ReadonlySet<string> = new Set([
+  'nick_pants',
+  'office_trousers',
+  'picnic_chinos',
+  'midautumn_boy_pants',
+]);
+const FEMALE_ONLY_SHOES: ReadonlySet<string> = new Set([
+  'judy_boots',
+  'mary_janes',
+  'ribbon_heels',
+  'midautumn_girl_boots',
+  'student_mary_socks',
+]);
+const MALE_ONLY_SHOES: ReadonlySet<string> = new Set([
+  'nick_paws',
+  'midautumn_boy_boots',
+  'student_loafers',
+]);
+
+export function speciesToGender(species: CharacterSpecies): WearGender {
+  return species === 'fox' ? 'male' : 'female';
+}
+
+function genderOfPiece(
+  value: unknown,
+  femaleSet: ReadonlySet<string>,
+  maleSet: ReadonlySet<string>,
+): WearGender | null {
+  if (typeof value !== 'string') return null;
+  if (femaleSet.has(value)) return 'female';
+  if (maleSet.has(value)) return 'male';
+  return null;
+}
+
+export function getTopGender(top: string | undefined): WearGender | null {
+  return genderOfPiece(top, FEMALE_ONLY_TOPS, MALE_ONLY_TOPS);
+}
+export function getBottomGender(bottom: string | undefined): WearGender | null {
+  return genderOfPiece(bottom, FEMALE_ONLY_BOTTOMS, MALE_ONLY_BOTTOMS);
+}
+export function getShoesGender(shoes: string | undefined): WearGender | null {
+  return genderOfPiece(shoes, FEMALE_ONLY_SHOES, MALE_ONLY_SHOES);
+}
+
+/** Giới tính yêu cầu của 1 bản vá trang phục (null = đồ unisex). */
+export function getPatchGender(patch: Partial<AvatarConfig>): WearGender | null {
+  const found = new Set<WearGender>();
+  const t = getTopGender(patch.top);
+  const b = getBottomGender(patch.bottom);
+  const sh = getShoesGender(patch.shoes);
+  if (t) found.add(t);
+  if (b) found.add(b);
+  if (sh) found.add(sh);
+  if (found.size === 1) return Array.from(found)[0];
+  return null;
+}
+
+export function getShopItemGender(item: {species?: CharacterSpecies; patch: Partial<AvatarConfig>}): WearGender | null {
+  if (item.species) return speciesToGender(item.species);
+  return getPatchGender(item.patch);
+}
+
+/**
+ * Đồ KHÔNG gắn species (không tự đổi nhân vật) mà khác giới với nhân vật hiện tại => không được mặc.
+ * Đồ có gắn species vẫn giữ cơ chế cũ (thử/mặc sẽ chuyển nhân vật sang đúng loài).
+ */
+export function isShopEntryBlockedForSpecies(
+  entry: {species?: CharacterSpecies; patch: Partial<AvatarConfig>},
+  avatarSpecies: CharacterSpecies,
+): WearGender | null {
+  if (entry.species) return null;
+  const g = getPatchGender(entry.patch);
+  if (!g) return null;
+  return g === speciesToGender(avatarSpecies) ? null : g;
+}
+
+export function genderLabelVi(g: WearGender): string {
+  return g === 'female' ? 'Chỉ dành cho Nữ' : 'Chỉ dành cho Nam';
+}
+
+/** Tráo bộ đồ khác giới bằng bộ đồ khởi đầu đúng giới (áo / quần / giày độc lập). */
+export function enforceOutfitGender(avatar: AvatarConfig): AvatarConfig {
+  const want = speciesToGender(avatar.species);
+  const starter =
+    avatar.species === 'fox' ? STARTER_CHARACTER_OPTIONS[1].avatar : STARTER_CHARACTER_OPTIONS[0].avatar;
+  let next = avatar;
+  const topG = getTopGender(avatar.top);
+  if (topG && topG !== want) {
+    next = {...next, top: starter.top, topColor: starter.topColor};
+  }
+  const botG = getBottomGender(avatar.bottom);
+  if (botG && botG !== want) {
+    next = {...next, bottom: starter.bottom, bottomColor: starter.bottomColor};
+  }
+  const shoeG = getShoesGender(avatar.shoes);
+  if (shoeG && shoeG !== want) {
+    next = {...next, shoes: starter.shoes, shoeColor: starter.shoeColor};
+  }
+  return next;
+}
+
 export function switchAvatarSpecies(
+  base: AvatarConfig,
+  targetSpecies: CharacterSpecies,
+  ownedIds?: string[],
+  swapStarterOutfit = false,
+): AvatarConfig {
+  return enforceOutfitGender(
+    switchAvatarSpeciesCore(base, targetSpecies, ownedIds, swapStarterOutfit),
+  );
+}
+
+function switchAvatarSpeciesCore(
   base: AvatarConfig,
   targetSpecies: CharacterSpecies,
   ownedIds?: string[],
@@ -2575,7 +2728,8 @@ export function applyFashionPatch(
     merged.skinTone = merged.furColor;
   }
 
-  return merged;
+  // Chốt chặn cuối: Nam không mặc đồ Nữ, Nữ không mặc đồ Nam
+  return enforceOutfitGender(merged);
 }
 
 const VALID_BUNNY_EYES = new Set<EyeStyle>([
@@ -2666,6 +2820,10 @@ const LEGACY_BUNNY_FUR_LIGHTEN: Record<string, string> = {
 };
 
 export function normalizeLoadedAvatar(rawInput: unknown): AvatarConfig {
+  return enforceOutfitGender(normalizeLoadedAvatarRaw(rawInput));
+}
+
+function normalizeLoadedAvatarRaw(rawInput: unknown): AvatarConfig {
   if (!rawInput || typeof rawInput !== 'object') {
     return {...DEFAULT_AVATAR};
   }

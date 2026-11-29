@@ -11,6 +11,17 @@ import {
 } from './animalHeadSystem';
 import {isDollHandheld} from '../data/hddollCatalog';
 import {createFaceFx, type FaceFx} from './faceFx';
+import {
+  BROOM_GRIP_X,
+  BROOM_GRIP_Z,
+  BROOM_LEAN_IDLE,
+  BROOM_LEAN_MOVING,
+  BROOM_SEAT_LIFT,
+  BROOM_SEAT_Z,
+  BROOM_STICK_R,
+  broomLocalToRoot,
+  getBroomRideState,
+} from './broomRide';
 import {buildPhoenixBobber, buildSquirrelBobber} from './rodSkins3d';
 import {buildDollPlushModel, DollPlushRig, updateDollPlushAnimation} from './dollPlush3d';
 import {clayMat, createKhanRanTexture, glossyClayMat, makeShadowed} from './materials';
@@ -27,6 +38,78 @@ export type HoldPose =
   | 'carry_doll';
 
 const HEAD_PIVOT_Y = 0.934;
+
+// ───────── IK tay 2 xương: đưa bàn tay đến 1 điểm (không gian bodyPivot) ─────────
+const ARM_UPPER_LEN = 0.15; // vai -> khuỷu
+const ARM_FORE_LEN = 0.16; // khuỷu -> tâm bàn tay
+const _ikDir = new THREE.Vector3();
+const _ikPole = new THREE.Vector3();
+const _ikPerp = new THREE.Vector3();
+const _ikUpper = new THREE.Vector3();
+const _ikFore = new THREE.Vector3();
+const _ikHand = new THREE.Vector3();
+
+/**
+ * Xoay shoulder + elbow (Euler XYZ, đúng quy ước makeArm) sao cho tâm bàn tay chạm `target`
+ * (toạ độ trong hệ bodyPivot). Khuỷu tay luôn gập ra ngoài & xuống dưới (tự nhiên).
+ */
+function solveArmToPoint(
+  shoulder: THREE.Group,
+  elbow: THREE.Group,
+  target: THREE.Vector3,
+  side: -1 | 1,
+): void {
+  const L1 = ARM_UPPER_LEN;
+  const L2 = ARM_FORE_LEN;
+  _ikDir.copy(target).sub(shoulder.position);
+  const dist = THREE.MathUtils.clamp(_ikDir.length(), 0.06, L1 + L2 - 0.003);
+  _ikDir.normalize();
+  _ikHand.copy(_ikDir).multiplyScalar(dist);
+
+  const cosA = THREE.MathUtils.clamp((L1 * L1 + dist * dist - L2 * L2) / (2 * L1 * dist), -1, 1);
+  const alpha = Math.acos(cosA);
+  _ikPole.set(side * 0.85, -0.75, -0.3);
+  _ikPerp.copy(_ikPole).addScaledVector(_ikDir, -_ikPole.dot(_ikDir));
+  if (_ikPerp.lengthSq() < 1e-6) _ikPerp.set(side, 0, 0);
+  _ikPerp.normalize();
+
+  // vector cánh tay trên (độ dài L1) trong hệ bodyPivot
+  _ikUpper
+    .copy(_ikDir)
+    .multiplyScalar(Math.cos(alpha) * L1)
+    .addScaledVector(_ikPerp, Math.sin(alpha) * L1)
+    .normalize();
+
+  // shoulder: u = (sin rz, -cos rz cos rx, -cos rz sin rx)
+  const rz = Math.asin(THREE.MathUtils.clamp(_ikUpper.x, -1, 1));
+  const rx = Math.atan2(-_ikUpper.z, -_ikUpper.y);
+  shoulder.rotation.set(rx, 0, rz);
+
+  // cẳng tay: hướng từ khuỷu tới bàn tay, đổi sang hệ shoulder
+  _ikFore.copy(_ikHand).addScaledVector(_ikUpper, -L1).normalize();
+  const cx = Math.cos(-rx);
+  const sx = Math.sin(-rx);
+  // Rx(-rx)
+  let fy = _ikFore.y * cx - _ikFore.z * sx;
+  let fz = _ikFore.y * sx + _ikFore.z * cx;
+  let fx = _ikFore.x;
+  // Rz(-rz)
+  const cz = Math.cos(-rz);
+  const sz = Math.sin(-rz);
+  const fx2 = fx * cz - fy * sz;
+  const fy2 = fx * sz + fy * cz;
+  fx = fx2;
+  fy = fy2;
+  const ez = Math.asin(THREE.MathUtils.clamp(fx, -1, 1));
+  const ex = Math.atan2(-fz, -fy);
+  elbow.rotation.set(ex, 0, ez);
+}
+
+const _broomHip = new THREE.Vector3();
+const _broomGrip = new THREE.Vector3();
+const _broomOff = new THREE.Vector3();
+const _broomEuler = new THREE.Euler();
+const _broomQuat = new THREE.Quaternion();
 
 const HAND_POSES: Record<HoldPose, {armX: number; armZ: number; elbowX: number; elbowZ: number}> = {
   none: {armX: 0, armZ: 0.36, elbowX: -0.12, elbowZ: -0.05},
@@ -4159,20 +4242,7 @@ export function buildAvatarRig(
     vNeckSkin.rotation.x = -0.45;
     torsoGroup.add(vNeckSkin);
 
-    // Sculpted feminine bust contour integrated cleanly in crisp blouse fabric
-    [-1, 1].forEach((s) => {
-      const bust = new THREE.Mesh(new THREE.SphereGeometry(0.088, 18, 16), shirtWhite);
-      bust.scale.set(1.06, 0.94, 0.86);
-      bust.position.set(s * 0.068, 0.05, 0.138);
-      torsoGroup.add(bust);
-    });
-    const bridgeChest = new THREE.Mesh(
-      new THREE.SphereGeometry(0.062, 14, 12),
-      shirtWhite,
-    );
-    bridgeChest.scale.set(1.25, 0.82, 0.72);
-    bridgeChest.position.set(0, 0.048, 0.142);
-    torsoGroup.add(bridgeChest);
+    // (Đã bỏ khối nhô ngực: áo phẳng, gọn gàng)
 
     // Crisp tailored V-lapels
     [-1, 1].forEach((s) => {
@@ -4936,15 +5006,7 @@ export function buildAvatarRig(
     collarBaseRim.position.set(0, 0.212 - collarH * 0.45, 0);
     torsoGroup.add(collar, collarTopRim, collarBaseRim);
 
-    // 2. Subtle natural bust contour on women's Áo Dài
-    if (!isMaleAoDai) {
-      [-1, 1].forEach((s) => {
-        const bust = new THREE.Mesh(new THREE.SphereGeometry(0.068, 16, 14), topMat);
-        bust.scale.set(0.96, 0.84, 0.52);
-        bust.position.set(s * 0.06, 0.056, 0.154);
-        torsoGroup.add(bust);
-      });
-    }
+    // 2. (Đã bỏ khối nhô ngực trên Áo Dài: thân áo phẳng)
 
     // 3. Authentic Raglan Diagonal Sleeve Seams from neck down toward underarms
     [-1, 1].forEach((s) => {
@@ -5021,13 +5083,7 @@ export function buildAvatarRig(
     neckRuffle.position.set(0, 0.194, 0.006);
     torsoGroup.add(neckRuffle);
 
-    // Sculpted princess bodice contour + front ribbon corset panel
-    [-1, 1].forEach((s) => {
-      const bust = new THREE.Mesh(new THREE.SphereGeometry(0.078, 14, 12), topMat);
-      bust.scale.set(1.04, 0.88, 0.8);
-      bust.position.set(s * 0.064, 0.052, 0.132);
-      torsoGroup.add(bust);
-    });
+    // Front ribbon corset panel (đã bỏ khối nhô ngực)
 
     const bodicePanel = new THREE.Mesh(
       new RoundedBoxGeometry(0.115, 0.215, 0.024, 3, 0.008),
@@ -10575,33 +10631,58 @@ export function updateAvatarRigAnimation(
     }
   } else if (pose === 'broom_idle' || pose === 'broom_ride') {
     const isMoving = pose === 'broom_ride';
-    const floatBob = Math.sin(elapsed * 2.5) * 0.075;
-    const sway = Math.sin(elapsed * 1.9) * 0.045;
-    const bodyY = 0.44 + floatBob;
+    const st = getBroomRideState(elapsed, isMoving);
+    const lean =
+      (isMoving ? BROOM_LEAN_MOVING : BROOM_LEAN_IDLE) + Math.sin(elapsed * 1.6) * 0.018;
+    const bodyRoll = st.roll * 0.6;
 
-    // Perched gracefully side-saddle / poised atop the flying witch broom (Image 1)
-    rig.bodyPivot.position.set(0, bodyY, 0.02);
-    rig.bodyPivot.rotation.set(isMoving ? 0.14 : 0.04, 0, sway);
+    // 1) Hông ngồi đúng trên cán chổi (bám theo nhấp nhô / ngóc đầu của chổi)
+    broomLocalToRoot(st, 0, BROOM_SEAT_LIFT, BROOM_SEAT_Z, _broomHip);
+    _broomEuler.set(lean, 0, bodyRoll, 'XYZ');
+    _broomQuat.setFromEuler(_broomEuler);
+    _broomOff.set(0, 0.52, 0).applyQuaternion(_broomQuat); // hông cách gốc bodyPivot 0.52
+    rig.bodyPivot.position.set(
+      _broomHip.x - _broomOff.x,
+      _broomHip.y - _broomOff.y,
+      _broomHip.z - _broomOff.z,
+    );
+    rig.bodyPivot.rotation.set(lean, 0, bodyRoll); // khom người về phía trước
     if (rig.torsoGroup) rig.torsoGroup.position.y = 0.77;
+
+    // 2) Đầu ngẩng lên nhìn phía trước, hơi nghiêng theo gió
     rig.headPivot.position.y = HEAD_PIVOT_Y;
-    rig.headPivot.rotation.set(isMoving ? -0.1 : 0.02, 0, -sway * 0.45);
+    rig.headPivot.rotation.set(
+      -lean + 0.14 + Math.sin(elapsed * 2.2) * 0.015,
+      Math.sin(elapsed * 0.9) * 0.05,
+      -bodyRoll * 0.5,
+    );
 
-    // Both hands grip forward-down onto the wooden broom handle cleanly
-    rig.leftArm.rotation.set(-0.78, 0, -0.18);
-    rig.rightArm.rotation.set(-0.78, 0, 0.18);
-    if (rig.leftElbow) rig.leftElbow.rotation.set(-0.46, 0, 0.08);
-    if (rig.rightElbow) rig.rightElbow.rotation.set(-0.46, 0, -0.08);
+    // 3) Hai tay vịn lên cán chổi (IK: bàn tay luôn chạm mặt trên cán)
+    _broomQuat.invert();
+    ([-1, 1] as const).forEach((side) => {
+      broomLocalToRoot(st, side * BROOM_GRIP_X, BROOM_STICK_R + 0.01, BROOM_GRIP_Z, _broomGrip);
+      _broomGrip.sub(rig.bodyPivot.position).applyQuaternion(_broomQuat);
+      const shoulder = side === -1 ? rig.leftArm : rig.rightArm;
+      const elbow = side === -1 ? rig.leftElbow : rig.rightElbow;
+      if (elbow) solveArmToPoint(shoulder, elbow, _broomGrip, side);
+    });
 
-    // Legs gracefully angled back in mid-air while riding
-    const legBob = Math.sin(elapsed * 2.5) * 0.06;
-    rig.leftLeg.rotation.set(0.32 + legBob, 0, -0.08);
-    rig.rightLeg.rotation.set(0.24 - legBob, 0, 0.08);
-    if (rig.leftKnee) rig.leftKnee.rotation.x = 0.72;
-    if (rig.rightKnee) rig.rightKnee.rotation.x = 0.64;
+    // 4) Hai chân vắt hai bên cán, đầu gối gập, bàn chân đung đưa nhẹ
+    const legBob = Math.sin(elapsed * 2.5 + 0.6) * 0.05;
+    const thigh = isMoving ? -0.4 : -0.52;
+    rig.leftLeg.rotation.set(thigh + legBob, 0, -0.1);
+    rig.rightLeg.rotation.set(thigh - legBob, 0, 0.1);
+    if (rig.leftKnee) rig.leftKnee.rotation.x = (isMoving ? 0.82 : 0.96) - legBob * 0.6;
+    if (rig.rightKnee) rig.rightKnee.rotation.x = (isMoving ? 0.78 : 0.92) + legBob * 0.6;
 
+    // 5) Váy / vạt áo dài: giữ buông thẳng theo trọng lực, bay nhẹ phía sau
     if (rig.skirtPivot) {
-      rig.skirtPivot.scale.set(1.06, 1, 1.06);
-      rig.skirtPivot.rotation.x = isMoving ? 0.22 : 0.08 + Math.sin(elapsed * 3.1) * 0.03;
+      rig.skirtPivot.scale.set(1.04, 1, 1.04);
+      rig.skirtPivot.rotation.x = -lean * 0.75 + (isMoving ? 0.05 : 0) + Math.sin(elapsed * 3.1) * 0.02;
+    }
+    if (rig.aoDaiFrontPanel) rig.aoDaiFrontPanel.rotation.x = -0.82;
+    if (rig.aoDaiBackPanel) {
+      rig.aoDaiBackPanel.rotation.x = (isMoving ? 0.2 : 0.1) + Math.sin(elapsed * 3.3) * 0.04;
     }
   } else if (pose === 'swim') {
     const treadBlend = THREE.MathUtils.clamp(mountAnim?.idleBlend ?? 0, 0, 1);

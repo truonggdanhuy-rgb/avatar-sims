@@ -127,11 +127,10 @@ export const GarmentPreview: React.FC<GarmentPreviewProps> = ({
                 strokeWidth="2.2"
                 strokeLinejoin="round"
               />
-              {/* Crisp V-Neck Collar & Feminine Bust Contour */}
+              {/* Cổ chữ V gọn (đã bỏ nét cong ngực) */}
               <path d="M34 22 L40 33 L46 22 Z" fill="#FDE2CC" stroke={outline} strokeWidth="1.6" strokeLinejoin="round" />
               <path d="M31 22 L36 32 L32 34 L28 25 Z" fill="#F1F5F9" stroke={outline} strokeWidth="1.6" strokeLinejoin="round" />
               <path d="M49 22 L44 32 L48 34 L52 25 Z" fill="#F1F5F9" stroke={outline} strokeWidth="1.6" strokeLinejoin="round" />
-              <path d="M30 41 Q35 44 39 40 M41 40 Q45 44 50 41" stroke="#CBD5E1" strokeWidth="1.6" strokeLinecap="round" fill="none" />
               <circle cx="40" cy="41" r="1.4" fill="#94A3B8" />
               <circle cx="40" cy="49" r="1.4" fill="#94A3B8" />
               <circle cx="40" cy="57" r="1.4" fill="#94A3B8" />

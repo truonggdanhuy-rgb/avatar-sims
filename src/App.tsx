@@ -56,6 +56,7 @@ import {
 import {createInitialOwnedMounts, MOUNT_CATALOG} from './data/mountCatalog';
 import {
   applyFashionPatch,
+  isShopEntryBlockedForSpecies,
   DEFAULT_AVATAR,
   migrateLegacyOwnedIds,
   normalizeLoadedAvatar,
@@ -3933,6 +3934,7 @@ function GameWorld({
   };
 
   const handleBuyShopItem = (item: ShopItem) => {
+    if (isShopEntryBlockedForSpecies(item, avatar.species)) return;
     if (ownedIds.includes(item.id) || stats.coins < item.price) return;
     setStats((prev) => ({
       ...prev,
@@ -3951,6 +3953,7 @@ function GameWorld({
 
   const handleBuyShopSet = (set: ShopSet, finalPrice: number) => {
     const missingIds = set.itemIds.filter((id) => !ownedIds.includes(id));
+    if (isShopEntryBlockedForSpecies(set, avatar.species)) return;
     if (missingIds.length === 0 || stats.coins < finalPrice) return;
     setStats((prev) => ({
       ...prev,

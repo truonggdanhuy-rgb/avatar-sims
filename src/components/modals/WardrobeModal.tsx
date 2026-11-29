@@ -6,6 +6,7 @@ import {
   FUR_COLOR_SWATCHES,
   SHOP_ITEMS,
   applyFashionPatch,
+  isShopEntryBlockedForSpecies,
   switchAvatarSpecies,
 } from '../../data/avatarCatalog';
 import {AvatarConfig, CharacterSpecies, ShopCategory, ShopItem} from '../../types/game';
@@ -44,6 +45,7 @@ export const WardrobeModal: React.FC<WardrobeModalProps> = ({
     (item) =>
       item.category === tab &&
       (!item.species || item.species === avatar.species) &&
+      !isShopEntryBlockedForSpecies(item, avatar.species) &&
       (ownedIds.includes(item.id) || item.price === 0),
   );
   const unequipPatch = OPTIONAL_UNEQUIP_PATCH[tab];

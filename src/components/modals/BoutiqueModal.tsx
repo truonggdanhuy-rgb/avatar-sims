@@ -5,6 +5,8 @@ import {
   SHOP_ITEMS,
   SHOP_SETS,
   applyFashionPatch,
+  genderLabelVi,
+  isShopEntryBlockedForSpecies,
 } from '../../data/avatarCatalog';
 import {
   AvatarConfig,
@@ -77,16 +79,19 @@ export const BoutiqueModal: React.FC<BoutiqueModalProps> = ({
   const isPreviewDirty = JSON.stringify(previewAvatar) !== JSON.stringify(avatar);
 
   const handleTry = (item: ShopItem) => {
+    if (isShopEntryBlockedForSpecies(item, avatar.species)) return;
     soundFX.tap();
     setPreviewAvatar((prev) => applyFashionPatch(prev, item.patch, item.species));
   };
 
   const handleTrySet = (set: ShopSet) => {
+    if (isShopEntryBlockedForSpecies(set, avatar.species)) return;
     soundFX.tap();
     setPreviewAvatar((prev) => applyFashionPatch(prev, set.patch, set.species));
   };
 
   const handleEquip = (item: ShopItem) => {
+    if (isShopEntryBlockedForSpecies(item, avatar.species)) return;
     soundFX.sparkle();
     const next = applyFashionPatch(avatar, item.patch, item.species);
     onEquipAvatar(next);
@@ -94,6 +99,7 @@ export const BoutiqueModal: React.FC<BoutiqueModalProps> = ({
   };
 
   const handleEquipSet = (set: ShopSet) => {
+    if (isShopEntryBlockedForSpecies(set, avatar.species)) return;
     soundFX.sparkle();
     const next = applyFashionPatch(avatar, set.patch, set.species);
     onEquipAvatar(next);
@@ -101,6 +107,7 @@ export const BoutiqueModal: React.FC<BoutiqueModalProps> = ({
   };
 
   const handleBuy = (item: ShopItem) => {
+    if (isShopEntryBlockedForSpecies(item, avatar.species)) return;
     if (coins < item.price) {
       soundFX.tap();
       return;
@@ -110,6 +117,7 @@ export const BoutiqueModal: React.FC<BoutiqueModalProps> = ({
   };
 
   const handleBuySetClick = (set: ShopSet, finalPrice: number) => {
+    if (isShopEntryBlockedForSpecies(set, avatar.species)) return;
     if (coins < finalPrice) {
       soundFX.tap();
       return;
@@ -266,6 +274,7 @@ export const BoutiqueModal: React.FC<BoutiqueModalProps> = ({
                           Math.round((set.price * missingIds.length) / set.itemIds.length),
                         );
                     const canAfford = coins >= finalPrice;
+                    const blockedGender = isShopEntryBlockedForSpecies(set, avatar.species);
 
                     // Pick top item and accessory/bag preview from set items
                     const previewTop =
@@ -350,19 +359,25 @@ export const BoutiqueModal: React.FC<BoutiqueModalProps> = ({
                         </div>
 
                         <div className="mt-3 flex items-center gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => handleTrySet(set)}
-                            className={`min-h-[36px] rounded-xl border px-3 text-[11px] font-semibold transition-transform active:scale-95 ${
-                              previewing
-                                ? 'border-[#B85769] bg-[#FCE7EC] text-[#9A3D4F]'
-                                : 'border-[#DFCCB0] bg-[#FAF3E8] text-[#5B422E]'
-                            }`}
-                          >
-                            Thử Set
-                          </button>
+                          {blockedGender ? (
+                            <div className="flex min-h-[36px] flex-1 items-center justify-center rounded-xl bg-[#E6DDD1] px-2 text-[11px] font-bold text-[#8A7A6B]">
+                              {genderLabelVi(blockedGender)}
+                            </div>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => handleTrySet(set)}
+                              className={`min-h-[36px] rounded-xl border px-3 text-[11px] font-semibold transition-transform active:scale-95 ${
+                                previewing
+                                  ? 'border-[#B85769] bg-[#FCE7EC] text-[#9A3D4F]'
+                                  : 'border-[#DFCCB0] bg-[#FAF3E8] text-[#5B422E]'
+                              }`}
+                            >
+                              Thử Set
+                            </button>
+                          )}
 
-                          {ownedAll ? (
+                          {blockedGender ? null : ownedAll ? (
                             <button
                               type="button"
                               onClick={() => handleEquipSet(set)}
@@ -428,6 +443,7 @@ export const BoutiqueModal: React.FC<BoutiqueModalProps> = ({
                       const equipped = isItemEquipped(avatar, item);
                       const previewing = isItemEquipped(previewAvatar, item);
                       const canAfford = coins >= item.price;
+                      const blockedGender = isShopEntryBlockedForSpecies(item, avatar.species);
 
                       return (
                         <div
@@ -444,7 +460,10 @@ export const BoutiqueModal: React.FC<BoutiqueModalProps> = ({
                           <button
                             type="button"
                             onClick={() => handleTry(item)}
-                            className="relative flex h-24 w-full items-center justify-center bg-[#FBF6EE] p-2 transition-transform active:scale-95"
+                            disabled={Boolean(blockedGender)}
+                            className={`relative flex h-24 w-full items-center justify-center bg-[#FBF6EE] p-2 transition-transform active:scale-95 ${
+                              blockedGender ? 'opacity-60' : ''
+                            }`}
                             aria-label={`Thử ${item.name}`}
                           >
                             {item.species && (
@@ -476,19 +495,25 @@ export const BoutiqueModal: React.FC<BoutiqueModalProps> = ({
                             </div>
 
                             <div className="flex items-center gap-1.5">
-                              <button
-                                type="button"
-                                onClick={() => handleTry(item)}
-                                className={`min-h-[36px] rounded-xl border px-2.5 text-[11px] font-semibold transition-transform active:scale-95 ${
-                                  previewing
-                                    ? 'border-[#B85769] bg-[#FCE7EC] text-[#9A3D4F]'
-                                    : 'border-[#DFCCB0] bg-[#FAF3E8] text-[#5B422E]'
-                                }`}
-                              >
-                                Thử
-                              </button>
+                              {blockedGender ? (
+                                <div className="flex min-h-[36px] flex-1 items-center justify-center rounded-xl bg-[#E6DDD1] px-2 text-center text-[10.5px] font-bold leading-tight text-[#8A7A6B]">
+                                  {genderLabelVi(blockedGender)}
+                                </div>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => handleTry(item)}
+                                  className={`min-h-[36px] rounded-xl border px-2.5 text-[11px] font-semibold transition-transform active:scale-95 ${
+                                    previewing
+                                      ? 'border-[#B85769] bg-[#FCE7EC] text-[#9A3D4F]'
+                                      : 'border-[#DFCCB0] bg-[#FAF3E8] text-[#5B422E]'
+                                  }`}
+                                >
+                                  Thử
+                                </button>
+                              )}
 
-                              {owned ? (
+                              {blockedGender ? null : owned ? (
                                 <button
                                   type="button"
                                   onClick={() => handleEquip(item)}

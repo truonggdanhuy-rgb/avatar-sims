@@ -1,0 +1,56 @@
+import * as THREE from 'three';
+
+/**
+ * Thông số dùng chung giữa chổi phù thủy (mounts3d.ts) và tư thế ngồi chổi của nhân vật (avatar3d.ts).
+ * Hai bên cùng đọc 1 nguồn nên tay nhân vật luôn bám đúng cán chổi khi chổi nhấp nhô / nghiêng.
+ */
+
+/** Độ cao trục cán chổi (không gian gốc của mount, tính từ mặt đất). */
+export const BROOM_STICK_Y = 0.94;
+/** Bán kính cán chổi. */
+export const BROOM_STICK_R = 0.034;
+/** Vị trí ngồi (tâm hông) dọc theo cán chổi (trục +Z hướng về phía trước). */
+export const BROOM_SEAT_Z = -0.08;
+/** Hông nằm cao hơn trục cán bao nhiêu. */
+export const BROOM_SEAT_LIFT = 0.0;
+/** Điểm hai bàn tay nắm trên cán chổi (+Z = phía trước người ngồi). */
+export const BROOM_GRIP_Z = 0.16;
+export const BROOM_GRIP_X = 0.045;
+/** Độ khom người (rad) khi bay / khi lơ lửng. */
+export const BROOM_LEAN_MOVING = 0.56;
+export const BROOM_LEAN_IDLE = 0.46;
+
+export interface BroomRideState {
+  /** nhấp nhô lên xuống */
+  bob: number;
+  /** góc ngóc đầu chổi quanh trục X (âm = mũi chổi hếch lên) */
+  tilt: number;
+  /** nghiêng ngang quanh trục Z */
+  roll: number;
+}
+
+export function getBroomRideState(elapsed: number, isMoving: boolean): BroomRideState {
+  return {
+    bob: Math.sin(elapsed * 2.5) * 0.06,
+    tilt: (isMoving ? -0.1 : -0.12) + Math.sin(elapsed * 2.0) * 0.02,
+    roll: Math.sin(elapsed * 1.9) * 0.03,
+  };
+}
+
+const _q = new THREE.Quaternion();
+const _e = new THREE.Euler();
+
+/** Chuyển 1 điểm trong hệ toạ độ cán chổi sang hệ gốc mount. */
+export function broomLocalToRoot(
+  state: BroomRideState,
+  x: number,
+  y: number,
+  z: number,
+  out: THREE.Vector3,
+): THREE.Vector3 {
+  _e.set(state.tilt, 0, state.roll, 'XYZ');
+  _q.setFromEuler(_e);
+  out.set(x, y, z).applyQuaternion(_q);
+  out.y += BROOM_STICK_Y + state.bob;
+  return out;
+}

@@ -4902,6 +4902,43 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
 
+    /**
+     * Vùng chạm chính xác: chỉ tính khi tia chạm trúng ĐÚNG bề mặt nhìn thấy của nhân vật
+     * (thân, đầu, tay, chân, đồ đang cầm, thú cưỡi), bỏ qua hộp vô hình, bóng đổ, nameplate,
+     * hiệu ứng trong suốt. Trả về khoảng cách chạm gần nhất hoặc null nếu không trúng.
+     */
+    const getRigSurfaceHitDistance = (
+      rigRoot: THREE.Object3D,
+      ignore: THREE.Object3D[],
+      shadowDisc?: THREE.Object3D | null,
+    ): number | null => {
+      if (!rigRoot.visible) return null;
+      const list = raycaster.intersectObject(rigRoot, true);
+      for (const h of list) {
+        const o = h.object as THREE.Mesh;
+        if (!(o as THREE.Mesh).isMesh) continue;
+        if (ignore.includes(o) || (shadowDisc && o === shadowDisc)) continue;
+        const mat = o.material as THREE.Material | THREE.Material[] | undefined;
+        const m0 = Array.isArray(mat) ? mat[0] : mat;
+        if (!m0 || m0.visible === false) continue;
+        if (m0.transparent && m0.opacity < 0.4) continue;
+        if (m0.depthWrite === false) continue;
+        let hidden = false;
+        let p: THREE.Object3D | null = o;
+        while (p) {
+          if (!p.visible) {
+            hidden = true;
+            break;
+          }
+          if (p === rigRoot) break;
+          p = p.parent;
+        }
+        if (hidden) continue;
+        return h.distance;
+      }
+      return null;
+    };
+
     const handlePointerTap = (clientX: number, clientY: number) => {
       if (parachuteCtrl.active || treehouseState.climbing) return;
       if (
@@ -5063,7 +5100,42 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
       setRemoteArcMenuPos(null);
 
       // 1. Check interactive buildings/objects/NPCs/player
-      const hits = raycaster.intersectObjects(currentClickTargets, true);
+      // Hộp vô hình của nhân vật KHÔNG còn nhận chạm: chỉ chạm trúng thân nhân vật thật mới bật tab hành động.
+      const allTargetHits = raycaster.intersectObjects(currentClickTargets, true);
+      const hits = allTargetHits.filter(
+        (h) => h.object !== playerProxy && h.object.userData?.kind !== 'remote_player',
+      );
+      // Người chơi khác: cũng chỉ nhận chạm khi trúng thân thật, không dùng hộp vô hình
+      {
+        let nearestRemote: {ent: RemotePlayerEntity; dist: number} | null = null;
+        for (const ent of remoteEntities.values()) {
+          if (!ent.visibleInZone || !canSeeRemoteInCurrentZone(stateRef.current.zone, ent)) continue;
+          const d = getRigSurfaceHitDistance(ent.rig.root, [ent.clickProxy], ent.rig.shadowDisc);
+          if (d !== null && (!nearestRemote || d < nearestRemote.dist)) {
+            nearestRemote = {ent, dist: d};
+          }
+        }
+        if (nearestRemote && (hits.length === 0 || nearestRemote.dist <= hits[0].distance + 0.01)) {
+          hits.unshift({
+            distance: nearestRemote.dist,
+            point: new THREE.Vector3(),
+            object: nearestRemote.ent.clickProxy,
+          } as THREE.Intersection);
+        }
+      }
+      const playerSurfaceDist = getRigSurfaceHitDistance(
+        playerRig.root,
+        [playerProxy],
+        playerRig.shadowDisc,
+      );
+      if (
+        playerSurfaceDist !== null &&
+        (hits.length === 0 || playerSurfaceDist <= hits[0].distance + 0.01)
+      ) {
+        soundFX.tap();
+        setActionsTrayOpen((prev) => !prev);
+        return;
+      }
       if (hits.length > 0) {
         let obj: THREE.Object3D | null = hits[0].object;
         while (obj && (!obj.userData || !obj.userData.kind)) {
