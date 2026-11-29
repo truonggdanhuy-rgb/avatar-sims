@@ -420,13 +420,6 @@ export const SHOP_ITEMS: ShopItem[] = [
     patch: {top: 'knit_sweater', topColor: '#E8B84B'},
   },
   {
-    id: 'top_sundress_sage',
-    category: 'tops',
-    name: 'Áo Hai Dây Xanh Lá',
-    price: 155,
-    patch: {top: 'sundress', topColor: '#6BA383'},
-  },
-  {
     id: 'top_sailor_plum',
     category: 'tops',
     name: 'Áo Thủy Thủ Tím Mận',
@@ -1357,7 +1350,7 @@ export const SHOP_ITEMS: ShopItem[] = [
     id: 'head_picnic_bonnet_girl',
     category: 'head',
     species: 'bunny',
-    name: 'Mũ Khăn Caro Picnic (Nữ)',
+    name: 'Mũ Tai Bèo Caro (Nữ)',
     price: 215,
     patch: {headItem: 'picnic_bonnet_girl', headItemColor: '#E84F5E'},
   },
@@ -2076,7 +2069,7 @@ export const SHOP_SETS: ShopSet[] = [
     id: 'set_student_2011_girl',
     species: 'bunny',
     name: 'Set Học Sinh Caro Đỏ 20-11 (Nữ)',
-    subtitle: 'Mũ caro khoét tai · Váy yếm sơ mi · Túi đeo vai · Tất cao',
+    subtitle: 'Mũ tai bèo caro · Váy yếm sơ mi · Túi đeo vai · Tất cao',
     price: 840,
     itemIds: [
       'head_picnic_bonnet_girl',
@@ -2629,6 +2622,7 @@ const VALID_BACKPACKS = new Set<string>([
 ]);
 
 const LEGACY_TOP_FALLBACK: Record<string, TopStyle> = {
+  sundress: 'knit_sweater',
   witch_cat_dress: 'knit_sweater',
   vampire_lady_dress: 'knit_sweater',
   vampire_prince_coat: 'cardigan_vest',
@@ -2911,6 +2905,7 @@ const LEGACY_OWNED_ID_MAP: Record<string, string> = {
   head_royal_crown: 'head_royal_crown_girl',
   head_headphone_pastel: 'head_headphone_girl',
   head_picnic_bonnet: 'head_picnic_bonnet_girl',
+  top_sundress_sage: 'top_sweater_butter',
   head_sunflower_hat: 'head_sunflower_hat_girl',
   hair_boy_khan_ran: 'head_khan_ran_boy',
   acc_glasses_wood: 'acc_glasses_boy',
