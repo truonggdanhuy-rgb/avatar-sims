@@ -33,6 +33,12 @@ import {
 } from 'lucide-react';
 import * as THREE from 'three';
 import {isIOSLike} from '../utils/platform';
+import {
+  compileSceneNonBlocking,
+  isSoftwareGlCached,
+  releaseRenderer,
+  safePixelRatio,
+} from '../utils/webgl';
 import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
 import {WELL_WATER_MAX} from '../data/farmCatalog';
@@ -1560,6 +1566,7 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
   const [farmToolsOpen, setFarmToolsOpen] = useState(false);
   const [actionsTrayOpen, setActionsTrayOpen] = useState(false);
   const [webglError, setWebglError] = useState(false);
+  const [webglContextLost, setWebglContextLost] = useState(false);
   const [jumpIdleDimmed, setJumpIdleDimmed] = useState(false);
   const jumpDimTimerRef = useRef<number | null>(null);
 
@@ -2041,19 +2048,7 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
     const container = mountRef.current;
     if (!container) return;
 
-    const isSoftwareGl = (() => {
-      try {
-        const gl = document.createElement('canvas').getContext('webgl2');
-        if (!gl) return true;
-        const ext = gl.getExtension('WEBGL_debug_renderer_info');
-        const param = ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER;
-        const gpu = String(gl.getParameter(param));
-        gl.getExtension('WEBGL_lose_context')?.loseContext();
-        return /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu);
-      } catch {
-        return true;
-      }
-    })();
+    const isSoftwareGl = isSoftwareGlCached();
 
     let renderer: THREE.WebGLRenderer;
     try {
@@ -2073,18 +2068,30 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
       typeof window !== 'undefined' &&
       (window.matchMedia?.('(pointer: coarse)').matches || navigator.maxTouchPoints > 0);
     // Đồ họa 100%: dùng đúng độ phân giải thật của màn hình (điện thoại 2x-3x), không giảm xuống cho mờ
-    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(Math.max(window.devicePixelRatio || 1, 1), 3));
     renderer.shadowMap.enabled = false;
 
     const width = container.clientWidth || window.innerWidth || 800;
     const height = container.clientHeight || window.innerHeight || 600;
+    renderer.setPixelRatio(safePixelRatio(width, height, isSoftwareGl));
     renderer.setSize(width, height);
     container.appendChild(renderer.domElement);
 
+    // Máy yếu có thể bị trình duyệt thu hồi WebGL context (thiếu RAM/GPU): báo người chơi thay vì đứng im.
+    let contextLostTimer: number | null = null;
     const handleContextLost = (e: Event) => {
       e.preventDefault();
+      // Cho trình duyệt 3.5 giây tự khôi phục; không được thì hiện nút Tải lại.
+      contextLostTimer = window.setTimeout(() => setWebglContextLost(true), 3500);
+    };
+    const handleContextRestored = () => {
+      if (contextLostTimer !== null) {
+        clearTimeout(contextLostTimer);
+        contextLostTimer = null;
+      }
+      setWebglContextLost(false);
     };
     renderer.domElement.addEventListener('webglcontextlost', handleContextLost);
+    renderer.domElement.addEventListener('webglcontextrestored', handleContextRestored);
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color('#B2DDF2');
@@ -2092,10 +2099,16 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
 
     const pmrem = new THREE.PMREMGenerator(renderer);
     const roomEnv = new RoomEnvironment();
-    const envTex = pmrem.fromScene(roomEnv, 0.04).texture;
+    // Một số GPU di động yếu không tạo được môi trường phản chiếu: bỏ qua thay vì làm sập cả game.
+    let envTex: THREE.Texture;
+    try {
+      envTex = pmrem.fromScene(roomEnv, 0.04).texture;
+      scene.environment = envTex;
+      scene.environmentIntensity = 0.42;
+    } catch {
+      envTex = new THREE.Texture();
+    }
     roomEnv.dispose();
-    scene.environment = envTex;
-    scene.environmentIntensity = 0.42;
     pmrem.dispose();
 
     const initCam = getResponsiveCameraSettings(stateRef.current.zone, width / height);
@@ -3822,11 +3835,7 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
       syncPetCompanion(zoneChanged);
       refreshClickTargetsWithPet();
       if (!isSoftwareGl) {
-        try {
-          renderer.compile(scene, camera);
-        } catch {
-          // ignore shader pre-compile issues
-        }
+        compileSceneNonBlocking(renderer, scene, camera);
       }
     };
 
@@ -10429,11 +10438,7 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
     }
 
     if (!isSoftwareGl) {
-      try {
-        renderer.compile(scene, camera);
-      } catch {
-        // ignore shader pre-compile issues
-      }
+      compileSceneNonBlocking(renderer, scene, camera);
     }
     tick();
 
@@ -10451,7 +10456,9 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
       resizeObserver.disconnect();
       controls.removeEventListener('start', onControlsStart);
       controls.dispose();
+      if (contextLostTimer !== null) clearTimeout(contextLostTimer);
       renderer.domElement.removeEventListener('webglcontextlost', handleContextLost);
+      renderer.domElement.removeEventListener('webglcontextrestored', handleContextRestored);
       renderer.domElement.removeEventListener('pointerdown', onPointerDown);
       renderer.domElement.removeEventListener('pointerup', onPointerUp);
       if (shouldAutoFullscreen) {
@@ -10491,7 +10498,7 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
       selectionRing.geometry.dispose();
       (selectionRing.material as THREE.Material).dispose();
       envTex.dispose();
-      renderer.dispose();
+      releaseRenderer(renderer);
       if (renderer.domElement.parentNode === container) {
         container.removeChild(renderer.domElement);
       }
@@ -10624,6 +10631,19 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
       {webglError && (
         <div className="absolute inset-0 flex items-center justify-center bg-[#DFEFE0] p-6 text-center text-sm font-semibold text-[#4A3525]">
           Trình duyệt chưa hỗ trợ WebGL để hiển thị thị trấn 3D.
+        </div>
+      )}
+
+      {webglContextLost && !webglError && (
+        <div className="absolute inset-0 z-[60] flex flex-col items-center justify-center gap-3 bg-[#DFEFE0]/95 p-6 text-center text-sm font-semibold text-[#4A3525]">
+          <p>Thiết bị tạm thời thu hồi bộ nhớ đồ họa. Dữ liệu của bạn vẫn an toàn.</p>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="rounded-2xl bg-emerald-500 px-5 py-2.5 text-sm font-bold text-white shadow-lg active:scale-95"
+          >
+            Tải lại game
+          </button>
         </div>
       )}
 

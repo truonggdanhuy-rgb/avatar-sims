@@ -4,6 +4,7 @@ import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.j
 import {buildAvatarRig, updateAvatarRigAnimation} from '../three/avatar3d';
 import {clayMat} from '../three/materials';
 import {AvatarConfig} from '../types/game';
+import {compileSceneNonBlocking, isSoftwareGlCached, releaseRenderer, safePixelRatio} from '../utils/webgl';
 
 interface AvatarPreview3DProps {
   avatar: AvatarConfig;
@@ -37,6 +38,7 @@ export const AvatarPreview3D: React.FC<AvatarPreview3DProps> = ({
 
   const [activeAngle, setActiveAngle] = useState<AngleKey | null>(null);
   const [headZoom, setHeadZoom] = useState(false);
+  const [webglFailed, setWebglFailed] = useState(false);
 
   useEffect(() => {
     avatarRef.current = avatar;
@@ -62,39 +64,43 @@ export const AvatarPreview3D: React.FC<AvatarPreview3DProps> = ({
     const container = mountRef.current;
     if (!container) return;
 
-    const isSoftwareGl = (() => {
-      const gl = document.createElement('canvas').getContext('webgl2');
-      if (!gl) return true;
-      const ext = gl.getExtension('WEBGL_debug_renderer_info');
-      const param = ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER;
-      const gpu = String(gl.getParameter(param));
-      gl.getExtension('WEBGL_lose_context')?.loseContext();
-      return /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu);
-    })();
+    const isSoftwareGl = isSoftwareGlCached();
 
-    const renderer = new THREE.WebGLRenderer({
-      antialias: !isSoftwareGl,
-      alpha: true,
-      powerPreference: 'high-performance',
-    });
+    // Máy không tạo được WebGL: hiện khung trống thay vì làm sập toàn bộ game (màn hình chờ vô hạn).
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        antialias: !isSoftwareGl,
+        alpha: true,
+        powerPreference: 'high-performance',
+      });
+    } catch {
+      setWebglFailed(true);
+      return;
+    }
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 0.98;
-    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(Math.max(window.devicePixelRatio || 1, 1), 3));
     renderer.shadowMap.enabled = false;
 
     const width = container.clientWidth || 260;
     const height = container.clientHeight || 190;
+    renderer.setPixelRatio(safePixelRatio(width, height, isSoftwareGl));
     renderer.setSize(width, height);
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
     const pmrem = new THREE.PMREMGenerator(renderer);
     const roomEnv = new RoomEnvironment();
-    const envTex = pmrem.fromScene(roomEnv, 0.04).texture;
+    let envTex: THREE.Texture;
+    try {
+      envTex = pmrem.fromScene(roomEnv, 0.04).texture;
+      scene.environment = envTex;
+      scene.environmentIntensity = 0.42;
+    } catch {
+      envTex = new THREE.Texture();
+    }
     roomEnv.dispose();
-    scene.environment = envTex;
-    scene.environmentIntensity = 0.42;
     pmrem.dispose();
 
     const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 30);
@@ -230,11 +236,7 @@ export const AvatarPreview3D: React.FC<AvatarPreview3DProps> = ({
       renderer.render(scene, camera);
     }
 
-    try {
-      renderer.compile(scene, camera);
-    } catch {
-      // ignore shader pre-compile issues
-    }
+    compileSceneNonBlocking(renderer, scene, camera);
     tick();
 
     return () => {
@@ -247,7 +249,7 @@ export const AvatarPreview3D: React.FC<AvatarPreview3DProps> = ({
       window.removeEventListener('orientationchange', handleResize);
       resizeObserver.disconnect();
       envTex.dispose();
-      renderer.dispose();
+      releaseRenderer(renderer);
       if (dom.parentNode === container) container.removeChild(dom);
     };
   }, []);
@@ -258,6 +260,11 @@ export const AvatarPreview3D: React.FC<AvatarPreview3DProps> = ({
         ref={mountRef}
         className="h-full w-full cursor-grab active:cursor-grabbing"
       />
+      {webglFailed && (
+        <div className="absolute inset-0 flex items-center justify-center text-[10px] font-semibold text-[#8A6240]">
+          Không hiển thị được 3D
+        </div>
+      )}
       {showInspectorControls && (
         <div className="pointer-events-none absolute inset-x-1.5 top-1.5 flex flex-wrap items-center justify-between gap-1 sm:inset-x-2 sm:top-2">
           <div className="pointer-events-auto flex items-center gap-0.5 rounded-xl border border-[#DFC7A5] bg-[#FFF8EB]/95 p-0.5 shadow-xs sm:gap-1">

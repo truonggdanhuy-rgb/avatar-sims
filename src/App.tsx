@@ -5792,45 +5792,60 @@ export default function App() {
     activeAccountRef.current = rememberedAccount;
   }, [rememberedAccount]);
 
-  // Initial load: check remembered account in IndexedDB & refresh latest cloud preview
+  // Initial load: check remembered account in IndexedDB & refresh latest cloud preview.
+  // Chống treo ở máy yếu/mạng chậm: màn hình chờ luôn được tắt sau tối đa ~4 giây,
+  // việc làm mới dữ liệu từ máy chủ chạy ngầm phía sau, không chặn người chơi.
   useEffect(() => {
     let cancelled = false;
+    const stopLoading = () => {
+      if (!cancelled) setIsLoadingAccount(false);
+    };
+    const watchdog = window.setTimeout(stopLoading, 4000);
+
     const init = async () => {
-      const savedAcc = await loadRememberedAccount();
-      if (cancelled) return;
-      if (savedAcc) {
-        setRememberedAccount(savedAcc);
-        setLastCloudSyncAt(savedAcc.updatedAt);
-        if (getSupabaseConfig().isConfigured) {
-          const fresh = await fetchRememberedProfile(savedAcc);
-          if (cancelled) return;
-          if (fresh.ok) {
-            setRememberedAccount(fresh.account);
-            setLastCloudSyncAt(fresh.account.updatedAt);
-            if (fresh.account.saveJson) {
-              try {
-                localStorage.setItem(
-                  STORAGE_KEY,
-                  JSON.stringify({
-                    ...fresh.account.saveJson,
-                    characterCreated: true,
-                  }),
-                );
-              } catch {
-                // ignore quota errors
+      try {
+        const savedAcc = await loadRememberedAccount();
+        if (cancelled) return;
+        if (savedAcc) {
+          setRememberedAccount(savedAcc);
+          setLastCloudSyncAt(savedAcc.updatedAt);
+          // Đã có tài khoản ghi nhớ từ máy → cho vào ngay, làm mới ngầm sau.
+          stopLoading();
+          if (getSupabaseConfig().isConfigured) {
+            const fresh = await fetchRememberedProfile(savedAcc);
+            if (cancelled) return;
+            if (fresh.ok) {
+              setRememberedAccount(fresh.account);
+              setLastCloudSyncAt(fresh.account.updatedAt);
+              if (fresh.account.saveJson) {
+                try {
+                  localStorage.setItem(
+                    STORAGE_KEY,
+                    JSON.stringify({
+                      ...fresh.account.saveJson,
+                      characterCreated: true,
+                    }),
+                  );
+                } catch {
+                  // ignore quota errors
+                }
               }
+            } else if (fresh.isAuthError) {
+              await clearRememberedAccount();
+              if (!cancelled) setRememberedAccount(null);
             }
-          } else if (fresh.isAuthError) {
-            await clearRememberedAccount();
-            if (!cancelled) setRememberedAccount(null);
           }
         }
+      } catch {
+        // Bất kỳ lỗi nào (IndexedDB hỏng, mạng đứt...) cũng không được giữ người chơi ở màn hình chờ.
+      } finally {
+        stopLoading();
       }
-      if (!cancelled) setIsLoadingAccount(false);
     };
     void init();
     return () => {
       cancelled = true;
+      window.clearTimeout(watchdog);
     };
   }, []);
 

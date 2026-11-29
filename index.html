@@ -17,10 +17,36 @@
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <!-- Font tải NỀN (không chặn hiển thị): nếu mạng chậm/bị chặn Google Fonts, game vẫn mở bình thường -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" /></noscript>
   </head>
   <body class="overflow-hidden select-none antialiased">
     <div id="root"></div>
+    <!-- Màn hình chờ ban đầu + bộ canh chừng: nếu sau 25 giây game chưa khởi động (máy rất yếu/mạng rất chậm/trình duyệt quá cũ) thì hiện hướng dẫn thay vì đứng im -->
+    <div id="ttm-boot" style="position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#BFE6F7;color:#0B3B60;font-family:system-ui,sans-serif;text-align:center;padding:24px">
+      <div style="font-size:20px;font-weight:800">Thị Trấn Mây</div>
+      <div id="ttm-boot-msg" style="font-size:13px;font-weight:600">Đang tải game, vui lòng đợi...</div>
+      <button id="ttm-boot-btn" type="button" onclick="location.reload()" style="display:none;border:0;border-radius:14px;background:#10b981;color:#fff;font-weight:700;font-size:14px;padding:10px 20px">Tải lại game</button>
+    </div>
+    <script>
+      (function () {
+        function show(msg) {
+          var m = document.getElementById('ttm-boot-msg');
+          var b = document.getElementById('ttm-boot-btn');
+          if (m) m.textContent = msg;
+          if (b) b.style.display = 'inline-block';
+        }
+        setTimeout(function () {
+          if (window.__ttmBooted) return;
+          show('Máy tải hơi chậm. Hãy kiểm tra mạng, đóng bớt ứng dụng khác rồi bấm Tải lại. Nếu đang mở trong Zalo/Facebook, hãy mở bằng Chrome hoặc Safari.');
+        }, 25000);
+        window.addEventListener('error', function (e) {
+          if (window.__ttmBooted) return;
+          show('Trình duyệt này chưa chạy được game (' + ((e && e.message) || 'lỗi tải') + '). Hãy cập nhật trình duyệt hoặc mở bằng Chrome/Safari bản mới.');
+        });
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

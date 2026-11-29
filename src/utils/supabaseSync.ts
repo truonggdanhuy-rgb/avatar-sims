@@ -46,9 +46,32 @@ const TAB_SESSION_ID = `sess_${createRandomId(12)}`;
 let memoryDeviceId: string | null = null;
 let memoryRemembered: RememberedAccount | null | undefined = undefined;
 
+// Một số máy (Safari chế độ riêng tư, trình duyệt nhúng Zalo/Facebook, máy gần đầy bộ nhớ, cache hỏng)
+// khiến indexedDB.open() KHÔNG BAO GIỜ trả lời → trước đây game đứng mãi ở màn hình chờ.
+// Giờ mọi thao tác IndexedDB đều có hạn chót; quá hạn thì coi như "không có dữ liệu" và chạy tiếp.
+const IDB_TIMEOUT_MS = 2500;
+let idbDbPromise: Promise<IDBDatabase | null> | null = null;
+
 function openAuthDb(): Promise<IDBDatabase | null> {
   if (typeof indexedDB === 'undefined') return Promise.resolve(null);
-  return new Promise((resolve) => {
+  if (idbDbPromise) return idbDbPromise;
+  const attempt = new Promise<IDBDatabase | null>((resolve) => {
+    let settled = false;
+    const finish = (db: IDBDatabase | null) => {
+      if (settled) {
+        // Đến muộn sau khi đã quá hạn: đóng lại cho nhẹ máy.
+        try {
+          db?.close();
+        } catch {
+          // ignore
+        }
+        return;
+      }
+      settled = true;
+      window.clearTimeout(timer);
+      resolve(db);
+    };
+    const timer = window.setTimeout(() => finish(null), IDB_TIMEOUT_MS);
     try {
       const req = indexedDB.open(IDB_NAME, 1);
       req.onupgradeneeded = () => {
@@ -57,10 +80,39 @@ function openAuthDb(): Promise<IDBDatabase | null> {
           db.createObjectStore(IDB_STORE);
         }
       };
-      req.onsuccess = () => resolve(req.result);
-      req.onerror = () => resolve(null);
+      req.onsuccess = () => finish(req.result);
+      req.onerror = () => finish(null);
+      req.onblocked = () => finish(null);
     } catch {
-      resolve(null);
+      finish(null);
+    }
+  });
+  idbDbPromise = attempt.then((db) => {
+    if (!db) idbDbPromise = null; // lần sau thử lại
+    return db;
+  });
+  return idbDbPromise;
+}
+
+function withIdbTimeout<T>(run: (resolve: (v: T) => void) => void, fallback: T): Promise<T> {
+  return new Promise<T>((resolve) => {
+    let done = false;
+    const timer = window.setTimeout(() => {
+      if (!done) {
+        done = true;
+        resolve(fallback);
+      }
+    }, IDB_TIMEOUT_MS);
+    const finish = (v: T) => {
+      if (done) return;
+      done = true;
+      window.clearTimeout(timer);
+      resolve(v);
+    };
+    try {
+      run(finish);
+    } catch {
+      finish(fallback);
     }
   });
 }
@@ -68,46 +120,36 @@ function openAuthDb(): Promise<IDBDatabase | null> {
 async function idbGet<T>(key: string): Promise<T | null> {
   const db = await openAuthDb();
   if (!db) return null;
-  return new Promise((resolve) => {
-    try {
-      const tx = db.transaction(IDB_STORE, 'readonly');
-      const req = tx.objectStore(IDB_STORE).get(key);
-      req.onsuccess = () => resolve((req.result as T | undefined) ?? null);
-      req.onerror = () => resolve(null);
-    } catch {
-      resolve(null);
-    }
-  });
+  return withIdbTimeout<T | null>((resolve) => {
+    const tx = db.transaction(IDB_STORE, 'readonly');
+    const req = tx.objectStore(IDB_STORE).get(key);
+    req.onsuccess = () => resolve((req.result as T | undefined) ?? null);
+    req.onerror = () => resolve(null);
+  }, null);
 }
 
 async function idbSet<T>(key: string, value: T): Promise<void> {
   const db = await openAuthDb();
   if (!db) return;
-  await new Promise<void>((resolve) => {
-    try {
-      const tx = db.transaction(IDB_STORE, 'readwrite');
-      tx.objectStore(IDB_STORE).put(value, key);
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => resolve();
-    } catch {
-      resolve();
-    }
-  });
+  await withIdbTimeout<void>((resolve) => {
+    const tx = db.transaction(IDB_STORE, 'readwrite');
+    tx.objectStore(IDB_STORE).put(value, key);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => resolve();
+    tx.onabort = () => resolve();
+  }, undefined);
 }
 
 async function idbDelete(key: string): Promise<void> {
   const db = await openAuthDb();
   if (!db) return;
-  await new Promise<void>((resolve) => {
-    try {
-      const tx = db.transaction(IDB_STORE, 'readwrite');
-      tx.objectStore(IDB_STORE).delete(key);
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => resolve();
-    } catch {
-      resolve();
-    }
-  });
+  await withIdbTimeout<void>((resolve) => {
+    const tx = db.transaction(IDB_STORE, 'readwrite');
+    tx.objectStore(IDB_STORE).delete(key);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => resolve();
+    tx.onabort = () => resolve();
+  }, undefined);
 }
 
 export async function getOrCreateDeviceId(): Promise<string> {
