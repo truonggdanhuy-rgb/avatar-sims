@@ -224,8 +224,8 @@ export const AvatarPreview3D: React.FC<AvatarPreview3DProps> = ({
         currentRig,
         'idle',
         elapsed,
-        avatarRef.current.eyeStyle === 'happy_arc' ||
-          avatarRef.current.eyeStyle === 'box_sleepy',
+        avatarRef.current.eyeStyle === 'bunny_sleepy' ||
+          avatarRef.current.eyeStyle === 'fox_sleepy',
       );
       renderer.render(scene, camera);
     }

@@ -119,7 +119,7 @@ export const StarterCharacterModal: React.FC<StarterCharacterModalProps> = ({
               </h1>
               <p className="hidden text-xs font-medium text-[#7A6048] sm:block">
                 {mode === 'create'
-                  ? 'Chọn nhân vật Nam hoặc Nữ & đặt tên để bắt đầu hành trình'
+                  ? 'Chọn Thỏ Xinh (Nữ) hoặc Cáo Đỏ (Nam) & đặt tên để bắt đầu hành trình'
                   : 'Dán mã lưu tài khoản từ máy cũ để tiếp tục hành trình của bạn'}
               </p>
             </div>
@@ -293,6 +293,9 @@ export const StarterCharacterModal: React.FC<StarterCharacterModalProps> = ({
                     );
                   })}
                 </div>
+                <p className="mt-2 rounded-xl border border-[#DFCCB0] bg-[#FFF8EB] px-3 py-1.5 text-[11px] font-semibold text-[#6F4E37]">
+                  Sau này bạn vẫn có thể chuyển sang nhân vật <b>Thỏ Xinh / Cáo Đỏ</b> bất cứ lúc nào trong <b>Tủ Đồ</b>.
+                </p>
               </div>
 
               {/* Included Wardrobe Items */}

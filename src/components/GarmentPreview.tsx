@@ -546,92 +546,28 @@ export const GarmentPreview: React.FC<GarmentPreviewProps> = ({
           );
         }
 
-        if (style === 'vampire_prince_coat') {
+        if (style === 'judy_uniform') {
           return (
             <g>
-              <path d="M24 22 L10 38 L16 55 L26 42 V64 H54 V42 L64 55 L70 38 L56 22 Z" fill={col} stroke={outline} strokeWidth="2.2" strokeLinejoin="round" />
-              <path d="M30 22 L24 31 L36 33 Z M50 22 L56 31 L44 33 Z" fill="#C9182B" stroke={outline} strokeWidth="1.4" />
-              <path d="M34 25 H46 L44 43 H36 Z" fill="#FFFFFF" stroke={outline} strokeWidth="1.5" />
-              <path d="M40 32 L34 29 L35 35 Z M40 32 L46 29 L45 35 Z" fill="#1C1A20" stroke="#C9182B" strokeWidth="1.1" />
-              <path d="M36 47 L44 51 M44 47 L36 51 M36 53 L44 57 M44 53 L36 57" stroke="#FFFFFF" strokeWidth="1.5" strokeLinecap="round" />
-              <path d="M12 52 L17 55 M68 52 L63 55" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" />
+              <path d="M25 22 L12 38 L19 43 L26 33 V63 H54 V33 L61 43 L68 38 L55 22 Z" fill={col} stroke={outline} strokeWidth="2.2" strokeLinejoin="round" />
+              <path d="M26 24 H54 L52 47 H28 Z" fill="#1F242D" stroke={outline} strokeWidth="1.8" strokeLinejoin="round" />
+              <circle cx="46" cy="34" r="3.4" fill="#F2C94C" stroke={outline} strokeWidth="1.2" />
+              <path d="M13 37 L19 42 M67 37 L61 42" stroke="#1F242D" strokeWidth="3.2" strokeLinecap="round" />
+              <path d="M27 59 H53" stroke="#1F242D" strokeWidth="4" />
+              <rect x="37" y="56.5" width="6" height="5" rx="1" fill="#DCE2EA" stroke={outline} strokeWidth="1.1" />
             </g>
           );
         }
 
-        if (style === 'vampire_lady_dress') {
+        if (style === 'nick_shirt') {
           return (
             <g>
-              <path d="M25 22 L12 39 L18 51 L26 40 L20 65 H60 L54 40 L62 51 L68 39 L55 22 Z" fill={col} stroke={outline} strokeWidth="2.2" strokeLinejoin="round" />
-              <path d="M33 25 H47 L53 62 H27 Z" fill="#FFFFFF" stroke={outline} strokeWidth="1.6" />
-              <path d="M30 22 L24 31 L35 33 Z M50 22 L56 31 L45 33 Z" fill="#C9182B" stroke={outline} strokeWidth="1.4" />
-              <path d="M27 59 H53" stroke="#C9182B" strokeWidth="3.5" />
-              <path d="M40 32 L34 29 L35 35 Z M40 32 L46 29 L45 35 Z" fill="#1C1A20" stroke="#C9182B" strokeWidth="1.1" />
-            </g>
-          );
-        }
-
-        if (style === 'goose_pinafore_dress') {
-          return (
-            <g>
-              <path d="M25 22 L12 41 L18 46 L26 35 L20 64 H60 L54 35 L62 46 L68 41 L55 22 Z" fill="#FFFFFF" stroke={outline} strokeWidth="2.1" strokeLinejoin="round" />
-              <path d="M12 40 L18 45 M68 40 L62 45" stroke={col} strokeWidth="3.5" strokeLinecap="round" />
-              <path d="M29 24 L31 41 H49 L51 24 L59 64 Q49 67 40 64 Q31 67 21 64 Z" fill={col} stroke={outline} strokeWidth="2" strokeLinejoin="round" />
-              <circle cx="30" cy="37" r="3.4" fill="#F6B83B" stroke={outline} strokeWidth="1" />
-              <circle cx="43" cy="52" r="5" fill="#FFFFFF" stroke={outline} strokeWidth="1.2" />
-              <ellipse cx="48" cy="51" rx="2.5" ry="1.4" fill="#F28B30" />
-            </g>
-          );
-        }
-
-        if (style === 'goose_raglan_tee') {
-          return (
-            <g>
-              <path d="M25 22 L12 36 L19 42 L26 33 V63 H54 V33 L61 42 L68 36 L55 22 Z" fill="#FFFFFF" stroke={outline} strokeWidth="2.2" strokeLinejoin="round" />
-              <path d="M25 22 L12 36 L19 42 L28 32 Z M55 22 L68 36 L61 42 L52 32 Z" fill={col} stroke={outline} strokeWidth="2" strokeLinejoin="round" />
-              <path d="M32 22 Q40 28 48 22" stroke={col} strokeWidth="3" fill="none" />
-              <circle cx="46" cy="40" r="3.6" fill="#FFFFFF" stroke={outline} strokeWidth="1.2" />
-              <ellipse cx="49" cy="40" rx="2" ry="1.2" fill="#F28B30" />
-            </g>
-          );
-        }
-
-        if (style === 'pompom_pajama_shirt') {
-          return (
-            <g>
-              <path d="M25 22 L11 40 L18 46 L26 35 V63 H54 V35 L62 46 L69 40 L55 22 Z" fill={col} stroke={outline} strokeWidth="2.2" strokeLinejoin="round" />
-              <path d="M25 22 L11 40 L18 46 L26 35 Z M55 22 L69 40 L62 46 L54 35 Z" fill="#FFE680" stroke={outline} strokeWidth="2" strokeLinejoin="round" />
-              <path d="M12 40 L18 45 M68 40 L62 45" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" />
-              <path d="M31 22 L40 29 L49 22 Z" fill="#FFE680" stroke={outline} strokeWidth="1.5" />
-              <rect x="37.5" y="28" width="5" height="35" fill="#FFE680" stroke={outline} strokeWidth="1.2" />
-              <rect x="28" y="45" width="8" height="9" rx="2" fill="#FFE680" stroke={outline} strokeWidth="1.3" />
-              <rect x="44" y="45" width="8" height="9" rx="2" fill="#FFE680" stroke={outline} strokeWidth="1.3" />
-              <circle cx="32" cy="43" r="3.2" fill="#FFE066" stroke={outline} strokeWidth="1.1" />
-              <circle cx="48" cy="43" r="3.2" fill="#FFE066" stroke={outline} strokeWidth="1.1" />
-            </g>
-          );
-        }
-
-        if (style === 'pompom_sleep_dress') {
-          return (
-            <g>
-              <path d="M25 21 L12 39 L18 45 L26 34 L21 65 H59 L54 34 L62 45 L68 39 L55 21 Z" fill={col} stroke={outline} strokeWidth="2.2" strokeLinejoin="round" />
-              <path d="M25 21 L12 39 L18 45 L26 34 Z M55 21 L68 39 L62 45 L54 34 Z" fill="#FFE680" stroke={outline} strokeWidth="2" strokeLinejoin="round" />
-              <path d="M31 21 L40 28 L49 21 Z" fill="#FFE680" stroke={outline} strokeWidth="1.5" />
-              <rect x="38" y="27" width="4" height="34" fill="#FFE680" />
-              <path d="M21 59 H59 L60 65 H20 Z" fill="#FFE680" stroke={outline} strokeWidth="1.8" />
-              <rect x="27" y="44" width="8" height="8" rx="2" fill="#FFE680" stroke={outline} strokeWidth="1.2" />
-              <rect x="45" y="44" width="8" height="8" rx="2" fill="#FFE680" stroke={outline} strokeWidth="1.2" />
-            </g>
-          );
-        }
-        if (style === 'witch_cat_dress') {
-          return (
-            <g>
-              <path d="M25 21 L12 37 L18 42 L26 32 L18 65 H62 L54 32 L62 42 L68 37 L55 21 Z" fill={col} stroke={outline} strokeWidth="2.2" strokeLinejoin="round" />
-              <path d="M26 49 Q33 44 40 49 Q47 44 54 49" stroke="#3B3548" strokeWidth="1.6" fill="none" />
-              <path d="M26 36 L48 56" stroke="#D9A842" strokeWidth="2.2" />
-              <path d="M46 54 C46 61, 55 62, 57 55 C53 56, 49 54, 48 51 Z" fill="#F8CE48" stroke={outline} strokeWidth="1.4" />
+              <path d="M25 22 L12 37 L19 43 L26 33 V63 H54 V33 L61 43 L68 37 L55 22 Z" fill={col} stroke={outline} strokeWidth="2.2" strokeLinejoin="round" />
+              <path d="M31 22 L38 30 L33 33 L27 25 Z M49 22 L42 30 L47 33 L53 25 Z" fill={light} stroke={outline} strokeWidth="1.5" strokeLinejoin="round" />
+              <path d="M38 25 H42 L43.5 52 L40 57 L36.5 52 Z" fill="#253D6E" stroke={outline} strokeWidth="1.4" strokeLinejoin="round" />
+              <path d="M37.5 34 L42.5 36 M37.2 42 L42.8 44 M37 50 L43 52" stroke="#DCE6F5" strokeWidth="1.4" />
+              <rect x="44" y="37" width="7.5" height="8" rx="1.4" fill={light} stroke={outline} strokeWidth="1.2" />
+              <path d="M12 36 L19 42 M68 36 L61 42" stroke={dark} strokeWidth="2.6" strokeLinecap="round" />
             </g>
           );
         }
@@ -915,15 +851,27 @@ export const GarmentPreview: React.FC<GarmentPreviewProps> = ({
           );
         }
 
-        if (style === 'vampire_slit_pants') {
+        if (style === 'judy_pants') {
           return (
             <g>
-              <path d="M24 18 H56 L61 65 H43 L40 34 L37 65 H19 Z" fill={col} stroke={outline} strokeWidth="2.2" strokeLinejoin="round" />
-              <path d="M24 22 H56" stroke="#C9182B" strokeWidth="3" />
-              <path d="M21 37 H36" stroke="#C9182B" strokeWidth="3.6" />
-              <rect x="26" y="34.5" width="5" height="5" rx="1" fill="#DCE2EA" stroke={outline} strokeWidth="1.1" />
-              <polygon points="24,65 28,51 32,65" fill="#C9182B" />
-              <polygon points="48,65 52,51 56,65" fill="#C9182B" />
+              <path d="M25 18 H55 L56 65 H43 L40 34 L37 65 H24 Z" fill={col} stroke={outline} strokeWidth="2.2" strokeLinejoin="round" />
+              <path d="M25 22 H55" stroke="#1E2028" strokeWidth="4" />
+              <rect x="37" y="19.5" width="6" height="4.5" rx="1" fill="#DCE2EA" stroke={outline} strokeWidth="1.2" />
+              <rect x="22" y="21" width="5" height="6" rx="1.2" fill="#2A2F3A" stroke={outline} strokeWidth="1.1" />
+              <rect x="53" y="21" width="5" height="6" rx="1.2" fill="#2A2F3A" stroke={outline} strokeWidth="1.1" />
+              <ellipse cx="30.5" cy="48" rx="4" ry="3.2" fill="#E5E9F0" stroke={outline} strokeWidth="1.2" />
+              <ellipse cx="49.5" cy="48" rx="4" ry="3.2" fill="#E5E9F0" stroke={outline} strokeWidth="1.2" />
+            </g>
+          );
+        }
+
+        if (style === 'nick_pants') {
+          return (
+            <g>
+              <path d="M25 18 H55 L56 65 H43 L40 34 L37 65 H24 Z" fill={col} stroke={outline} strokeWidth="2.2" strokeLinejoin="round" />
+              <path d="M25 22 H55" stroke="#5A3925" strokeWidth="3.5" />
+              <rect x="37" y="19.5" width="6" height="4.5" rx="1" fill="#E2B954" stroke={outline} strokeWidth="1.1" />
+              <path d="M30 30 V62 M50 30 V62" stroke={dark} strokeWidth="1.4" opacity="0.6" />
             </g>
           );
         }
@@ -936,26 +884,6 @@ export const GarmentPreview: React.FC<GarmentPreviewProps> = ({
               <path d="M24 53 H37 M43 53 H56" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" />
               <circle cx="49" cy="39" r="4.2" fill="#FFFFFF" stroke={outline} strokeWidth="1.3" />
               <ellipse cx="53" cy="39" rx="2.4" ry="1.3" fill="#F28B30" />
-            </g>
-          );
-        }
-
-        if (style === 'pompom_pajama_pants') {
-          return (
-            <g>
-              <path d="M24 18 H56 L60 65 H43 L40 34 L37 65 H20 Z" fill={col} stroke={outline} strokeWidth="2.2" strokeLinejoin="round" />
-              <path d="M24 22 H56" stroke="#FFE680" strokeWidth="3" />
-              <path d="M20 58 H37 V65 H20 Z M43 58 H60 V65 H43 Z" fill="#FFE680" stroke={outline} strokeWidth="1.6" />
-            </g>
-          );
-        }
-
-        if (style === 'witch_cat_skirt') {
-          return (
-            <g>
-              <path d="M24 22 H56 L66 58 Q53 63 40 59 Q27 63 14 58 Z" fill={col} stroke={outline} strokeWidth="2.2" strokeLinejoin="round" />
-              <path d="M24 27 H56" stroke="#3D384B" strokeWidth="2" />
-              <path d="M31 28 L24 58 M40 28 V59 M49 28 L56 58" stroke="#181520" strokeWidth="1.6" strokeLinecap="round" />
             </g>
           );
         }
@@ -988,484 +916,262 @@ export const GarmentPreview: React.FC<GarmentPreviewProps> = ({
         );
       })()}
 
-      {/* 3. ĐẦU HỘP */}
-      {category === 'hair' && (() => {
-        const skin = patch.boxHeadSkin || 'cream_cube';
-        const col = patch.boxHeadColor || '#F7D7BC';
-        const dark = shade(col, -28);
-        const light = shade(col, 24);
-        const isDark =
-          skin === 'tv_screen' || skin === 'hero_visor' || skin === 'witch_rune';
-        const faceFill =
-          skin === 'tv_screen'
-            ? '#152236'
-            : skin === 'hero_visor'
-              ? '#111A2C'
-              : skin === 'witch_rune'
-                ? '#221C30'
-                : skin === 'panda_box'
-                  ? '#FFFFFF'
-                  : skin === 'pompom_box'
-                    ? '#FFF7D4'
-                    : skin === 'student_milk'
-                      ? '#FFFFFF'
-                      : skin === 'classic_carton'
-                        ? '#E8C59B'
-                        : '#FFFDF8';
-
-        return (
-          <g>
-            {/* Top 3D skin accessories behind/above box */}
-            {skin === 'tv_screen' && (
-              <g>
-                <path d="M32 22 L24 10" stroke={outline} strokeWidth="2.4" strokeLinecap="round" />
-                <path d="M48 22 L56 10" stroke={outline} strokeWidth="2.4" strokeLinecap="round" />
-                <circle cx="24" cy="10" r="2.6" fill="#38BDF8" stroke={outline} strokeWidth="1.4" />
-                <circle cx="56" cy="10" r="2.6" fill="#38BDF8" stroke={outline} strokeWidth="1.4" />
-              </g>
-            )}
-            {skin === 'cat_box' && (
-              <g>
-                <path d="M21 24 L20 11 L32 20 Z" fill={col} stroke={outline} strokeWidth="2" strokeLinejoin="round" />
-                <path d="M59 24 L60 11 L48 20 Z" fill={col} stroke={outline} strokeWidth="2" strokeLinejoin="round" />
-                <path d="M23 21 L22.5 14.5 L29 19.5 Z" fill="#F497AC" />
-                <path d="M57 21 L57.5 14.5 L51 19.5 Z" fill="#F497AC" />
-              </g>
-            )}
-            {skin === 'bunny_box' && (
-              <g>
-                <rect x="24" y="6" width="8.5" height="18" rx="4.2" fill={col} stroke={outline} strokeWidth="2" />
-                <rect x="47.5" y="6" width="8.5" height="18" rx="4.2" fill={col} stroke={outline} strokeWidth="2" />
-                <rect x="26.5" y="9" width="3.5" height="11" rx="1.7" fill="#F48FB1" />
-                <rect x="50" y="9" width="3.5" height="11" rx="1.7" fill="#F48FB1" />
-              </g>
-            )}
-            {skin === 'frog_box' && (
-              <g>
-                <circle cx="26" cy="20" r="6.2" fill={col} stroke={outline} strokeWidth="2" />
-                <circle cx="54" cy="20" r="6.2" fill={col} stroke={outline} strokeWidth="2" />
-                <circle cx="26" cy="19.5" r="3.2" fill="#FFFFFF" />
-                <circle cx="54" cy="19.5" r="3.2" fill="#FFFFFF" />
-                <circle cx="26" cy="19.5" r="1.6" fill="#1F2937" />
-                <circle cx="54" cy="19.5" r="1.6" fill="#1F2937" />
-              </g>
-            )}
-            {skin === 'panda_box' && (
-              <g>
-                <circle cx="22" cy="21" r="6" fill="#232226" stroke={outline} strokeWidth="1.8" />
-                <circle cx="58" cy="21" r="6" fill="#232226" stroke={outline} strokeWidth="1.8" />
-              </g>
-            )}
-            {skin === 'student_milk' && (
-              <g>
-                <path d="M22 22 L28 13 H52 L58 22 Z" fill={light} stroke={outline} strokeWidth="2" strokeLinejoin="round" />
-                <path d="M47 15 L52 7 L58 8" stroke="#FFFFFF" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-              </g>
-            )}
-            {skin === 'parcel_love' && (
-              <g>
-                <ellipse cx="34" cy="16" rx="6" ry="3.5" transform="rotate(-18 34 16)" fill="#EE5A78" stroke={outline} strokeWidth="1.6" />
-                <ellipse cx="46" cy="16" rx="6" ry="3.5" transform="rotate(18 46 16)" fill="#EE5A78" stroke={outline} strokeWidth="1.6" />
-                <circle cx="40" cy="17.5" r="2.8" fill="#D93B5B" stroke={outline} strokeWidth="1.5" />
-              </g>
-            )}
-            {skin === 'midautumn_lantern' && (
-              <g>
-                <rect x="33" y="13" width="14" height="7" rx="2" fill="#F2B840" stroke={outline} strokeWidth="1.8" />
-                <circle cx="40" cy="11" r="2.4" fill="#F2B840" stroke={outline} strokeWidth="1.4" />
-              </g>
-            )}
-
-            {/* Main Box Shell */}
-            <rect
-              x="16"
-              y="20"
-              width="48"
-              height="44"
-              rx="10"
-              fill={col}
-              stroke={outline}
-              strokeWidth="2.3"
-            />
-            {/* Top rim highlight */}
-            <path d="M23 23.5 H57" stroke={light} strokeWidth="2.5" strokeLinecap="round" opacity="0.7" />
-            {/* Bottom shadow lip */}
-            <path d="M21 60.5 H59" stroke={dark} strokeWidth="2.5" strokeLinecap="round" opacity="0.45" />
-
-            {/* Skin-specific shell decorations */}
-            {skin === 'classic_carton' && (
-              <g>
-                <rect x="35.5" y="20" width="9" height="8" fill="#E8C794" stroke={outline} strokeWidth="1.3" />
-                <rect x="19" y="54" width="9" height="6" rx="1" fill="#F7EFE1" stroke={outline} strokeWidth="1.1" />
-              </g>
-            )}
-            {skin === 'parcel_love' && (
-              <rect x="37" y="20" width="6" height="44" fill="#EE5A78" opacity="0.9" />
-            )}
-            {skin === 'pompom_box' && (
-              <g>
-                <path
-                  d="M17 28 C17 20, 63 20, 63 28 C58 32, 53 28, 49 32 C45 29, 39 33, 33 29 C27 33, 21 29, 17 28 Z"
-                  fill="#6E3B26"
-                  stroke={outline}
-                  strokeWidth="1.6"
-                />
-                <ellipse cx="40" cy="18" rx="9" ry="3.6" fill="#6E3B26" stroke={outline} strokeWidth="1.8" />
-                <circle cx="40" cy="14" r="2" fill="#6E3B26" />
-              </g>
-            )}
-            {skin === 'hero_visor' && (
-              <path d="M40 12 L44 21 H36 Z" fill="#38BDF8" stroke={outline} strokeWidth="1.6" strokeLinejoin="round" />
-            )}
-
-            {/* Front Recessed / Framed Face Screen Plate */}
-            <rect
-              x="22"
-              y="28"
-              width="36"
-              height="28"
-              rx="6.5"
-              fill={faceFill}
-              stroke={skin === 'hero_visor' ? '#38BDF8' : dark}
-              strokeWidth="1.8"
-            />
-            {skin === 'panda_box' && (
-              <g>
-                <ellipse cx="31" cy="40" rx="5.5" ry="4.5" transform="rotate(-14 31 40)" fill="#232226" />
-                <ellipse cx="49" cy="40" rx="5.5" ry="4.5" transform="rotate(14 49 40)" fill="#232226" />
-              </g>
-            )}
-            {skin === 'witch_rune' && (
-              <path d="M40 24 L41.5 26.8 L44.5 27 L42 28.8 L42.8 31.6 L40 29.8 L37.2 31.6 L38 28.8 L35.5 27 L38.5 26.8 Z" fill="#F8CB46" />
-            )}
-
-            {/* Mini signature expression on Box preview */}
-            {isDark ? (
-              <g>
-                <rect x="29" y="38" width="5" height="6" rx="1.4" fill="#38BDF8" />
-                <rect x="46" y="38" width="5" height="6" rx="1.4" fill="#38BDF8" />
-                <path d="M36 49 Q40 52 44 49" stroke="#38BDF8" strokeWidth="2" strokeLinecap="round" fill="none" />
-              </g>
-            ) : (
-              <g>
-                <circle cx="32" cy="40.5" r="2.6" fill={skin === 'panda_box' ? '#FFFFFF' : '#261C18'} />
-                <circle cx="48" cy="40.5" r="2.6" fill={skin === 'panda_box' ? '#FFFFFF' : '#261C18'} />
-                <ellipse cx="27.5" cy="45" rx="3" ry="1.6" fill="#F48B96" opacity="0.7" />
-                <ellipse cx="52.5" cy="45" rx="3" ry="1.6" fill="#F48B96" opacity="0.7" />
-                <path d="M36 47.5 Q40 50.8 44 47.5" stroke="#2D1E19" strokeWidth="2" strokeLinecap="round" fill="none" />
-              </g>
-            )}
-          </g>
-        );
-      })()}
-
-      {/* 4. MẶT HỘP */}
+      {/* 3. BIỂU CẢM ĐẤT NẶN THỎ XINH & CÁO ĐỎ */}
       {category === 'face' && (() => {
-        const eyeCol = patch.eyeColor || '#5B341E';
-        const eyeStyle = patch.eyeStyle || 'bright';
-        const expr = patch.expression || 'sweet_smile';
-        const hasBlush = Boolean(patch.blush);
-        const isPout = expr === 'pout' || expr === 'cry_wail';
-        const isAngry = expr === 'angry_grr';
-        const isCool = eyeStyle === 'cool';
-        const isPixelDark = eyeStyle === 'box_pixel';
-        const plateFill = isPixelDark ? '#152236' : '#FFFDF8';
-        const strokeMain = isPixelDark ? '#38BDF8' : '#231612';
+        const isFox =
+          patch.species === 'fox' ||
+          String(patch.eyeStyle || '').startsWith('fox_') ||
+          String(patch.expression || '').startsWith('fox_');
+        const eyeCol = patch.eyeColor || (isFox ? '#3E8C4F' : '#7E49B3');
+        const eyeStyle = patch.eyeStyle || (isFox ? 'fox_default' : 'bunny_default');
+        const expr = patch.expression || (isFox ? 'fox_smirk' : 'bunny_sweet');
+        const hasBlush = patch.blush !== undefined ? Boolean(patch.blush) : !isFox;
 
-        return (
-          <g>
-            {/* Outer Rounded Box Head Frame */}
-            <rect
-              x="14"
-              y="16"
-              width="52"
-              height="48"
-              rx="10.5"
-              fill={isPixelDark ? '#333E52' : '#F2D5B8'}
-              stroke={outline}
-              strokeWidth="2.2"
-            />
-            {/* Inner Box Screen Plate */}
-            <rect
-              x="18.5"
-              y="21"
-              width="43"
-              height="38"
-              rx="7.5"
-              fill={plateFill}
-              stroke={isPixelDark ? '#38BDF8' : '#D5B290'}
-              strokeWidth="1.6"
-            />
+        if (isFox) {
+          const fur = patch.furColor || '#E06B28';
+          const isWink = expr === 'fox_wink' || eyeStyle === 'fox_wink';
+          const isSleepy = expr === 'fox_sleepy' || eyeStyle === 'fox_sleepy';
+          const isSparkle = expr === 'fox_sparkle' || eyeStyle === 'fox_sparkle';
+          const isPout = expr === 'fox_pout' || eyeStyle === 'fox_pout';
+          const isLove = expr === 'fox_love' || eyeStyle === 'fox_love';
+          const isCool = expr === 'fox_cool' || eyeStyle === 'fox_cool';
+          const halfLid = !isSparkle && !isPout;
 
-            {/* Eyebrows (hidden on minimalist dot/pixel/sleepy/heart unless pout) */}
-            {eyeStyle !== 'box_dot' &&
-              eyeStyle !== 'box_pixel' &&
-              eyeStyle !== 'box_sleepy' &&
-              eyeStyle !== 'box_heart' && (
-                <g>
-                  <path
-                    d={
-                      isAngry
-                        ? 'M23.5 32.8 L34.5 29'
-                      : isPout
-                        ? 'M23.5 29 L34 32.5'
-                        : isCool
-                          ? 'M23 32.5 Q29 31.5 34.5 33'
-                          : 'M23.5 30.5 Q29 28 34.5 30.8'
-                    }
-                    stroke="#241916"
-                    strokeWidth="2.1"
-                    strokeLinecap="round"
-                    fill="none"
-                  />
-                  <path
-                    d={
-                      isAngry
-                        ? 'M45.5 29 L56.5 32.8'
-                      : isPout
-                        ? 'M46 32.5 L56.5 29'
-                        : isCool
-                          ? 'M45.5 33 Q51 31.5 57 32.5'
-                          : 'M45.5 30.8 Q51 28 56.5 30.5'
-                    }
-                    stroke="#241916"
-                    strokeWidth="2.1"
-                    strokeLinecap="round"
-                    fill="none"
-                  />
+          return (
+            <g>
+              {/* Pointed Nick Fox Ears with dark brown tips */}
+              <path d="M17 31 L11 8 L30 22 Z" fill={fur} stroke={outline} strokeWidth="2" strokeLinejoin="round" />
+              <path d="M13.5 19 L11 8 L21.5 15.5 Z" fill="#462618" />
+              <path d="M16 27 L14 14 L25 22 Z" fill="#FFF2DC" />
+              <path d="M63 31 L69 8 L50 22 Z" fill={fur} stroke={outline} strokeWidth="2" strokeLinejoin="round" />
+              <path d="M66.5 19 L69 8 L58.5 15.5 Z" fill="#462618" />
+              <path d="M64 27 L66 14 L55 22 Z" fill="#FFF2DC" />
+
+              {/* Flared Fox Head & Cream Cheek Tufts */}
+              <path
+                d="M15 44 C15 26, 26 20, 40 20 C54 20, 65 26, 65 44 L69 49 L60 54 C54 62, 47 66, 40 66 C33 66, 26 62, 20 54 L11 49 Z"
+                fill={fur}
+                stroke={outline}
+                strokeWidth="2.1"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M13 50 L22 46 C27 51, 33 48, 40 48 C47 48, 53 51, 58 46 L67 50 L58 57 C52 63, 46 66, 40 66 C34 66, 28 63, 22 57 Z"
+                fill="#FFF2DC"
+                stroke={outline}
+                strokeWidth="1.4"
+                strokeLinejoin="round"
+              />
+
+              {/* Eyebrows */}
+              <path
+                d={isPout ? 'M23 32 L33 35' : isCool ? 'M22 33 Q28 30 34 33.5' : 'M23 33 Q28.5 31 34 33.5'}
+                stroke="#5A2810"
+                strokeWidth="2"
+                strokeLinecap="round"
+                fill="none"
+              />
+              <path
+                d={isPout ? 'M57 32 L47 35' : isCool ? 'M46 34.5 Q51.5 32.5 57 34' : 'M46 33.5 Q51.5 31 57 33'}
+                stroke="#5A2810"
+                strokeWidth="2"
+                strokeLinecap="round"
+                fill="none"
+              />
+
+              {/* Eyes */}
+              {([29.5, 50.5] as const).map((ex, idx) => {
+                if ((isWink && idx === 1) || isSleepy) {
+                  return (
+                    <path
+                      key={ex}
+                      d={isSleepy ? `M${ex - 5} 40 Q${ex} 44 ${ex + 5} 40` : `M${ex - 5} 41 Q${ex} 36 ${ex + 5} 41`}
+                      stroke="#221714"
+                      strokeWidth="2.3"
+                      strokeLinecap="round"
+                      fill="none"
+                    />
+                  );
+                }
+                return (
+                  <g key={ex}>
+                    <ellipse cx={ex} cy="40" rx="5.5" ry="5" fill="#FFFFFF" stroke="#221714" strokeWidth="1.2" />
+                    <circle cx={ex} cy="40.5" r="3.4" fill={eyeCol} />
+                    <circle cx={ex} cy="40.5" r="1.7" fill="#161312" />
+                    <circle cx={ex - 1.3} cy="39" r="1.1" fill="#FFFFFF" />
+                    {isSparkle && (
+                      <circle cx={ex + 1.5} cy="42" r="1" fill="#FFFFFF" />
+                    )}
+                    {isLove && (
+                      <path
+                        d={`M${ex} 43.2 C${ex - 3.5} 40.5, ${ex - 3.5} 37, ${ex - 1.2} 37 C${ex} 37, ${ex} 38, ${ex} 38 C${ex} 38, ${ex} 37, ${ex + 1.2} 37 C${ex + 3.5} 37, ${ex + 3.5} 40.5, ${ex} 43.2 Z`}
+                        fill="#FF5D9E"
+                      />
+                    )}
+                    {halfLid && (
+                      <path
+                        d={`M${ex - 5.6} ${isCool ? 40 : 39} H${ex + 5.6} C${ex + 5.2} 34, ${ex - 5.2} 34, ${ex - 5.6} ${isCool ? 40 : 39} Z`}
+                        fill={shade(fur, -14)}
+                        stroke="#221714"
+                        strokeWidth="1.2"
+                      />
+                    )}
+                  </g>
+                );
+              })}
+
+              {hasBlush && (
+                <g opacity="0.72">
+                  <ellipse cx="22.5" cy="48" rx="3.8" ry="2" fill="#FF7D8C" />
+                  <ellipse cx="57.5" cy="48" rx="3.8" ry="2" fill="#FF7D8C" />
                 </g>
               )}
 
-            {/* Soft Rosy Cheeks */}
-            {hasBlush && (
-              <g opacity="0.72">
-                <ellipse cx="24" cy="46.5" rx="4.5" ry="2.5" fill="#F28B92" />
-                <ellipse cx="56" cy="46.5" rx="4.5" ry="2.5" fill="#F28B92" />
-              </g>
-            )}
+              {/* Dark glossy fox nose */}
+              <ellipse cx="40" cy="48" rx="4.2" ry="2.8" fill="#261B18" />
+              <ellipse cx="38.8" cy="47.2" rx="1.4" ry="0.8" fill="#6E5A52" />
 
-            {/* Box Head Eyes */}
-            {eyeStyle === 'box_dot' ? (
-              <g>
-                <circle cx="29.5" cy="39" r="4" fill={eyeCol} />
-                <circle cx="50.5" cy="39" r="4" fill={eyeCol} />
-                <circle cx="28" cy="37.4" r="1.3" fill="#FFFFFF" />
-                <circle cx="49" cy="37.4" r="1.3" fill="#FFFFFF" />
-              </g>
-            ) : eyeStyle === 'box_pixel' ? (
-              <g>
-                <rect x="25" y="33.5" width="8.5" height="10" rx="1.8" fill={eyeCol} />
-                <rect x="46.5" y="33.5" width="8.5" height="10" rx="1.8" fill={eyeCol} />
-                <rect x="26.5" y="35" width="3" height="3" fill="#FFFFFF" />
-                <rect x="48" y="35" width="3" height="3" fill="#FFFFFF" />
-              </g>
-            ) : eyeStyle === 'box_heart' ? (
-              <g>
-                {[29.5, 50.5].map((cx) => (
+              {/* Mouth */}
+              {(isSparkle || isWink) ? (
+                <path d="M35 54 Q40 55 45 54 C45 59, 35 59, 35 54 Z" fill="#6E1F2E" stroke="#221714" strokeWidth="1" />
+              ) : isPout ? (
+                <path d="M36 57.5 Q40 54 44 57.5" stroke="#221714" strokeWidth="2" strokeLinecap="round" fill="none" />
+              ) : isSleepy ? (
+                <ellipse cx="40" cy="56" rx="2.2" ry="2.6" fill="#8F4C46" stroke="#221714" strokeWidth="1" />
+              ) : isLove ? (
+                <path d="M34.5 55 Q37.2 58 40 55 Q42.8 58 45.5 55" stroke="#221714" strokeWidth="1.9" strokeLinecap="round" fill="none" />
+              ) : isCool ? (
+                <g>
+                  <path d="M34 55.5 Q41 57.5 46.5 53.5" stroke="#221714" strokeWidth="2" strokeLinecap="round" fill="none" />
+                  <circle cx="45.5" cy="54" r="5.5" fill="#FF7CA8" fillOpacity="0.88" stroke="#E05586" strokeWidth="1.1" />
+                  <circle cx="43.8" cy="52" r="1.4" fill="#FFFFFF" />
+                </g>
+              ) : (
+                <path d="M33.5 54.8 Q40.5 58 46.5 53.6" stroke="#221714" strokeWidth="2" strokeLinecap="round" fill="none" />
+              )}
+            </g>
+          );
+        }
+
+        // Bunny (Judy Hopps · Thỏ Xinh)
+        const fur = patch.furColor || '#A3AAB5';
+        const isWink = expr === 'bunny_wink' || eyeStyle === 'bunny_wink';
+        const isSleepy = expr === 'bunny_sleepy' || eyeStyle === 'bunny_sleepy';
+        const isSparkle = expr === 'bunny_sparkle' || eyeStyle === 'bunny_sparkle';
+        const isPout = expr === 'bunny_pout' || eyeStyle === 'bunny_pout';
+        const isLove = expr === 'bunny_love' || eyeStyle === 'bunny_love';
+        const isConfident = expr === 'bunny_confident' || eyeStyle === 'bunny_confident';
+
+        return (
+          <g>
+            {/* Tall Judy Rabbit Ears with Pink Inner & Dark Tips */}
+            <g transform="rotate(-11 29 22)">
+              <ellipse cx="29" cy="18" rx="5.5" ry="15" fill={fur} stroke={outline} strokeWidth="2" />
+              <path d="M25.2 9 C26.5 3.5, 31.5 3.5, 32.8 9 Z" fill="#4B4F59" />
+              <ellipse cx="29.3" cy="19.5" rx="2.7" ry="10.5" fill="#FFA8C4" />
+            </g>
+            <g transform="rotate(11 51 22)">
+              <ellipse cx="51" cy="18" rx="5.5" ry="15" fill={fur} stroke={outline} strokeWidth="2" />
+              <path d="M47.2 9 C48.5 3.5, 53.5 3.5, 54.8 9 Z" fill="#4B4F59" />
+              <ellipse cx="50.7" cy="19.5" rx="2.7" ry="10.5" fill="#FFA8C4" />
+            </g>
+
+            {/* Rounded Bunny Face & Off-White Muzzle */}
+            <ellipse cx="40" cy="45" rx="23" ry="20.5" fill={fur} stroke={outline} strokeWidth="2.1" />
+            <ellipse cx="33.5" cy="54" rx="8.5" ry="6.2" fill="#F4F5F7" />
+            <ellipse cx="46.5" cy="54" rx="8.5" ry="6.2" fill="#F4F5F7" />
+            <ellipse cx="40" cy="57.5" rx="10" ry="6.5" fill="#F4F5F7" />
+
+            {/* Eyebrows */}
+            <path
+              d={isPout ? 'M23.5 33.5 L33.5 36.5' : isConfident ? 'M23 36 L34 34' : 'M23.5 35 Q29 32.5 34.5 35'}
+              stroke="#5A5F6B"
+              strokeWidth="1.9"
+              strokeLinecap="round"
+              fill="none"
+            />
+            <path
+              d={isPout ? 'M56.5 33.5 L46.5 36.5' : isConfident ? 'M46 34 L57 36' : 'M45.5 35 Q51 32.5 56.5 35'}
+              stroke="#5A5F6B"
+              strokeWidth="1.9"
+              strokeLinecap="round"
+              fill="none"
+            />
+
+            {/* Big Almond Violet Judy Eyes */}
+            {([29.5, 50.5] as const).map((ex, idx) => {
+              if ((isWink && idx === 1) || isSleepy) {
+                return (
                   <path
-                    key={cx}
-                    d={`M${cx} 44.5 C${cx - 6.5} 40.5, ${cx - 6.5} 34, ${cx - 2.5} 34 C${cx - 0.8} 34, ${cx} 35.4, ${cx} 36.2 C${cx} 35.4, ${cx + 0.8} 34, ${cx + 2.5} 34 C${cx + 6.5} 34, ${cx + 6.5} 40.5, ${cx} 44.5 Z`}
-                    fill={eyeCol}
+                    key={ex}
+                    d={isSleepy ? `M${ex - 5} 43 Q${ex} 46.8 ${ex + 5} 43` : `M${ex - 5} 43.5 Q${ex} 38 ${ex + 5} 43.5`}
+                    stroke="#241C24"
+                    strokeWidth="2.4"
+                    strokeLinecap="round"
+                    fill="none"
                   />
-                ))}
-              </g>
-            ) : eyeStyle === 'box_sleepy' ? (
-              <g>
-                <path d="M23.5 39 Q29.5 43.5 35.5 39" stroke={eyeCol} strokeWidth="2.8" strokeLinecap="round" fill="none" />
-                <path d="M44.5 39 Q50.5 43.5 56.5 39" stroke={eyeCol} strokeWidth="2.8" strokeLinecap="round" fill="none" />
-              </g>
-            ) : eyeStyle === 'happy_arc' ? (
-              <g>
-                <path d="M23.5 40 Q29.5 33.8 35.5 40" stroke="#241814" strokeWidth="2.8" strokeLinecap="round" fill="none" />
-                <path d="M44.5 40 Q50.5 33.8 56.5 40" stroke="#241814" strokeWidth="2.8" strokeLinecap="round" fill="none" />
-              </g>
-            ) : eyeStyle === 'joy_xd' ? (
-              <g>
-                <path
-                  d="M24.5 35.5 L34.5 39.8 L24.5 44"
-                  stroke="#1E1512"
-                  strokeWidth="2.9"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  fill="none"
-                />
-                <path
-                  d="M55.5 35.5 L45.5 39.8 L55.5 44"
-                  stroke="#1E1512"
-                  strokeWidth="2.9"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  fill="none"
-                />
-              </g>
-            ) : eyeStyle === 'cool' ? (
-              <g>
-                {[29.5, 50.5].map((ex) => (
-                  <g key={ex}>
-                    <path d={`M${ex - 5.5} 36.5 H${ex + 5.5} C${ex + 5.5} 44, ${ex - 5.5} 44, ${ex - 5.5} 36.5 Z`} fill="#FFFFFF" stroke="#1E1818" strokeWidth="1.2" />
-                    <circle cx={ex} cy="39.5" r="3.2" fill={eyeCol} />
-                    <circle cx={ex} cy="39.7" r="1.6" fill="#18141A" />
-                    <circle cx={ex - 1.2} cy="38.4" r="1.1" fill="#FFFFFF" />
-                    <path d={`M${ex - 6.2} 36.4 Q${ex} 35.4 ${ex + 6.2} 36.4`} stroke="#1E1818" strokeWidth="2.5" strokeLinecap="round" fill="none" />
-                  </g>
-                ))}
-              </g>
-            ) : (
-              <g>
-                {[29.5, 50.5].map((ex, idx) => {
-                  const isWinkClosed = eyeStyle === 'wink' && idx === 1;
-                  if (isWinkClosed) {
-                    return (
-                      <g key={ex}>
-                        <path d={`M${ex - 5.5} 40.2 Q${ex} 34 ${ex + 5.5} 40.2`} stroke="#231612" strokeWidth="2.6" strokeLinecap="round" fill="none" />
-                        <path d={`M${ex + 4.4} 38.6 L${ex + 6.6} 36.6`} stroke="#231612" strokeWidth="1.9" strokeLinecap="round" />
-                      </g>
-                    );
-                  }
-                  return (
-                    <g key={ex}>
-                      <ellipse
-                        cx={ex}
-                        cy="39.2"
-                        rx={eyeStyle === 'heroic' ? 5.6 : eyeStyle === 'wide' ? 6.4 : 5.4}
-                        ry={eyeStyle === 'sparkle' ? 6.0 : eyeStyle === 'heroic' ? 5.0 : eyeStyle === 'wide' ? 6.8 : 5.6}
-                        fill="#FFFFFF"
-                        stroke={eyeStyle === 'gentle' ? '#382117' : '#231612'}
-                        strokeWidth="1.2"
-                      />
-                      <circle cx={ex} cy="39.6" r={eyeStyle === 'heroic' ? 3.8 : eyeStyle === 'wide' ? 2.8 : 4.2} fill={eyeCol} />
-                      <circle cx={ex} cy="39.6" r="2.0" fill="#171318" />
-                      <circle cx={ex - 1.5} cy="37.6" r="1.5" fill="#FFFFFF" />
-                      <circle cx={ex + 1.4} cy="41.4" r="0.9" fill="#FFFFFF" />
-                      {eyeStyle === 'sparkle' && (
-                        <path
-                          d={`M${ex + 1.5} 36.6 L${ex + 1.9} 37.6 L${ex + 2.9} 38.0 L${ex + 1.9} 38.4 L${ex + 1.5} 39.4 L${ex + 1.1} 38.4 L${ex + 0.1} 38.0 L${ex + 1.1} 37.6 Z`}
-                          fill="#FFFFFF"
-                        />
-                      )}
-                      <path
-                        d={
-                          idx === 0
-                            ? `M${ex - 6.2} 36.2 Q${ex} 32.2 ${ex + 5.2} 36.0`
-                            : `M${ex - 5.2} 36.0 Q${ex} 32.2 ${ex + 6.2} 36.2`
-                        }
-                        stroke={eyeStyle === 'gentle' ? '#382117' : '#231612'}
-                        strokeWidth="2.4"
-                        strokeLinecap="round"
-                        fill="none"
-                      />
-                    </g>
-                  );
-                })}
+                );
+              }
+              return (
+                <g key={ex}>
+                  <ellipse cx={ex} cy="42.5" rx="6.2" ry={isConfident ? 5.2 : 6.4} fill="#FFFFFF" stroke="#241C24" strokeWidth="1.3" />
+                  <circle cx={ex} cy="43" r="4.2" fill={eyeCol} />
+                  <circle cx={ex} cy="43" r="2.1" fill="#18131D" />
+                  <circle cx={ex - 1.5} cy="40.8" r="1.5" fill="#FFFFFF" />
+                  <circle cx={ex + 1.4} cy="44.8" r="0.8" fill="#FFFFFF" />
+                  {isSparkle && (
+                    <circle cx={ex + 1.6} cy="40.5" r="1.1" fill="#FFFFFF" />
+                  )}
+                  {isLove && (
+                    <path
+                      d={`M${ex} 46 C${ex - 4} 43, ${ex - 4} 39, ${ex - 1.4} 39 C${ex} 39, ${ex} 40.2, ${ex} 40.2 C${ex} 40.2, ${ex} 39, ${ex + 1.4} 39 C${ex + 4} 39, ${ex + 4} 43, ${ex} 46 Z`}
+                      fill="#FF5D9E"
+                    />
+                  )}
+                  {isConfident && (
+                    <path d={`M${ex - 6.2} 40.2 Q${ex} 38.8 ${ex + 6.2} 40.2`} stroke="#241C24" strokeWidth="2.4" strokeLinecap="round" fill="none" />
+                  )}
+                </g>
+              );
+            })}
+
+            {hasBlush && (
+              <g opacity="0.78">
+                <ellipse cx="22.5" cy="50" rx="4" ry="2.2" fill="#FF8CA3" />
+                <ellipse cx="57.5" cy="50" rx="4" ry="2.2" fill="#FF8CA3" />
               </g>
             )}
 
-            {/* Expressive Box Head Mouths */}
-            {expr === 'joy_open' && (
+            {/* Cute Pink Triangle Bunny Nose */}
+            <path d="M37 49.5 H43 L40 53 Z" fill="#F48CA7" stroke="#BA5670" strokeWidth="0.9" strokeLinejoin="round" />
+
+            {/* Mouth */}
+            {isSparkle ? (
+              <path d="M35 55.5 Q40 56.5 45 55.5 C45 60.5, 35 60.5, 35 55.5 Z" fill="#C84B59" stroke="#4E2225" strokeWidth="1" />
+            ) : isPout ? (
               <g>
-                <path d="M34.5 49.5 Q40 50.3 45.5 49.5 C45.5 55.8, 34.5 55.8, 34.5 49.5 Z" fill="#C84B59" stroke="#4E2225" strokeWidth="1.1" />
-                <ellipse cx="40" cy="53.1" rx="3.2" ry="1.5" fill="#F796A0" />
+                <path d="M36 58 Q40 54.5 44 58" stroke="#241C24" strokeWidth="2" strokeLinecap="round" fill="none" />
+                <circle cx="24" cy="49" r="1.8" fill="#7CC8FF" />
+                <circle cx="56" cy="49" r="1.8" fill="#7CC8FF" />
               </g>
-            )}
-            {expr === 'gentle_o' && (
-              <g>
-                <ellipse cx="40" cy="51.6" rx="2.6" ry="3.0" fill="#C44C5A" stroke="#4E2225" strokeWidth="1.0" />
-                <ellipse cx="40" cy="53.0" rx="1.6" ry="1.1" fill="#F796A0" />
-              </g>
-            )}
-            {expr === 'cat_w' && (
-              <path
-                d="M34.2 50.8 Q37.1 54.2 40 50.8 Q42.9 54.2 45.8 50.8"
-                stroke={strokeMain}
-                strokeWidth="2.1"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                fill="none"
-              />
-            )}
-            {expr === 'confident' && (
-              <path d="M35.5 51.8 Q40.5 53 45 50.5" stroke={strokeMain} strokeWidth="2.1" strokeLinecap="round" fill="none" />
-            )}
-            {expr === 'pout' && (
-              <g>
-                <path d="M35.8 52.6 Q40 49.2 44.2 52.4" stroke={strokeMain} strokeWidth="2.1" strokeLinecap="round" fill="none" />
-                <path d="M43.2 49.8 Q45.2 51.4 43.4 53.4" stroke={strokeMain} strokeWidth="1.5" strokeLinecap="round" fill="none" />
-              </g>
-            )}
-            {expr === 'box_zigzag' && (
-              <path
-                d="M33 51.5 L35.8 49.2 L38.6 52.5 L41.4 49.2 L44.2 52.5 L47 50.2"
-                stroke={strokeMain}
-                strokeWidth="2.1"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                fill="none"
-              />
-            )}
-            {expr === 'box_blep' && (
-              <g>
-                <path d="M34.8 49.8 Q40 52.2 45.2 49.8" stroke={strokeMain} strokeWidth="2.1" strokeLinecap="round" fill="none" />
-                <path d="M37.8 51 H42.2 V54.5 C42.2 56.2, 37.8 56.2, 37.8 54.5 Z" fill="#F4728A" stroke="#7A2E3B" strokeWidth="1.1" />
-              </g>
-            )}
-            {expr === 'box_triangle' && (
-              <path
-                d="M35 49.5 H45 L40 55.2 Z"
-                fill={isPixelDark ? '#38BDF8' : '#E05B69'}
-                stroke={isPixelDark ? '#7DD3FC' : '#4E2225'}
-                strokeWidth="1.3"
-                strokeLinejoin="round"
-              />
-            )}
-            {expr === 'bubblegum' && (
-              <g>
-                <ellipse cx="40" cy="51.6" rx="2.4" ry="2.1" fill="#F47C9C" stroke="#4E2225" strokeWidth="1" />
-                <circle cx="40" cy="49" r="6" fill="#FF9DC6" fillOpacity="0.85" stroke="#E0629A" strokeWidth="1.1" />
-                <ellipse cx="37.8" cy="46.6" rx="1.7" ry="1" fill="#FFFFFF" />
-              </g>
-            )}
-            {expr === 'surprised_o' && (
-              <ellipse cx="40" cy="52" rx="3.2" ry="4.1" fill="#5A2530" stroke="#2D1519" strokeWidth="1" />
-            )}
-            {expr === 'cry_wail' && (
-              <g>
-                <path d="M33.5 55.5 Q40 45.5 46.5 55.5 Q40 52.5 33.5 55.5 Z" fill="#5A2530" stroke="#2D1519" strokeWidth="1" />
-                <path d="M26.5 44 q-2 3 0 5 q2 -2 0 -5 Z" fill="#7CC8FF" />
-                <path d="M53.5 44 q-2 3 0 5 q2 -2 0 -5 Z" fill="#7CC8FF" />
-              </g>
-            )}
-            {expr === 'angry_grr' && (
-              <g>
-                <rect x="35" y="49.5" width="10" height="5.4" rx="1.4" fill="#FFFFFF" stroke="#231612" strokeWidth="1.3" />
-                <path d="M38.3 49.5 V54.9 M41.7 49.5 V54.9 M35 52.2 H45" stroke="#231612" strokeWidth="0.8" />
-              </g>
-            )}
-            {expr === 'kiss' && (
-              <g>
-                <ellipse cx="40" cy="51.6" rx="2.7" ry="2.2" fill="#F25C7C" stroke="#4E2225" strokeWidth="1" />
-                <path d="M49 47 C46 44.5 47 42.5 48.6 42.8 C49.2 42.9 49.4 43.4 49.5 43.8 C49.6 43.4 49.9 42.9 50.4 42.8 C52 42.5 53 44.5 49 47 Z" fill="#FF5C8A" />
-              </g>
-            )}
-            {expr === 'smug' && (
-              <path d="M34.5 52.5 Q41 54 46 49.3" stroke={strokeMain} strokeWidth="2.1" strokeLinecap="round" fill="none" />
-            )}
-            {expr === 'yawn' && (
-              <g>
-                <ellipse cx="40" cy="52" rx="3.7" ry="4.7" fill="#5A2530" stroke="#2D1519" strokeWidth="1" />
-                <ellipse cx="40" cy="54.2" rx="2.2" ry="1.4" fill="#F58BA0" />
-              </g>
-            )}
-            {expr === 'sweet_smile' && (
-              <path d="M34.8 50.2 Q40 54.6 45.2 50.2" stroke={strokeMain} strokeWidth="2.2" strokeLinecap="round" fill="none" />
+            ) : isSleepy ? (
+              <ellipse cx="40" cy="57" rx="2" ry="2.4" fill="#9E5664" />
+            ) : isConfident ? (
+              <path d="M35 56.5 Q40.5 58 45.5 55" stroke="#241C24" strokeWidth="2" strokeLinecap="round" fill="none" />
+            ) : (
+              <path d="M34.5 55.5 Q37.3 58.6 40 55.5 Q42.7 58.6 45.5 55.5" stroke="#241C24" strokeWidth="1.9" strokeLinecap="round" fill="none" />
             )}
           </g>
         );
       })()}
 
-      {/* 5. ĐẦU */}
+      {/* 5. ĐẦU / MŨ KHOÉT TAI */}
       {category === 'head' && (() => {
         const col = patch.headItemColor || '#E57A6B';
-        const style = patch.headItem || 'none';
+        const rawStyle = patch.headItem || 'none';
+        const style = rawStyle === 'khan_ran_boy' ? 'khan_ran' : rawStyle.replace(/_(girl|boy)$/, '');
+        const isBoyHat = rawStyle.endsWith('_boy');
+        const isGirlHat = rawStyle.endsWith('_girl');
 
         if (style === 'none') {
           return (
@@ -1475,40 +1181,67 @@ export const GarmentPreview: React.FC<GarmentPreviewProps> = ({
             </g>
           );
         }
+
+        const earPeek = isGirlHat ? (
+          <g opacity="0.88">
+            <ellipse cx="30" cy="21" rx="4.2" ry="12.5" transform="rotate(-10 30 21)" fill="#A3AAB5" stroke={outline} strokeWidth="1.6" />
+            <ellipse cx="30" cy="22" rx="2" ry="8" transform="rotate(-10 30 22)" fill="#FFA8C4" />
+            <ellipse cx="50" cy="21" rx="4.2" ry="12.5" transform="rotate(10 50 21)" fill="#A3AAB5" stroke={outline} strokeWidth="1.6" />
+            <ellipse cx="50" cy="22" rx="2" ry="8" transform="rotate(10 50 22)" fill="#FFA8C4" />
+          </g>
+        ) : isBoyHat ? (
+          <g opacity="0.88">
+            <path d="M22 33 L16 14 L32 27 Z" fill="#E06B28" stroke={outline} strokeWidth="1.6" strokeLinejoin="round" />
+            <path d="M18 21 L16 14 L23 19 Z" fill="#462618" />
+            <path d="M58 33 L64 14 L48 27 Z" fill="#E06B28" stroke={outline} strokeWidth="1.6" strokeLinejoin="round" />
+            <path d="M62 21 L64 14 L57 19 Z" fill="#462618" />
+          </g>
+        ) : null;
+
+        if (style === 'khan_ran') {
+          return (
+            <g>
+              <defs>
+                <pattern id="khan-ran-head" width="5" height="5" patternUnits="userSpaceOnUse">
+                  <rect width="5" height="5" fill="#F7F5EE" />
+                  <rect width="2.5" height="2.5" fill="#232428" />
+                  <rect x="2.5" y="2.5" width="2.5" height="2.5" fill="#5A5C63" />
+                </pattern>
+              </defs>
+              {earPeek}
+              <ellipse cx="40" cy="43" rx="20" ry="16" fill="#E06B28" stroke={outline} strokeWidth="1.8" opacity="0.72" />
+              <path d="M19 36 Q40 31 61 36 L60 44 Q40 39 20 44 Z" fill="url(#khan-ran-head)" stroke={outline} strokeWidth="1.8" strokeLinejoin="round" />
+              <circle cx="59" cy="40" r="3.6" fill="url(#khan-ran-head)" stroke={outline} strokeWidth="1.5" />
+              <path d="M59 42 L67 55 L61 57 L56 43 Z" fill="url(#khan-ran-head)" stroke={outline} strokeWidth="1.4" strokeLinejoin="round" />
+            </g>
+          );
+        }
         if (style === 'beret') {
           return (
             <g>
-              <path d="M16 46 C18 28, 38 22, 58 27 C67 30, 68 41, 61 48 C46 44, 30 43, 16 46 Z" fill={col} stroke={outline} strokeWidth="2.2" />
-              <path d="M39 24 L42 17" stroke={outline} strokeWidth="2.5" strokeLinecap="round" />
+              {earPeek}
+              <path d="M16 48 C18 30, 38 24, 58 29 C67 32, 68 43, 61 50 C46 46, 30 45, 16 48 Z" fill={col} stroke={outline} strokeWidth="2.2" />
+              <path d="M39 26 L42 19" stroke={outline} strokeWidth="2.5" strokeLinecap="round" />
             </g>
           );
         }
         if (style === 'sunhat') {
           return (
             <g>
-              <ellipse cx="40" cy="48" rx="30" ry="9" fill={col} stroke={outline} strokeWidth="2.2" />
-              <path d="M23 46 C24 27, 56 27, 57 46 Z" fill={shade(col, 14)} stroke={outline} strokeWidth="2.2" />
-              <path d="M23 42 Q40 46 57 42" stroke="#E57A6B" strokeWidth="4" fill="none" />
-            </g>
-          );
-        }
-        if (style === 'cat_ears') {
-          return (
-            <g>
-              <path d="M20 48 Q40 30 60 48" stroke={outline} strokeWidth="3.5" fill="none" strokeLinecap="round" />
-              <path d="M21 43 L17 20 L34 34 Z" fill="#FFFDF8" stroke={outline} strokeWidth="2.2" strokeLinejoin="round" />
-              <path d="M22 39 L20 26 L30 34 Z" fill={col} />
-              <path d="M59 43 L63 20 L46 34 Z" fill="#FFFDF8" stroke={outline} strokeWidth="2.2" strokeLinejoin="round" />
-              <path d="M58 39 L60 26 L50 34 Z" fill={col} />
+              {earPeek}
+              <ellipse cx="40" cy="50" rx="30" ry="9" fill={col} stroke={outline} strokeWidth="2.2" />
+              <path d="M23 48 C24 29, 56 29, 57 48 Z" fill={shade(col, 14)} stroke={outline} strokeWidth="2.2" />
+              <path d="M23 44 Q40 48 57 44" stroke="#E57A6B" strokeWidth="4" fill="none" />
             </g>
           );
         }
         if (style === 'flower_crown') {
           return (
             <g>
-              <ellipse cx="40" cy="44" rx="24" ry="9" stroke="#5E9E69" strokeWidth="4" fill="none" />
+              {earPeek}
+              <ellipse cx="40" cy="46" rx="24" ry="9" stroke="#5E9E69" strokeWidth="4" fill="none" />
               {[22, 33, 47, 58].map((fx, i) => (
-                <g key={fx} transform={`translate(${fx}, ${i === 1 || i === 2 ? 36 : 41})`}>
+                <g key={fx} transform={`translate(${fx}, ${i === 1 || i === 2 ? 38 : 43})`}>
                   <circle r="6" fill={i % 2 === 0 ? col : '#FFE082'} stroke={outline} strokeWidth="1.6" />
                   <circle r="2.2" fill="#FFFFFF" />
                 </g>
@@ -1519,93 +1252,100 @@ export const GarmentPreview: React.FC<GarmentPreviewProps> = ({
         if (style === 'cap') {
           return (
             <g>
-              <path d="M18 46 C18 24, 58 24, 58 46 Z" fill={col} stroke={outline} strokeWidth="2.2" />
-              <path d="M22 46 Q46 53 68 47 Q54 41 22 46 Z" fill="#F4EFE6" stroke={outline} strokeWidth="2" />
-              <circle cx="38" cy="26" r="2.6" fill="#F4EFE6" stroke={outline} strokeWidth="1.4" />
+              {earPeek}
+              <path d="M18 48 C18 26, 58 26, 58 48 Z" fill={col} stroke={outline} strokeWidth="2.2" />
+              <path d="M22 48 Q46 55 68 49 Q54 43 22 48 Z" fill="#F4EFE6" stroke={outline} strokeWidth="2" />
+              <circle cx="38" cy="28" r="2.6" fill="#F4EFE6" stroke={outline} strokeWidth="1.4" />
             </g>
           );
         }
         if (style === 'beanie') {
           return (
             <g>
-              <circle cx="40" cy="18" r="6" fill="#F8F4EC" stroke={outline} strokeWidth="2" />
-              <path d="M20 44 C20 22, 60 22, 60 44 Z" fill={col} stroke={outline} strokeWidth="2.2" />
-              <rect x="17" y="42" width="46" height="10" rx="5" fill={shade(col, -16)} stroke={outline} strokeWidth="2" />
+              {earPeek}
+              <path d="M20 46 C20 24, 60 24, 60 46 Z" fill={col} stroke={outline} strokeWidth="2.2" />
+              <rect x="17" y="44" width="46" height="10" rx="5" fill={shade(col, -16)} stroke={outline} strokeWidth="2" />
             </g>
           );
         }
         if (style === 'bucket_hat') {
           return (
             <g>
-              {/* Downward-sloped Bucket Brim & Tapered Flat Crown */}
-              <path d="M12 52 C14 43, 66 43, 68 52 C56 58, 24 58, 12 52 Z" fill={col} stroke={outline} strokeWidth="2.2" strokeLinejoin="round" />
-              <path d="M22 44 L25 25 C31 22, 49 22, 55 25 L58 44 Z" fill={shade(col, 10)} stroke={outline} strokeWidth="2.2" strokeLinejoin="round" />
-              <path d="M22 42 Q40 45 58 42" stroke={shade(col, -26)} strokeWidth="4" fill="none" />
-              <rect x="35" y="30" width="10" height="5.5" rx="1.8" fill="#FAF5EE" stroke={outline} strokeWidth="1.2" />
-              <line x1="37" y1="32.8" x2="43" y2="32.8" stroke="#D99B72" strokeWidth="1.6" strokeLinecap="round" />
+              {earPeek}
+              <path d="M12 54 C14 45, 66 45, 68 54 C56 60, 24 60, 12 54 Z" fill={col} stroke={outline} strokeWidth="2.2" strokeLinejoin="round" />
+              <path d="M22 46 L25 27 C31 24, 49 24, 55 27 L58 46 Z" fill={shade(col, 10)} stroke={outline} strokeWidth="2.2" strokeLinejoin="round" />
+              <path d="M22 44 Q40 47 58 44" stroke={shade(col, -26)} strokeWidth="4" fill="none" />
+              <rect x="35" y="32" width="10" height="5.5" rx="1.8" fill="#FAF5EE" stroke={outline} strokeWidth="1.2" />
+              <line x1="37" y1="34.8" x2="43" y2="34.8" stroke="#D99B72" strokeWidth="1.6" strokeLinecap="round" />
             </g>
           );
         }
         if (style === 'frog_bucket') {
           return (
             <g>
-              <circle cx="31" cy="23" r="6" fill={col} stroke={outline} strokeWidth="2" />
-              <circle cx="49" cy="23" r="6" fill={col} stroke={outline} strokeWidth="2" />
-              <circle cx="31" cy="23" r="3.6" fill="#FFFFFF" />
-              <circle cx="49" cy="23" r="3.6" fill="#FFFFFF" />
-              <circle cx="31.5" cy="23" r="1.8" fill="#1B1D24" />
-              <circle cx="49.5" cy="23" r="1.8" fill="#1B1D24" />
-              <path d="M12 52 C14 43, 66 43, 68 52 C56 58, 24 58, 12 52 Z" fill={col} stroke={outline} strokeWidth="2.2" strokeLinejoin="round" />
-              <path d="M22 44 L25 25 C31 22, 49 22, 55 25 L58 44 Z" fill={shade(col, 10)} stroke={outline} strokeWidth="2.2" strokeLinejoin="round" />
+              {earPeek}
+              <circle cx="31" cy="26" r="5.5" fill={col} stroke={outline} strokeWidth="2" />
+              <circle cx="49" cy="26" r="5.5" fill={col} stroke={outline} strokeWidth="2" />
+              <circle cx="31" cy="26" r="3.3" fill="#FFFFFF" />
+              <circle cx="49" cy="26" r="3.3" fill="#FFFFFF" />
+              <circle cx="31.5" cy="26" r="1.6" fill="#1B1D24" />
+              <circle cx="49.5" cy="26" r="1.6" fill="#1B1D24" />
+              <path d="M12 54 C14 45, 66 45, 68 54 C56 60, 24 60, 12 54 Z" fill={col} stroke={outline} strokeWidth="2.2" strokeLinejoin="round" />
+              <path d="M22 46 L25 28 C31 25, 49 25, 55 28 L58 46 Z" fill={shade(col, 10)} stroke={outline} strokeWidth="2.2" strokeLinejoin="round" />
             </g>
           );
         }
         if (style === 'chick_hat') {
           return (
             <g>
-              <path d="M12 52 C14 43, 66 43, 68 52 C56 58, 24 58, 12 52 Z" fill={col} stroke={outline} strokeWidth="2.2" strokeLinejoin="round" />
-              <path d="M22 44 L25 24 C31 21, 49 21, 55 24 L58 44 Z" fill={shade(col, 8)} stroke={outline} strokeWidth="2.2" strokeLinejoin="round" />
-              <ellipse cx="40" cy="39" rx="7" ry="4" fill="#F27E24" stroke={outline} strokeWidth="1.6" />
-              <circle cx="33" cy="33" r="2" fill="#1B1D24" />
-              <circle cx="47" cy="33" r="2" fill="#1B1D24" />
+              {earPeek}
+              <path d="M12 54 C14 45, 66 45, 68 54 C56 60, 24 60, 12 54 Z" fill={col} stroke={outline} strokeWidth="2.2" strokeLinejoin="round" />
+              <path d="M22 46 L25 27 C31 24, 49 24, 55 27 L58 46 Z" fill={shade(col, 8)} stroke={outline} strokeWidth="2.2" strokeLinejoin="round" />
+              <ellipse cx="40" cy="41" rx="7" ry="4" fill="#F27E24" stroke={outline} strokeWidth="1.6" />
+              <circle cx="33" cy="35" r="2" fill="#1B1D24" />
+              <circle cx="47" cy="35" r="2" fill="#1B1D24" />
             </g>
           );
         }
         if (style === 'cloud_bucket') {
           return (
             <g>
-              <path d="M12 52 C14 43, 66 43, 68 52 C56 58, 24 58, 12 52 Z" fill={col} stroke={outline} strokeWidth="2.2" strokeLinejoin="round" />
-              <path d="M22 44 L25 25 C31 22, 49 22, 55 25 L58 44 Z" fill={shade(col, 10)} stroke={outline} strokeWidth="2.2" strokeLinejoin="round" />
-              <circle cx="36" cy="35" r="4.5" fill="#FFFFFF" />
-              <circle cx="42" cy="33" r="5" fill="#FFFFFF" />
-              <circle cx="47" cy="36" r="4" fill="#FFFFFF" />
-              <circle cx="44" cy="29" r="2.6" fill="#F6C945" />
+              {earPeek}
+              <path d="M12 54 C14 45, 66 45, 68 54 C56 60, 24 60, 12 54 Z" fill={col} stroke={outline} strokeWidth="2.2" strokeLinejoin="round" />
+              <path d="M22 46 L25 27 C31 24, 49 24, 55 27 L58 46 Z" fill={shade(col, 10)} stroke={outline} strokeWidth="2.2" strokeLinejoin="round" />
+              <circle cx="36" cy="37" r="4.5" fill="#FFFFFF" />
+              <circle cx="42" cy="35" r="5" fill="#FFFFFF" />
+              <circle cx="47" cy="38" r="4" fill="#FFFFFF" />
+              <circle cx="44" cy="31" r="2.6" fill="#F6C945" />
             </g>
           );
         }
         if (style === 'rainbow_cap') {
           return (
             <g>
-              <path d="M18 46 C18 24, 58 24, 58 46 Z" fill={col} stroke={outline} strokeWidth="2.2" />
-              <path d="M22 46 Q46 53 68 47 Q54 41 22 46 Z" fill="#F7E4B8" stroke={outline} strokeWidth="2" />
-              <path d="M31 38 A8 8 0 0 1 47 38" stroke="#F2646D" strokeWidth="2.5" fill="none" />
-              <path d="M33.5 38 A5.5 5.5 0 0 1 44.5 38" stroke="#F6C145" strokeWidth="2.5" fill="none" />
-              <path d="M36 38 A3 3 0 0 1 42 38" stroke="#5EA8E8" strokeWidth="2.2" fill="none" />
+              {earPeek}
+              <path d="M18 48 C18 26, 58 26, 58 48 Z" fill={col} stroke={outline} strokeWidth="2.2" />
+              <path d="M22 48 Q46 55 68 49 Q54 43 22 48 Z" fill="#F7E4B8" stroke={outline} strokeWidth="2" />
+              <path d="M31 40 A8 8 0 0 1 47 40" stroke="#F2646D" strokeWidth="2.5" fill="none" />
+              <path d="M33.5 40 A5.5 5.5 0 0 1 44.5 40" stroke="#F6C145" strokeWidth="2.5" fill="none" />
+              <path d="M36 40 A3 3 0 0 1 42 40" stroke="#5EA8E8" strokeWidth="2.2" fill="none" />
             </g>
           );
         }
         if (style === 'cc_beanie') {
           return (
             <g>
-              <path d="M20 44 C20 22, 60 22, 60 44 Z" fill={col} stroke={outline} strokeWidth="2.2" />
-              <rect x="17" y="42" width="46" height="11" rx="5" fill={shade(col, -12)} stroke={outline} strokeWidth="2" />
-              <text x="40" y="39" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="#FFF8EE">CC</text>
+              {earPeek}
+              <path d="M20 46 C20 24, 60 24, 60 46 Z" fill={col} stroke={outline} strokeWidth="2.2" />
+              <rect x="17" y="44" width="46" height="11" rx="5" fill={shade(col, -12)} stroke={outline} strokeWidth="2" />
+              <text x="40" y="41" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="#FFF8EE">CC</text>
             </g>
           );
         }
         if (style === 'angel_halo') {
           return (
             <g>
+              {earPeek}
               <ellipse cx="40" cy="40" rx="22" ry="8" fill="none" stroke="#F7D558" strokeWidth="5.5" />
               <ellipse cx="40" cy="40" rx="22" ry="8" fill="none" stroke="#FFFCE6" strokeWidth="2.4" />
             </g>
@@ -1614,433 +1354,80 @@ export const GarmentPreview: React.FC<GarmentPreviewProps> = ({
         if (style === 'non_la') {
           return (
             <g>
-              <path d="M10 52 L40 20 L70 52 Q40 59 10 52 Z" fill={col} stroke={outline} strokeWidth="2.2" strokeLinejoin="round" />
-              <path d="M22 41 Q40 45 58 41 M29 33 Q40 36 51 33" stroke={shade(col, -25)} strokeWidth="1.4" fill="none" />
-              <path d="M24 53 Q40 66 56 53" stroke="#E0607E" strokeWidth="2" fill="none" />
+              {earPeek}
+              <path d="M10 54 L40 24 L70 54 Q40 61 10 54 Z" fill={col} stroke={outline} strokeWidth="2.2" strokeLinejoin="round" />
+              <path d="M22 43 Q40 47 58 43 M29 35 Q40 38 51 35" stroke={shade(col, -25)} strokeWidth="1.4" fill="none" />
+              <path d="M24 55 Q40 67 56 55" stroke="#E0607E" strokeWidth="2" fill="none" />
             </g>
           );
         }
         if (style === 'khan_dong') {
           return (
             <g>
-              <ellipse cx="40" cy="42" rx="24" ry="12" fill={col} stroke={outline} strokeWidth="2.2" />
-              <ellipse cx="40" cy="39" rx="20" ry="9" fill={shade(col, 14)} stroke="#F4C95D" strokeWidth="1.6" />
-              <path d="M21 43 Q40 50 59 43" stroke="#F4C95D" strokeWidth="2" fill="none" />
-              <circle cx="40" cy="40" r="3.5" fill="#F4C95D" stroke={outline} strokeWidth="1.1" />
-            </g>
-          );
-        }
-        if (style === 'bunny_beanie') {
-          return (
-            <g>
-              <ellipse cx="29" cy="21" rx="5.5" ry="12" transform="rotate(-10 29 21)" fill={col} stroke={outline} strokeWidth="2" />
-              <ellipse cx="51" cy="21" rx="5.5" ry="12" transform="rotate(10 51 21)" fill={col} stroke={outline} strokeWidth="2" />
-              <ellipse cx="29" cy="22" rx="2.5" ry="7" transform="rotate(-10 29 22)" fill="#F9B8CB" />
-              <ellipse cx="51" cy="22" rx="2.5" ry="7" transform="rotate(10 51 22)" fill="#F9B8CB" />
-              <path d="M20 48 C20 27, 60 27, 60 48 Z" fill={col} stroke={outline} strokeWidth="2.2" />
-              <rect x="17" y="46" width="46" height="10" rx="5" fill={shade(col, -16)} stroke={outline} strokeWidth="2" />
+              {earPeek}
+              <ellipse cx="40" cy="44" rx="24" ry="12" fill={col} stroke={outline} strokeWidth="2.2" />
+              <ellipse cx="40" cy="41" rx="20" ry="9" fill={shade(col, 14)} stroke="#F4C95D" strokeWidth="1.6" />
+              <path d="M21 45 Q40 52 59 45" stroke="#F4C95D" strokeWidth="2" fill="none" />
+              <circle cx="40" cy="42" r="3.5" fill="#F4C95D" stroke={outline} strokeWidth="1.1" />
             </g>
           );
         }
         if (style === 'royal_crown') {
           return (
             <g>
-              <path d="M18 52 L21 28 L31 38 L40 22 L49 38 L59 28 L62 52 Z" fill={col} stroke={outline} strokeWidth="2.2" strokeLinejoin="round" />
-              <rect x="17" y="50" width="46" height="7" rx="3" fill={shade(col, -18)} stroke={outline} strokeWidth="1.8" />
-              <circle cx="40" cy="43" r="3.5" fill="#E84A66" stroke={outline} strokeWidth="1.1" />
-              <circle cx="28" cy="44" r="2.6" fill="#46A8E8" stroke={outline} strokeWidth="1" />
-              <circle cx="52" cy="44" r="2.6" fill="#46A8E8" stroke={outline} strokeWidth="1" />
+              {earPeek}
+              <path d="M18 54 L21 30 L31 40 L40 24 L49 40 L59 30 L62 54 Z" fill={col} stroke={outline} strokeWidth="2.2" strokeLinejoin="round" />
+              <rect x="17" y="52" width="46" height="7" rx="3" fill={shade(col, -18)} stroke={outline} strokeWidth="1.8" />
+              <circle cx="40" cy="45" r="3.5" fill="#E84A66" stroke={outline} strokeWidth="1.1" />
+              <circle cx="28" cy="46" r="2.6" fill="#46A8E8" stroke={outline} strokeWidth="1" />
+              <circle cx="52" cy="46" r="2.6" fill="#46A8E8" stroke={outline} strokeWidth="1" />
             </g>
           );
         }
         if (style === 'headphone') {
           return (
             <g>
-              <path d="M20 44 C20 18, 60 18, 60 44" stroke={col} strokeWidth="5.5" fill="none" strokeLinecap="round" />
-              <rect x="13" y="37" width="11" height="20" rx="5" fill={col} stroke={outline} strokeWidth="2" />
-              <rect x="56" y="37" width="11" height="20" rx="5" fill={col} stroke={outline} strokeWidth="2" />
-              <circle cx="18.5" cy="47" r="2.5" fill="#FFFFFF" />
-              <circle cx="61.5" cy="47" r="2.5" fill="#FFFFFF" />
+              {earPeek}
+              <path d="M20 46 C20 20, 60 20, 60 46" stroke={col} strokeWidth="5.5" fill="none" strokeLinecap="round" />
+              <rect x="13" y="39" width="11" height="20" rx="5" fill={col} stroke={outline} strokeWidth="2" />
+              <rect x="56" y="39" width="11" height="20" rx="5" fill={col} stroke={outline} strokeWidth="2" />
+              <circle cx="18.5" cy="49" r="2.5" fill="#FFFFFF" />
+              <circle cx="61.5" cy="49" r="2.5" fill="#FFFFFF" />
             </g>
           );
         }
         if (style === 'picnic_bonnet') {
           return (
             <g>
-              <path d="M16 48 C18 22, 62 22, 64 48 C56 44, 24 44, 16 48 Z" fill={col} stroke={outline} strokeWidth="2.2" strokeLinejoin="round" />
-              <path d="M24 28 H56 M19 37 H61 M33 25 V45 M47 25 V45" stroke="#FFFFFF" strokeWidth="2.5" opacity="0.85" />
-              <path d="M21 47 L16 61 M59 47 L64 61" stroke={col} strokeWidth="4" strokeLinecap="round" />
-            </g>
-          );
-        }
-        if (style === 'vampire_giant_bow') {
-          return (
-            <g>
-              <path d="M40 34 L15 20 L21 44 Z" fill={col} stroke={outline} strokeWidth="2.2" strokeLinejoin="round" />
-              <path d="M40 34 L65 20 L59 44 Z" fill={col} stroke={outline} strokeWidth="2.2" strokeLinejoin="round" />
-              <path d="M36 37 L24 58 L33 55 Z M44 37 L56 58 L47 55 Z" fill={shade(col, -18)} stroke={outline} strokeWidth="1.8" strokeLinejoin="round" />
-              <circle cx="40" cy="34" r="6" fill={shade(col, -15)} stroke={outline} strokeWidth="2" />
+              {earPeek}
+              <path d="M16 50 C18 24, 62 24, 64 50 C56 46, 24 46, 16 50 Z" fill={col} stroke={outline} strokeWidth="2.2" strokeLinejoin="round" />
+              <path d="M24 30 H56 M19 39 H61 M33 27 V47 M47 27 V47" stroke="#FFFFFF" strokeWidth="2.5" opacity="0.85" />
+              <path d="M21 49 L16 63 M59 49 L64 63" stroke={col} strokeWidth="4" strokeLinecap="round" />
             </g>
           );
         }
         if (style === 'sunflower_hat') {
           return (
             <g>
-              <ellipse cx="40" cy="49" rx="31" ry="9.5" fill={col} stroke={outline} strokeWidth="2.2" />
-              <path d="M23 46 C24 26, 56 26, 57 46 Z" fill="#FFE066" stroke={outline} strokeWidth="2.2" />
-              <path d="M23 43 Q40 46 57 43" stroke="#8C522E" strokeWidth="3.8" fill="none" />
-              <ellipse cx="55" cy="41" rx="4" ry="2.2" transform="rotate(-25 55 41)" fill="#4ADE80" stroke={outline} strokeWidth="1.1" />
-              <ellipse cx="47" cy="43" rx="3.5" ry="2" transform="rotate(20 47 43)" fill="#4ADE80" stroke={outline} strokeWidth="1.1" />
-              <circle cx="51" cy="37" r="7" fill="#F9B826" stroke={outline} strokeWidth="1.5" />
-              <circle cx="51" cy="37" r="3.2" fill="#5C3A21" />
+              {earPeek}
+              <ellipse cx="40" cy="51" rx="31" ry="9.5" fill={col} stroke={outline} strokeWidth="2.2" />
+              <path d="M23 48 C24 28, 56 28, 57 48 Z" fill="#FFE066" stroke={outline} strokeWidth="2.2" />
+              <path d="M23 45 Q40 48 57 45" stroke="#8C522E" strokeWidth="3.8" fill="none" />
+              <ellipse cx="55" cy="43" rx="4" ry="2.2" transform="rotate(-25 55 43)" fill="#4ADE80" stroke={outline} strokeWidth="1.1" />
+              <ellipse cx="47" cy="45" rx="3.5" ry="2" transform="rotate(20 47 45)" fill="#4ADE80" stroke={outline} strokeWidth="1.1" />
+              <circle cx="51" cy="39" r="7" fill="#F9B826" stroke={outline} strokeWidth="1.5" />
+              <circle cx="51" cy="39" r="3.2" fill="#5C3A21" />
             </g>
           );
         }
-        if (style === 'pompom_sleep_mask') {
-          return (
-            <g>
-              <ellipse cx="18" cy="44" rx="6" ry="12" transform="rotate(15 18 44)" fill={col} stroke={outline} strokeWidth="2" />
-              <ellipse cx="62" cy="44" rx="6" ry="12" transform="rotate(-15 62 44)" fill={col} stroke={outline} strokeWidth="2" />
-              <ellipse cx="40" cy="42" rx="22" ry="15" fill={col} stroke={outline} strokeWidth="2.2" />
-              <ellipse cx="40" cy="27" rx="10" ry="4.5" fill="#6D442B" stroke={outline} strokeWidth="1.8" />
-              <circle cx="32" cy="41" r="2" fill="#2A1D18" />
-              <circle cx="48" cy="41" r="2" fill="#2A1D18" />
-              <path d="M36 46 Q38 49 40 46 Q42 49 44 46" stroke="#2A1D18" strokeWidth="1.8" fill="none" strokeLinecap="round" />
-            </g>
-          );
-        }
-        if (style === 'pompom_ear_hood') {
-          return (
-            <g>
-              <path d="M19 36 C12 44, 11 58, 17 64 C22 64, 24 54, 24 44 Z" fill={col} stroke={outline} strokeWidth="2" />
-              <path d="M61 36 C68 44, 69 58, 63 64 C58 64, 56 54, 56 44 Z" fill={col} stroke={outline} strokeWidth="2" />
-              <circle cx="17" cy="64" r="4" fill="#FFFFFF" stroke={outline} strokeWidth="1.5" />
-              <circle cx="63" cy="64" r="4" fill="#FFFFFF" stroke={outline} strokeWidth="1.5" />
-              <path d="M21 48 C21 24, 59 24, 59 48 Z" fill={col} stroke={outline} strokeWidth="2.2" />
-              <ellipse cx="40" cy="25" rx="11" ry="4.8" fill="#6D442B" stroke={outline} strokeWidth="1.8" />
-            </g>
-          );
-        }
-        if (style === 'witch_giant_bow') {
-          return (
-            <g>
-              <path d="M18 53 Q40 31 62 53" stroke={col} strokeWidth="4.5" fill="none" strokeLinecap="round" />
-              <path d="M40 33 L15 16 L20 42 Z" fill={col} stroke={outline} strokeWidth="2.1" strokeLinejoin="round" />
-              <path d="M40 33 L65 16 L60 42 Z" fill={col} stroke={outline} strokeWidth="2.1" strokeLinejoin="round" />
-              <ellipse cx="40" cy="33" rx="6" ry="5" fill={shade(col, -18)} stroke={outline} strokeWidth="1.8" />
-            </g>
-          );
-        }
-        if (style === 'ribbon_bow') {
-          return (
-            <g>
-              <path d="M19 52 Q40 30 61 52" stroke={col} strokeWidth="4" fill="none" strokeLinecap="round" />
-              <path d="M40 32 L24 22 L28 38 Z" fill={col} stroke={outline} strokeWidth="2" strokeLinejoin="round" />
-              <path d="M40 32 L56 22 L52 38 Z" fill={col} stroke={outline} strokeWidth="2" strokeLinejoin="round" />
-              <circle cx="40" cy="32" r="4.5" fill={shade(col, -20)} stroke={outline} strokeWidth="1.8" />
-            </g>
-          );
-        }
-
-        // ==================== BOX-HEAD HAIRSTYLES & ANIMAL HOODS ====================
-        const boxGhost = (
-          <rect
-            x="24"
-            y="29"
-            width="32"
-            height="27"
-            rx="6.5"
-            fill="#F6DEC5"
-            stroke="#C9A889"
-            strokeWidth="1.5"
-          />
-        );
-        const boxFaceDots = (
-          <g opacity="0.65">
-            <circle cx="34" cy="44" r="1.8" fill="#5B4339" />
-            <circle cx="46" cy="44" r="1.8" fill="#5B4339" />
-            <path d="M38 48.5 Q40 50.5 42 48.5" stroke="#5B4339" strokeWidth="1.3" fill="none" strokeLinecap="round" />
-          </g>
-        );
-        const hi = shade(col, 16);
-
-        if (style === 'bunny_hood_hat') {
-          return (
-            <g>
-              <ellipse cx="18" cy="46" rx="6.5" ry="16" transform="rotate(14 18 46)" fill={col} stroke={outline} strokeWidth="2" />
-              <ellipse cx="18.5" cy="47" rx="3" ry="10.5" transform="rotate(14 18.5 47)" fill="#F9A8D4" />
-              <ellipse cx="62" cy="46" rx="6.5" ry="16" transform="rotate(-14 62 46)" fill={col} stroke={outline} strokeWidth="2" />
-              <ellipse cx="61.5" cy="47" rx="3" ry="10.5" transform="rotate(-14 61.5 47)" fill="#F9A8D4" />
-              {boxGhost}
-              <path d="M21 44 C21 20, 59 20, 59 44 L58 34 C46 31, 34 31, 22 34 Z" fill={col} stroke={outline} strokeWidth="2.1" strokeLinejoin="round" />
-              <circle cx="34" cy="26" r="1.5" fill="#2A1E24" />
-              <circle cx="46" cy="26" r="1.5" fill="#2A1E24" />
-              <circle cx="40" cy="28" r="1.4" fill="#FB7185" />
-              <ellipse cx="30" cy="28.5" rx="2.4" ry="1.3" fill="#FDA4AF" />
-              <ellipse cx="50" cy="28.5" rx="2.4" ry="1.3" fill="#FDA4AF" />
-              {boxFaceDots}
-            </g>
-          );
-        }
-        if (style === 'panda_hood_hat') {
-          return (
-            <g>
-              <circle cx="24" cy="21" r="6.5" fill="#242429" stroke={outline} strokeWidth="1.9" />
-              <circle cx="56" cy="21" r="6.5" fill="#242429" stroke={outline} strokeWidth="1.9" />
-              {boxGhost}
-              <path d="M21 44 C21 20, 59 20, 59 44 L56 34 C45 31, 35 31, 24 34 Z" fill={col} stroke={outline} strokeWidth="2.1" strokeLinejoin="round" />
-              <ellipse cx="34" cy="26" rx="3.4" ry="2.6" transform="rotate(-15 34 26)" fill="#242429" />
-              <ellipse cx="46" cy="26" rx="3.4" ry="2.6" transform="rotate(15 46 26)" fill="#242429" />
-              <circle cx="34.5" cy="25.5" r="1" fill="#FFFFFF" />
-              <circle cx="45.5" cy="25.5" r="1" fill="#FFFFFF" />
-              <circle cx="40" cy="28.8" r="1.4" fill="#242429" />
-              {boxFaceDots}
-            </g>
-          );
-        }
-        if (style === 'frog_hood_hat') {
-          return (
-            <g>
-              <circle cx="29" cy="21" r="6.2" fill={col} stroke={outline} strokeWidth="2" />
-              <circle cx="51" cy="21" r="6.2" fill={col} stroke={outline} strokeWidth="2" />
-              <circle cx="29" cy="21" r="3.6" fill="#FFFFFF" />
-              <circle cx="51" cy="21" r="3.6" fill="#FFFFFF" />
-              <circle cx="29.4" cy="21" r="1.8" fill="#1B1D24" />
-              <circle cx="50.6" cy="21" r="1.8" fill="#1B1D24" />
-              {boxGhost}
-              <path d="M21 43 C21 21, 59 21, 59 43 L56 34 C45 31, 35 31, 24 34 Z" fill={col} stroke={outline} strokeWidth="2.1" strokeLinejoin="round" />
-              <ellipse cx="29.5" cy="28.5" rx="2.6" ry="1.4" fill="#FB7185" />
-              <ellipse cx="50.5" cy="28.5" rx="2.6" ry="1.4" fill="#FB7185" />
-              {boxFaceDots}
-            </g>
-          );
-        }
-        if (style === 'hair_cat_ears_brown') {
-          return (
-            <g>
-              <path d="M24 27 L20 12 L34 21 Z" fill="#242026" stroke={outline} strokeWidth="2" strokeLinejoin="round" />
-              <path d="M56 27 L60 12 L46 21 Z" fill="#242026" stroke={outline} strokeWidth="2" strokeLinejoin="round" />
-              <path d="M24.5 24 L22.5 16 L30.5 21 Z" fill="#FB7185" />
-              <path d="M55.5 24 L57.5 16 L49.5 21 Z" fill="#FB7185" />
-              {boxGhost}
-              <path d="M21 54 C19 36, 22 20, 40 20 C58 20, 61 36, 59 54 L55 54 L55 34 Q44 37 36 30 Q29 36 25 35 L25 54 Z" fill={col} stroke={outline} strokeWidth="2" strokeLinejoin="round" />
-              {boxFaceDots}
-            </g>
-          );
-        }
-        if (style.startsWith('newhair_')) {
-          const isBuns = style.includes('_buns');
-          const isLong = style.includes('_long');
-          const isBob = style.includes('_bob');
-          const isSide = style.includes('_sidepart');
-          const flowerCol = style.endsWith('_yellow') ? '#FB7185' : '#FFD34E';
-          return (
-            <g>
-              {boxGhost}
-              {isBuns && (
-                <g>
-                  <circle cx="26" cy="23" r="8" fill={col} stroke={outline} strokeWidth="2" />
-                  <circle cx="54" cy="23" r="8" fill={col} stroke={outline} strokeWidth="2" />
-                </g>
-              )}
-              {style.includes('_boy_spiky') && (
-                <path d="M22 39 L19 26 L27 25 L26 16 L35 21 L41 13 L46 21 L55 17 L53 26 L61 27 L58 39 L53 33 L27 33 Z" fill={col} stroke={outline} strokeWidth="2" strokeLinejoin="round" />
-              )}
-              {isSide && (
-                <g>
-                  <path d="M21 40 C19 25, 29 17, 44 18 C56 19, 61 28, 58 40 L54 34 C46 37, 36 33, 30 35 L25 38 Z" fill={col} stroke={outline} strokeWidth="2" strokeLinejoin="round" />
-                  <path d="M29 24 Q41 28 52 24" stroke={hi} strokeWidth="2" fill="none" strokeLinecap="round" />
-                </g>
-              )}
-              {isBob && (
-                <path d="M21 56 C18 30, 24 19, 40 19 C56 19, 62 30, 59 56 L53 56 L53 36 Q40 31 27 36 L27 56 Z" fill={col} stroke={outline} strokeWidth="2" strokeLinejoin="round" />
-              )}
-              {isLong && (
-                <g>
-                  <path d="M20 68 C17 30, 24 18, 40 18 C56 18, 63 30, 60 68 L53 68 L53 36 Q40 31 27 36 L27 68 Z" fill={col} stroke={outline} strokeWidth="2" strokeLinejoin="round" />
-                  <circle cx="53" cy="33" r="4.2" fill={flowerCol} stroke={outline} strokeWidth="1.4" />
-                  <circle cx="53" cy="33" r="1.5" fill="#F08A3C" />
-                </g>
-              )}
-              {isBuns && (
-                <path d="M21 48 C19 29, 27 20, 40 20 C53 20, 61 29, 59 48 L54 48 L54 36 Q40 31 26 36 L26 48 Z" fill={col} stroke={outline} strokeWidth="2" strokeLinejoin="round" />
-              )}
-              {boxFaceDots}
-            </g>
-          );
-        }
-        if (style === 'hair_boy_buzz') {
-          return (
-            <g>
-              {boxGhost}
-              <path d="M22 39 L22 28 C22 21, 58 21, 58 28 L58 39 L55 34 L25 34 Z" fill={col} stroke={outline} strokeWidth="2" strokeLinejoin="round" />
-              {boxFaceDots}
-            </g>
-          );
-        }
-        if (style === 'hair_boy_spiky' || style === 'hair_boy_flame') {
-          return (
-            <g>
-              {boxGhost}
-              <path d="M22 39 L19 26 L27 25 L26 16 L35 21 L41 13 L46 21 L55 17 L53 26 L61 27 L58 39 L53 33 L27 33 Z" fill={col} stroke={outline} strokeWidth="2" strokeLinejoin="round" />
-              {boxFaceDots}
-            </g>
-          );
-        }
-        if (style === 'hair_boy_sidepart' || style === 'hair_boy_comma' || style === 'hair_boy_slick') {
-          return (
-            <g>
-              {boxGhost}
-              <path d="M21 40 C19 25, 29 17, 44 18 C56 19, 61 28, 58 40 L54 34 C46 37, 36 33, 30 35 L25 38 Z" fill={col} stroke={outline} strokeWidth="2" strokeLinejoin="round" />
-              <path d="M29 24 Q41 28 52 24" stroke={hi} strokeWidth="2" fill="none" strokeLinecap="round" />
-              {boxFaceDots}
-            </g>
-          );
-        }
-        if (style === 'hair_boy_khan_ran') {
-          return (
-            <g>
-              <defs>
-                <pattern id="khan-ran-head" width="5" height="5" patternUnits="userSpaceOnUse">
-                  <rect width="5" height="5" fill="#F7F5EE" />
-                  <rect width="2.5" height="2.5" fill="#232428" />
-                  <rect x="2.5" y="2.5" width="2.5" height="2.5" fill="#5A5C63" />
-                </pattern>
-              </defs>
-              {boxGhost}
-              <path d="M21 40 C19 25, 29 17, 44 18 C56 19, 61 28, 58 40 L54 34 C46 37, 36 33, 30 35 L25 38 Z" fill={col} stroke={outline} strokeWidth="2" strokeLinejoin="round" />
-              {/* Khăn Rằn forehead wrap + temple knot + hanging tail */}
-              <path d="M20 29 Q40 24 59 31 L58 37 Q40 31 21 35 Z" fill="url(#khan-ran-head)" stroke={outline} strokeWidth="1.5" strokeLinejoin="round" />
-              <circle cx="58" cy="34" r="3.4" fill="url(#khan-ran-head)" stroke={outline} strokeWidth="1.4" />
-              <path d="M58 36 L65 49 L59 51 L55 37 Z" fill="url(#khan-ran-head)" stroke={outline} strokeWidth="1.3" strokeLinejoin="round" />
-              {boxFaceDots}
-            </g>
-          );
-        }
-        if (style === 'hair_boy_curtain_black' || style === 'hair_boy_ash_violet' || style === 'hair_boy_wolf') {
-          const isWolf = style === 'hair_boy_wolf';
-          return (
-            <g>
-              {boxGhost}
-              <path
-                d={
-                  isWolf
-                    ? 'M20 53 C17 44, 19 22, 40 20 C61 22, 63 44, 60 53 L55 51 L55 34 Q46 38 40 30 Q34 38 25 34 L25 51 Z'
-                    : 'M21 43 C20 24, 28 19, 40 19 C52 19, 60 24, 59 43 L54 35 Q46 38 40 30 Q34 38 26 35 Z'
-                }
-                fill={col}
-                stroke={outline}
-                strokeWidth="2"
-                strokeLinejoin="round"
-              />
-              {boxFaceDots}
-            </g>
-          );
-        }
-        if (style === 'hair_boy_curl' || style === 'hair_boy_messy' || style === 'hair_boy_fluffy' || style === 'hair_boy_layered') {
-          return (
-            <g>
-              {boxGhost}
-              <path d="M20 42 C18 24, 28 18, 40 18 C52 18, 62 24, 60 42 L55 35 L50 38 L44 34 L39 38 L33 34 L26 38 Z" fill={col} stroke={outline} strokeWidth="2" strokeLinejoin="round" />
-              {boxFaceDots}
-            </g>
-          );
-        }
-        if (style === 'hair_girl_twin_buns') {
-          return (
-            <g>
-              <circle cx="22" cy="22" r="7.5" fill={col} stroke={outline} strokeWidth="2" />
-              <circle cx="58" cy="22" r="7.5" fill={col} stroke={outline} strokeWidth="2" />
-              {boxGhost}
-              <path d="M22 44 C21 25, 29 21, 40 21 C51 21, 59 25, 58 44 L54 35 H26 Z" fill={col} stroke={outline} strokeWidth="2" strokeLinejoin="round" />
-              {boxFaceDots}
-            </g>
-          );
-        }
-        if (style === 'hair_girl_high_pony' || style === 'hair_girl_side_pony') {
-          return (
-            <g>
-              <path d="M54 25 C67 24, 69 44, 62 58 C57 54, 56 42, 54 34 Z" fill={col} stroke={outline} strokeWidth="2" strokeLinejoin="round" />
-              {style === 'hair_girl_high_pony' && (
-                <ellipse cx="54" cy="24" rx="5" ry="3" transform="rotate(25 54 24)" fill="#FB7185" stroke={outline} strokeWidth="1.4" />
-              )}
-              {boxGhost}
-              <path d="M21 55 C19 36, 22 20, 40 20 C58 20, 61 36, 59 55 L55 55 L55 34 H25 L25 55 Z" fill={col} stroke={outline} strokeWidth="2" strokeLinejoin="round" />
-              {style === 'hair_girl_side_pony' && (
-                <circle cx="50" cy="31" r="3.4" fill="#FF9EBB" stroke={outline} strokeWidth="1.2" />
-              )}
-              {boxFaceDots}
-            </g>
-          );
-        }
-        if (style === 'hair_girl_twin_tails' || style === 'hair_girl_twin_braids' || style === 'hair_girl_side_braid') {
-          return (
-            <g>
-              {boxGhost}
-              <path d="M21 53 C19 35, 22 20, 40 20 C58 20, 61 35, 59 53 L55 53 L55 34 H25 L25 53 Z" fill={col} stroke={outline} strokeWidth="2" strokeLinejoin="round" />
-              {(style === 'hair_girl_twin_tails' || style === 'hair_girl_twin_braids') && (
-                <g>
-                  <ellipse cx="21" cy="57" rx="4" ry="7" transform="rotate(14 21 57)" fill={col} stroke={outline} strokeWidth="1.8" />
-                  <ellipse cx="59" cy="57" rx="4" ry="7" transform="rotate(-14 59 57)" fill={col} stroke={outline} strokeWidth="1.8" />
-                  <circle cx="22" cy="51" r="2.5" fill={style === 'hair_girl_twin_tails' ? '#A78BFA' : '#93C5FD'} stroke={outline} strokeWidth="1" />
-                  <circle cx="58" cy="51" r="2.5" fill={style === 'hair_girl_twin_tails' ? '#A78BFA' : '#93C5FD'} stroke={outline} strokeWidth="1" />
-                </g>
-              )}
-              {style === 'hair_girl_twin_braids' && (
-                <circle cx="49" cy="31" r="3" fill="#FBCFE8" stroke={outline} strokeWidth="1.1" />
-              )}
-              {style === 'hair_girl_side_braid' && (
-                <g>
-                  <circle cx="56" cy="51" r="4" fill={col} stroke={outline} strokeWidth="1.7" />
-                  <circle cx="55" cy="57" r="3.6" fill={col} stroke={outline} strokeWidth="1.7" />
-                  <circle cx="54" cy="62" r="2.8" fill={col} stroke={outline} strokeWidth="1.6" />
-                  <circle cx="55" cy="53" r="1.8" fill="#F472B6" />
-                </g>
-              )}
-              {boxFaceDots}
-            </g>
-          );
-        }
-        // Remaining long/bob girl hairs (bob, flower_pink, wavy_daisy, straight_clip, pink_wave, lavender_flower, white_band, white_bow)
+        // ribbon_bow
         return (
           <g>
-            {boxGhost}
-            <path
-              d={
-                style === 'hair_girl_straight_clip' || style === 'hair_girl_lavender_flower' || style === 'hair_girl_white_bow'
-                  ? 'M19 60 C18 35, 22 20, 40 20 C58 20, 62 35, 61 60 L55 58 L55 34 H25 L25 58 Z'
-                  : 'M19 55 C18 35, 22 20, 40 20 C58 20, 62 35, 61 55 L55 54 L55 34 H25 L25 54 Z'
-              }
-              fill={col}
-              stroke={outline}
-              strokeWidth="2"
-              strokeLinejoin="round"
-            />
-            {style === 'hair_girl_white_band' && (
-              <path d="M22 33 Q40 20 58 33" stroke="#FFFFFF" strokeWidth="4.2" fill="none" strokeLinecap="round" />
-            )}
-            {style === 'hair_girl_straight_clip' && (
-              <line x1="46" y1="30" x2="54" y2="32" stroke="#FBBF24" strokeWidth="2.8" strokeLinecap="round" />
-            )}
-            {style === 'hair_girl_flower_pink' && (
-              <g>
-                <circle cx="50" cy="31" r="3.6" fill="#FF9EBB" stroke={outline} strokeWidth="1.2" />
-                <circle cx="50" cy="31" r="1.3" fill="#FDE047" />
-              </g>
-            )}
-            {(style === 'hair_girl_wavy_daisy' || style === 'hair_girl_lavender_flower') && (
-              <g>
-                <circle cx="51" cy="31" r="3.8" fill="#FDE047" stroke={outline} strokeWidth="1.2" />
-                <circle cx="51" cy="31" r="1.4" fill="#B45309" />
-              </g>
-            )}
-            {style === 'hair_girl_white_bow' && (
-              <g>
-                <path d="M51 27 L45 23 L46 30 Z M51 27 L57 23 L56 30 Z" fill="#FFFFFF" stroke={outline} strokeWidth="1.2" strokeLinejoin="round" />
-                <circle cx="51" cy="27" r="1.8" fill="#E2E8F0" stroke={outline} strokeWidth="1" />
-              </g>
-            )}
-            {boxFaceDots}
+            {earPeek}
+            <path d="M19 52 Q40 30 61 52" stroke={col} strokeWidth="4" fill="none" strokeLinecap="round" />
+            <path d="M40 32 L24 22 L28 38 Z" fill={col} stroke={outline} strokeWidth="2" strokeLinejoin="round" />
+            <path d="M40 32 L56 22 L52 38 Z" fill={col} stroke={outline} strokeWidth="2" strokeLinejoin="round" />
+            <circle cx="40" cy="32" r="4.5" fill={shade(col, -20)} stroke={outline} strokeWidth="1.8" />
           </g>
         );
       })()}
@@ -2048,7 +1435,7 @@ export const GarmentPreview: React.FC<GarmentPreviewProps> = ({
       {/* 5. PHỤ KIỆN */}
       {category === 'accessories' && (() => {
         const col = patch.accessoryColor || '#5E4638';
-        const style = patch.accessory || 'none';
+        const style = (patch.accessory || 'none').replace(/_(girl|boy)$/, '');
 
         if (style === 'none') {
           return (
@@ -2119,15 +1506,6 @@ export const GarmentPreview: React.FC<GarmentPreviewProps> = ({
               <circle cx="41" cy="43" r="10.5" fill="#2A313D" stroke="#E8EDF2" strokeWidth="2.4" />
               <circle cx="41" cy="43" r="5" fill="#4EA8E8" stroke="#1E2530" strokeWidth="1.2" />
               <circle cx="38.5" cy="40.5" r="1.8" fill="#FFFFFF" opacity="0.85" />
-            </g>
-          );
-        }
-        if (style === 'vampire_cross_earring') {
-          return (
-            <g>
-              <circle cx="40" cy="25" r="7" fill="none" stroke="#DCE2EA" strokeWidth="3" />
-              <rect x="37" y="32" width="6" height="32" rx="1.5" fill={col} stroke={outline} strokeWidth="1.5" />
-              <rect x="28" y="40" width="24" height="6" rx="1.5" fill={col} stroke={outline} strokeWidth="1.5" />
             </g>
           );
         }
@@ -2480,17 +1858,22 @@ export const GarmentPreview: React.FC<GarmentPreviewProps> = ({
             </g>
           );
         }
-        if (style === 'vampire_buckle_boots') {
+        if (style === 'judy_boots') {
           return (
             <g>
-              <path d="M25 18 H42 V46 L60 48 C64 49, 64 58, 59 59 H24 Z" fill={col} stroke={outline} strokeWidth="2.2" strokeLinejoin="round" />
-              <path d="M24 56 H60" stroke="#C9182B" strokeWidth="3.5" strokeLinecap="round" />
-              <rect x="24" y="25" width="19" height="4" fill="#C9182B" />
-              <rect x="24" y="34" width="19" height="4" fill="#C9182B" />
-              <rect x="24" y="43" width="19" height="4" fill="#C9182B" />
-              <rect x="31" y="24.5" width="5" height="5" fill="none" stroke="#DCE2EA" strokeWidth="1.4" />
-              <rect x="31" y="33.5" width="5" height="5" fill="none" stroke="#DCE2EA" strokeWidth="1.4" />
-              <rect x="31" y="42.5" width="5" height="5" fill="none" stroke="#DCE2EA" strokeWidth="1.4" />
+              <path d="M25 18 H42 V44 L58 46 C62 47, 62 56, 57 57 H24 Z" fill={col} stroke={outline} strokeWidth="2.2" strokeLinejoin="round" />
+              <path d="M47 46 L58 47 C62 48, 62 56, 57 57 H45 Z" fill="#F4F5F7" stroke={outline} strokeWidth="1.6" strokeLinejoin="round" />
+              <path d="M25 22 H42" stroke="#4D5463" strokeWidth="3" />
+              <path d="M24 55 H58" stroke="#15171D" strokeWidth="3" strokeLinecap="round" />
+            </g>
+          );
+        }
+        if (style === 'nick_paws') {
+          return (
+            <g>
+              <path d="M23 20 H40 V42 L60 45 C65 46, 65 56, 59 57 H21 Z" fill="#E06B28" stroke={outline} strokeWidth="2" strokeLinejoin="round" />
+              <path d="M21 38 H41 L61 45 C65 46, 65 56, 59 57 H21 Z" fill={col} stroke={outline} strokeWidth="2.1" strokeLinejoin="round" />
+              <path d="M51 47 V56 M56 49 V56" stroke="#3B1D12" strokeWidth="1.5" strokeLinecap="round" />
             </g>
           );
         }
@@ -2503,28 +1886,6 @@ export const GarmentPreview: React.FC<GarmentPreviewProps> = ({
               <ellipse cx="47" cy="35" rx="4.5" ry="2.5" fill="#F28B30" stroke={outline} strokeWidth="1.2" />
               <circle cx="38" cy="32" r="1.5" fill="#1B1D24" />
               <path d="M37 42 L32 39 L33 44 Z M37 42 L42 39 L41 44 Z" fill="#E65A5A" />
-            </g>
-          );
-        }
-        if (style === 'pompom_slippers') {
-          return (
-            <g>
-              <path d="M14 48 H66 C66 58, 56 61, 40 61 C24 61, 14 58, 14 48 Z" fill="#E8B944" stroke={outline} strokeWidth="2.1" />
-              <path d="M17 49 C17 31, 63 31, 63 49 Z" fill={col} stroke={outline} strokeWidth="2.2" />
-              <ellipse cx="40" cy="32" rx="7" ry="3.2" fill="#6D442B" stroke={outline} strokeWidth="1.4" />
-              <circle cx="33" cy="40" r="1.7" fill="#2A1D18" />
-              <circle cx="47" cy="40" r="1.7" fill="#2A1D18" />
-              <path d="M37 44 Q38.5 46.5 40 44 Q41.5 46.5 43 44" stroke="#2A1D18" strokeWidth="1.6" fill="none" />
-            </g>
-          );
-        }
-        if (style === 'witch_mary_janes') {
-          return (
-            <g>
-              <path d="M24 22 H40 V45 H24 Z" fill="#D98A1A" stroke={outline} strokeWidth="1.8" />
-              <path d="M18 42 C22 50, 38 50, 44 42 L59 46 C64 48, 64 56, 59 57 H19 Z" fill={col} stroke={outline} strokeWidth="2.2" strokeLinejoin="round" />
-              <path d="M29 44 Q33 36 39 42" stroke={col} strokeWidth="3.2" fill="none" />
-              <path d="M29 44 Q33 36 39 42" stroke={outline} strokeWidth="1.4" fill="none" />
             </g>
           );
         }

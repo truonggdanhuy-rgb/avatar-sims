@@ -1,6 +1,6 @@
 import React, {useEffect, useState} from 'react';
 import {Check, Coins, RotateCcw, Sparkles, Store, X} from 'lucide-react';
-import {SHOP_ITEMS, SHOP_SETS} from '../../data/avatarCatalog';
+import {SHOP_ITEMS, SHOP_SETS, applyFashionPatch} from '../../data/avatarCatalog';
 import {AvatarConfig, ShopItem, ShopSet} from '../../types/game';
 import {soundFX} from '../../utils/sound';
 import {AvatarPreview3D} from '../AvatarPreview3D';
@@ -47,24 +47,24 @@ export const EthnicShopModal: React.FC<EthnicShopModalProps> = ({
 
   const handleTry = (item: ShopItem) => {
     soundFX.tap();
-    setPreviewAvatar((prev) => ({...prev, ...item.patch}));
+    setPreviewAvatar((prev) => applyFashionPatch(prev, item.patch, item.species));
   };
 
   const handleTrySet = (set: ShopSet) => {
     soundFX.tap();
-    setPreviewAvatar((prev) => ({...prev, ...set.patch}));
+    setPreviewAvatar((prev) => applyFashionPatch(prev, set.patch, set.species));
   };
 
   const handleEquip = (item: ShopItem) => {
     soundFX.sparkle();
-    const next = {...avatar, ...item.patch};
+    const next = applyFashionPatch(avatar, item.patch, item.species);
     onEquipAvatar(next);
     setPreviewAvatar(next);
   };
 
   const handleEquipSet = (set: ShopSet) => {
     soundFX.sparkle();
-    const next = {...avatar, ...set.patch};
+    const next = applyFashionPatch(avatar, set.patch, set.species);
     onEquipAvatar(next);
     setPreviewAvatar(next);
   };
@@ -164,7 +164,7 @@ export const EthnicShopModal: React.FC<EthnicShopModalProps> = ({
             <div className="flex items-start gap-2 rounded-2xl border border-[#E5C5A3] bg-[#FFF4E6] px-3 py-2 text-xs font-bold text-[#6D3B1D]">
               <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-[#B8572D]" />
               <span>
-                Ra mắt bộ sưu tập <b>Cậu Ba Miền Tây</b>: tóc rẽ ngôi quấn khăn rằn, áo bà ba khăn
+                Ra mắt bộ sưu tập <b>Cậu Ba Miền Tây</b>: khăn rằn quấn trán Cáo Đỏ, áo bà ba khăn
                 rằn, quần bà ba &amp; <b>dép tổ ong</b> huyền thoại!
               </span>
             </div>
@@ -206,10 +206,15 @@ export const EthnicShopModal: React.FC<EthnicShopModalProps> = ({
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex flex-wrap items-center gap-1.5">
                         <span className="rounded-md bg-[#B8572D] px-2 py-0.5 text-[10px] font-black text-white">
                           TRỌN BỘ TIẾT KIỆM
                         </span>
+                        {set.species === 'fox' && (
+                          <span className="rounded-md bg-[#E5F0FB] px-2 py-0.5 text-[10px] font-black text-[#2F6296]">
+                            Nam · Cáo Đỏ
+                          </span>
+                        )}
                         <span className="font-display text-sm font-black text-[#4A2C1B] sm:text-base">
                           {set.name}
                         </span>
@@ -307,7 +312,7 @@ export const EthnicShopModal: React.FC<EthnicShopModalProps> = ({
 
                   const itemSubLabel =
                     item.category === 'head'
-                      ? 'Kiểu tóc & Khăn rằn'
+                      ? 'Khăn rằn quấn trán (Cáo Đỏ · Nam)'
                       : item.category === 'tops'
                         ? 'Áo bà ba kèm khăn rằn'
                         : item.category === 'bottoms'

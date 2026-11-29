@@ -54,7 +54,14 @@ import {
   PeppaRecipeId,
 } from './data/peppaKitchenCatalog';
 import {createInitialOwnedMounts, MOUNT_CATALOG} from './data/mountCatalog';
-import {DEFAULT_AVATAR, SHOP_ITEMS, STARTER_OWNED_IDS} from './data/avatarCatalog';
+import {
+  applyFashionPatch,
+  DEFAULT_AVATAR,
+  migrateLegacyOwnedIds,
+  normalizeLoadedAvatar,
+  SHOP_ITEMS,
+  STARTER_OWNED_IDS,
+} from './data/avatarCatalog';
 import {
   BLINDBOX_DUPLICATE_REFUND,
   BLINDBOX_SPIN_COST_XU,
@@ -604,147 +611,14 @@ function GameWorld({
   const homeSpotRef = useRef<{x: number; z: number}>({x: -1.8, z: 4.5});
 
   const [avatar, setAvatar] = useState<AvatarConfig>(() => {
-    const LEGACY_EYE_MAP: Record<string, AvatarConfig['eyeStyle']> = {
-      starry: 'sparkle',
-      almond: 'heroic',
-      cheerful: 'bright',
-      squint: 'cool',
-      wink: 'wink',
-      hero: 'heroic',
-      sweet: 'bright',
-      halftime: 'cool',
-      cool_slit: 'cool',
-      happy_xd: 'joy_xd',
-      pout_xd: 'joy_xd',
-      cozy: 'happy_arc',
-    };
-    const LEGACY_EXPR_MAP: Record<string, AvatarConfig['expression']> = {
-      smile: 'sweet_smile',
-      grin: 'joy_open',
-      cat: 'cat_w',
-      calm: 'confident',
-      smirk: 'confident',
-      bashful: 'pout',
-      hero_smile: 'confident',
-      sweet_u: 'sweet_smile',
-      open_o: 'gentle_o',
-      happy_d: 'joy_open',
-      cool_line: 'confident',
-      pout_puff: 'pout',
-    };
-    const LEGACY_HAIR_TO_BOX_SKIN: Record<string, AvatarConfig['boxHeadSkin']> = {
-      witch_bob: 'witch_rune',
-      midautumn_buns: 'midautumn_lantern',
-      midautumn_spiky: 'midautumn_lantern',
-      student_braids: 'student_milk',
-      boy_1: 'classic_carton',
-      boy_2: 'classic_carton',
-      boy_3: 'tv_screen',
-      boy_4: 'classic_carton',
-      short_crop: 'classic_carton',
-      hero_wave: 'hero_visor',
-      twin_buns: 'bunny_box',
-      twin_tails: 'parcel_love',
-      bob_cut: 'cream_cube',
-      ponytail: 'cat_box',
-      long_wave: 'cream_cube',
-    };
-    const BOX_SKIN_DEFAULT_COLORS: Record<AvatarConfig['boxHeadSkin'], string> = {
-      classic_carton: '#D4A373',
-      cream_cube: '#F7D7BC',
-      parcel_love: '#FCE2E8',
-      tv_screen: '#333E52',
-      cat_box: '#FDE6C4',
-      bunny_box: '#FADADD',
-      frog_box: '#8FD09B',
-      panda_box: '#F8F6F2',
-      student_milk: '#F7B7C8',
-      witch_rune: '#2B2438',
-      pompom_box: '#FFE588',
-      hero_visor: '#2B364B',
-      midautumn_lantern: '#D42E34',
-    };
-    const VALID_BOX_SKINS = new Set<string>(Object.keys(BOX_SKIN_DEFAULT_COLORS));
-    const VALID_EYES = new Set<string>([
-      'bright',
-      'gentle',
-      'sparkle',
-      'heroic',
-      'cool',
-      'happy_arc',
-      'joy_xd',
-      'wink',
-      'box_dot',
-      'box_pixel',
-      'box_heart',
-      'box_sleepy',
-      'wide',
-      'angry',
-      'teary',
-    ]);
-    const VALID_EXPRS = new Set<string>([
-      'sweet_smile',
-      'joy_open',
-      'cat_w',
-      'gentle_o',
-      'confident',
-      'pout',
-      'box_zigzag',
-      'box_blep',
-      'box_triangle',
-      'bubblegum',
-      'surprised_o',
-      'cry_wail',
-      'angry_grr',
-      'kiss',
-      'smug',
-      'yawn',
-    ]);
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
         if (parsed.avatar) {
-          const merged = {...DEFAULT_AVATAR, ...parsed.avatar} as AvatarConfig & Record<string, unknown>;
-          const rawSkin = String(parsed.avatar.boxHeadSkin ?? '');
-          if (VALID_BOX_SKINS.has(rawSkin)) {
-            merged.boxHeadSkin = rawSkin as AvatarConfig['boxHeadSkin'];
-            merged.boxHeadColor = String(
-              parsed.avatar.boxHeadColor ||
-                BOX_SKIN_DEFAULT_COLORS[merged.boxHeadSkin] ||
-                DEFAULT_AVATAR.boxHeadColor,
-            );
-          } else {
-            const legacyHairBack = String(parsed.avatar.hairBack ?? '');
-            const mappedSkin =
-              LEGACY_HAIR_TO_BOX_SKIN[legacyHairBack] ?? DEFAULT_AVATAR.boxHeadSkin;
-            merged.boxHeadSkin = mappedSkin;
-            merged.boxHeadColor = BOX_SKIN_DEFAULT_COLORS[mappedSkin];
-          }
-          const rawEye = String(merged.eyeStyle ?? '');
-          if (!VALID_EYES.has(rawEye)) {
-            merged.eyeStyle = LEGACY_EYE_MAP[rawEye] ?? DEFAULT_AVATAR.eyeStyle;
-          }
-          const rawExpr = String(merged.expression ?? '');
-          if (!VALID_EXPRS.has(rawExpr)) {
-            merged.expression = LEGACY_EXPR_MAP[rawExpr] ?? DEFAULT_AVATAR.expression;
-          }
-          const rawHeadItem = String(merged.headItem ?? '');
-          if (
-            rawHeadItem === 'hair_clip' ||
-            rawHeadItem === 'flower_pin' ||
-            rawHeadItem.startsWith('hair_')
-          ) {
-            merged.headItem = 'none';
-          }
-          if (String(merged.accessory ?? '') === 'gingham_neckerchief') {
-            merged.accessory = 'none';
-          }
-          if (String(merged.backpack ?? '') === 'witch_moon_bag') {
-            merged.backpack = 'none';
-          }
-          merged.name = finalizePlayerName(String(merged.name ?? ''), DEFAULT_AVATAR.name);
-          return merged;
+          const normalized = normalizeLoadedAvatar(parsed.avatar);
+          normalized.name = finalizePlayerName(normalized.name, DEFAULT_AVATAR.name);
+          return normalized;
         }
       }
     } catch {
@@ -1110,37 +984,12 @@ function GameWorld({
   });
 
   const [ownedIds, setOwnedIds] = useState<string[]>(() => {
-    const LEGACY_HAIR_TO_BOX_ITEM: Record<string, string> = {
-      hair_long_chestnut: 'box_cream_warm',
-      hair_hero_wave: 'box_hero_visor',
-      hair_ponytail_caramel: 'box_cat_cream',
-      hair_crop_ink: 'box_classic_carton',
-      hair_buns_lavender: 'box_bunny_sakura',
-      hair_twintails_sakura: 'box_parcel_love',
-      hair_bob_mint: 'box_frog_mint',
-      hair_boy_1: 'box_classic_carton',
-      hair_boy_2: 'box_classic_carton',
-      hair_boy_3: 'box_tv_retro',
-      hair_boy_4: 'box_classic_carton',
-      hair_witch_bob: 'box_witch_rune',
-      hair_midautumn_buns: 'box_midautumn_lantern',
-      hair_midautumn_spiky: 'box_midautumn_lantern',
-      hair_student_braids: 'box_student_milk_pink',
-      hair_student_boy_brown: 'box_student_milk_blue',
-      hair_bob_brown: 'box_pompom_pudding',
-    };
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed.ownedIds)) {
-          const migratedIds = parsed.ownedIds.map(
-            (id: string) => LEGACY_HAIR_TO_BOX_ITEM[id] ?? id,
-          );
-          const validSaved = migratedIds.filter((id: string) =>
-            SHOP_ITEMS.some((item) => item.id === id),
-          );
-          return Array.from(new Set([...STARTER_OWNED_IDS, ...validSaved]));
+          return migrateLegacyOwnedIds(parsed.ownedIds);
         }
       }
     } catch {
@@ -2414,8 +2263,14 @@ function GameWorld({
       };
     }
     const preview = extractSavePreview(payload);
+    const normalizedAvatar = normalizeLoadedAvatar(payload.avatar);
+    normalizedAvatar.name = finalizePlayerName(normalizedAvatar.name, DEFAULT_AVATAR.name);
     const nextPayload: Record<string, unknown> = {
       ...payload,
+      avatar: normalizedAvatar,
+      ownedIds: Array.isArray(payload.ownedIds)
+        ? migrateLegacyOwnedIds(payload.ownedIds)
+        : [...STARTER_OWNED_IDS],
       characterCreated: true,
       savedAt: Date.now(),
     };
@@ -4027,7 +3882,7 @@ function GameWorld({
       mood: Math.min(100, prev.mood + 8),
     }));
     setOwnedIds((prev) => [...prev, item.id]);
-    setAvatar((prev) => ({...prev, ...item.patch}));
+    setAvatar((prev) => applyFashionPatch(prev, item.patch, item.species));
     if (item.patch.handheld && item.patch.handheld !== 'none') {
       setFishingRod((prev) => (prev.equipped ? {...prev, equipped: false} : prev));
       setBugNet((prev) => (prev.equipped ? {...prev, equipped: false} : prev));
@@ -4045,7 +3900,7 @@ function GameWorld({
       mood: Math.min(100, prev.mood + 14),
     }));
     setOwnedIds((prev) => Array.from(new Set([...prev, ...missingIds])));
-    setAvatar((prev) => ({...prev, ...set.patch}));
+    setAvatar((prev) => applyFashionPatch(prev, set.patch, set.species));
     if (set.patch.handheld && set.patch.handheld !== 'none') {
       setFishingRod((prev) => (prev.equipped ? {...prev, equipped: false} : prev));
       setBugNet((prev) => (prev.equipped ? {...prev, equipped: false} : prev));

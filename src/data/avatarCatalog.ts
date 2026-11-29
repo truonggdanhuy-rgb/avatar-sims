@@ -1,28 +1,37 @@
 import {
+  AccessoryStyle,
   AvatarConfig,
   AvatarPreset,
+  BackpackStyle,
+  BottomStyle,
+  CharacterSpecies,
+  EyeStyle,
+  ExpressionStyle,
+  HeadItemStyle,
+  ShoeStyle,
   ShopCategory,
   ShopItem,
   ShopSet,
+  TopStyle,
 } from '../types/game';
 import {HDDOLL_SHOP_ITEMS} from './hddollCatalog';
 
 export const DEFAULT_AVATAR: AvatarConfig = {
-  name: 'Mây Nhỏ',
-  skinTone: '#F4C49F',
-  boxHeadSkin: 'cream_cube',
-  boxHeadColor: '#F7D7BC',
-  eyeStyle: 'bright',
-  eyeColor: '#5B341E',
-  expression: 'sweet_smile',
+  name: 'Thỏ Xinh',
+  species: 'bunny',
+  furColor: '#A3AAB5',
+  skinTone: '#A3AAB5',
+  eyeStyle: 'bunny_default',
+  eyeColor: '#7E49B3',
+  expression: 'bunny_sweet',
   blush: true,
-  top: 'cardigan_vest',
-  topColor: '#E57A6B',
-  bottom: 'pleated_skirt',
-  bottomColor: '#3B526B',
-  shoes: 'mary_janes',
-  shoeColor: '#3A2B2B',
-  headItem: 'beret',
+  top: 'judy_uniform',
+  topColor: '#2B83C6',
+  bottom: 'judy_pants',
+  bottomColor: '#1E3C72',
+  shoes: 'judy_boots',
+  shoeColor: '#25262E',
+  headItem: 'none',
   headItemColor: '#E57A6B',
   accessory: 'none',
   accessoryColor: '#4A3628',
@@ -34,12 +43,12 @@ export const DEFAULT_AVATAR: AvatarConfig = {
 
 export const TINA_AVATAR: AvatarConfig = {
   name: 'Tina',
-  skinTone: '#F8CCA8',
-  boxHeadSkin: 'parcel_love',
-  boxHeadColor: '#FCE2E8',
-  eyeStyle: 'sparkle',
-  eyeColor: '#4B7F52',
-  expression: 'joy_open',
+  species: 'bunny',
+  furColor: '#B5B8C4',
+  skinTone: '#B5B8C4',
+  eyeStyle: 'bunny_sparkle',
+  eyeColor: '#8B4FB8',
+  expression: 'bunny_sparkle',
   blush: true,
   top: 'sailor_blouse',
   topColor: '#E86F82',
@@ -47,9 +56,9 @@ export const TINA_AVATAR: AvatarConfig = {
   bottomColor: '#F4EDE2',
   shoes: 'mary_janes',
   shoeColor: '#5C3A31',
-  headItem: 'ribbon_bow',
+  headItem: 'ribbon_bow_girl',
   headItemColor: '#E86F82',
-  accessory: 'glasses',
+  accessory: 'glasses_girl',
   accessoryColor: '#5E4638',
   handheld: 'none',
   handheldColor: '#F4A261',
@@ -57,12 +66,12 @@ export const TINA_AVATAR: AvatarConfig = {
 
 export const BOB_AVATAR: AvatarConfig = {
   name: 'Bob',
-  skinTone: '#F2C29B',
-  boxHeadSkin: 'classic_carton',
-  boxHeadColor: '#D4A373',
-  eyeStyle: 'heroic',
-  eyeColor: '#3E4F66',
-  expression: 'confident',
+  species: 'fox',
+  furColor: '#E06B28',
+  skinTone: '#E06B28',
+  eyeStyle: 'fox_default',
+  eyeColor: '#3E8C4F',
+  expression: 'fox_smirk',
   blush: false,
   top: 'cardigan_vest',
   topColor: '#5C8A72',
@@ -80,12 +89,12 @@ export const BOB_AVATAR: AvatarConfig = {
 
 export const KOI_AVATAR: AvatarConfig = {
   name: 'Koi',
-  skinTone: '#F5C9A6',
-  boxHeadSkin: 'frog_box',
-  boxHeadColor: '#8FD09B',
-  eyeStyle: 'box_dot',
-  eyeColor: '#1E1A18',
-  expression: 'sweet_smile',
+  species: 'fox',
+  furColor: '#D6652A',
+  skinTone: '#D6652A',
+  eyeStyle: 'fox_sparkle',
+  eyeColor: '#2F7D57',
+  expression: 'fox_sparkle',
   blush: true,
   top: 'knit_sweater',
   topColor: '#3E7B8C',
@@ -103,12 +112,12 @@ export const KOI_AVATAR: AvatarConfig = {
 
 export const IVAN_AVATAR: AvatarConfig = {
   name: 'Ivan',
-  skinTone: '#F6CCA8',
-  boxHeadSkin: 'tv_screen',
-  boxHeadColor: '#333E52',
-  eyeStyle: 'box_pixel',
+  species: 'fox',
+  furColor: '#CC5E24',
+  skinTone: '#CC5E24',
+  eyeStyle: 'fox_cool',
   eyeColor: '#38BDF8',
-  expression: 'box_triangle',
+  expression: 'fox_cool',
   blush: false,
   top: 'cardigan_vest',
   topColor: '#4F9C8F',
@@ -126,12 +135,12 @@ export const IVAN_AVATAR: AvatarConfig = {
 
 export const SHIP_AVATAR: AvatarConfig = {
   name: 'Ship',
-  skinTone: '#F1BF96',
-  boxHeadSkin: 'student_milk',
-  boxHeadColor: '#CFE4F7',
-  eyeStyle: 'bright',
-  eyeColor: '#2D5F7D',
-  expression: 'joy_open',
+  species: 'fox',
+  furColor: '#DF7432',
+  skinTone: '#DF7432',
+  eyeStyle: 'fox_wink',
+  eyeColor: '#2D6F5E',
+  expression: 'fox_wink',
   blush: false,
   top: 'sailor_blouse',
   topColor: '#3772A8',
@@ -139,7 +148,7 @@ export const SHIP_AVATAR: AvatarConfig = {
   bottomColor: '#F3EAD8',
   shoes: 'loafers',
   shoeColor: '#69432B',
-  headItem: 'beret',
+  headItem: 'beret_boy',
   headItemColor: '#2A5985',
   accessory: 'none',
   accessoryColor: '#4A3628',
@@ -149,12 +158,12 @@ export const SHIP_AVATAR: AvatarConfig = {
 
 export const TUN_AVATAR: AvatarConfig = {
   name: 'Tun',
-  skinTone: '#F6CCA8',
-  boxHeadSkin: 'hero_visor',
-  boxHeadColor: '#2B364B',
-  eyeStyle: 'box_dot',
-  eyeColor: '#38BDF8',
-  expression: 'confident',
+  species: 'fox',
+  furColor: '#E36B2C',
+  skinTone: '#E36B2C',
+  eyeStyle: 'fox_cool',
+  eyeColor: '#3E8C4F',
+  expression: 'fox_cool',
   blush: false,
   top: 'cardigan_vest',
   topColor: '#3A82B8',
@@ -162,7 +171,7 @@ export const TUN_AVATAR: AvatarConfig = {
   bottomColor: '#2B3545',
   shoes: 'sneakers',
   shoeColor: '#F3F6FA',
-  headItem: 'cap',
+  headItem: 'cap_boy',
   headItemColor: '#3A82B8',
   accessory: 'none',
   accessoryColor: '#4A3628',
@@ -172,12 +181,12 @@ export const TUN_AVATAR: AvatarConfig = {
 
 export const JOYBOY_AVATAR: AvatarConfig = {
   name: 'Joyboy',
-  skinTone: '#F2C098',
-  boxHeadSkin: 'cat_box',
-  boxHeadColor: '#FDE6C4',
-  eyeStyle: 'heroic',
-  eyeColor: '#2F5278',
-  expression: 'joy_open',
+  species: 'fox',
+  furColor: '#E8772E',
+  skinTone: '#E8772E',
+  eyeStyle: 'fox_sparkle',
+  eyeColor: '#2E7D4F',
+  expression: 'fox_sparkle',
   blush: true,
   top: 'sport_raglan',
   topColor: '#2E86DE',
@@ -185,7 +194,7 @@ export const JOYBOY_AVATAR: AvatarConfig = {
   bottomColor: '#3B4859',
   shoes: 'sneakers',
   shoeColor: '#F39C3D',
-  headItem: 'cap',
+  headItem: 'cap_boy',
   headItemColor: '#F59E0B',
   accessory: 'none',
   accessoryColor: '#4A3628',
@@ -197,12 +206,12 @@ export const JOYBOY_AVATAR: AvatarConfig = {
 
 export const ANNA_AVATAR: AvatarConfig = {
   name: 'Anna',
-  skinTone: '#F6C8A6',
-  boxHeadSkin: 'cream_cube',
-  boxHeadColor: '#FCE5CF',
-  eyeStyle: 'bright',
-  eyeColor: '#4B2E1E',
-  expression: 'sweet_smile',
+  species: 'bunny',
+  furColor: '#ADB3BE',
+  skinTone: '#ADB3BE',
+  eyeStyle: 'bunny_default',
+  eyeColor: '#7E49B3',
+  expression: 'bunny_sweet',
   blush: true,
   top: 'academy_blazer',
   topColor: '#2B5B84',
@@ -222,12 +231,12 @@ export const ANNA_AVATAR: AvatarConfig = {
 
 export const CAU_BA_MIEN_TAY_AVATAR: AvatarConfig = {
   name: 'Cậu Ba',
-  skinTone: '#F6CCA8',
-  boxHeadSkin: 'cream_cube',
-  boxHeadColor: '#FCE5CF',
-  eyeStyle: 'bright',
-  eyeColor: '#3B6088',
-  expression: 'sweet_smile',
+  species: 'fox',
+  furColor: '#D96426',
+  skinTone: '#D96426',
+  eyeStyle: 'fox_default',
+  eyeColor: '#3E8C4F',
+  expression: 'fox_smirk',
   blush: true,
   top: 'ao_ba_ba_khan_ran',
   topColor: '#C46A32',
@@ -235,8 +244,8 @@ export const CAU_BA_MIEN_TAY_AVATAR: AvatarConfig = {
   bottomColor: '#C46A32',
   shoes: 'dep_to_ong',
   shoeColor: '#F4EEDB',
-  headItem: 'none',
-  headItemColor: '#6E351B',
+  headItem: 'khan_ran_boy',
+  headItemColor: '#232428',
   accessory: 'none',
   accessoryColor: '#4A3628',
   backpack: 'none',
@@ -248,9 +257,8 @@ export const CAU_BA_MIEN_TAY_AVATAR: AvatarConfig = {
 export const FASHION_CATEGORIES: {key: ShopCategory; label: string}[] = [
   {key: 'tops', label: 'Áo'},
   {key: 'bottoms', label: 'Quần'},
-  {key: 'hair', label: 'Đầu Hộp'},
-  {key: 'face', label: 'Mặt Hộp'},
-  {key: 'head', label: 'Mũ & Tóc'},
+  {key: 'face', label: 'Biểu cảm'},
+  {key: 'head', label: 'Mũ & Băng Đô'},
   {key: 'accessories', label: 'Phụ kiện'},
   {key: 'backpacks', label: 'Balo & Túi'},
   {key: 'shoes', label: 'Giày'},
@@ -258,17 +266,19 @@ export const FASHION_CATEGORIES: {key: ShopCategory; label: string}[] = [
 ];
 
 export const STARTER_OWNED_IDS = [
-  'top_vest_coral',
-  'bot_pleated_navy',
-  'box_cream_warm',
-  'face_bright_warm',
-  'face_heroic_slate',
-  'head_beret_coral',
-  'shoe_mary_black',
+  'top_judy_uniform',
+  'bot_judy_pants',
+  'shoe_judy_boots',
+  'face_bunny_default',
+  'top_nick_shirt',
+  'bot_nick_pants',
+  'shoe_nick_paws',
+  'face_fox_default',
 ];
 
 export interface StarterCharacterOption {
   id: 'boy' | 'girl';
+  species: 'fox' | 'bunny';
   genderLabel: 'Nam' | 'Nữ';
   title: string;
   subtitle: string;
@@ -280,26 +290,27 @@ export interface StarterCharacterOption {
 export const STARTER_CHARACTER_OPTIONS: StarterCharacterOption[] = [
   {
     id: 'girl',
+    species: 'bunny',
     genderLabel: 'Nữ',
-    title: 'Nhân Vật Nữ',
-    subtitle: 'Set Cardigan Hồng Phấn · Váy Trắng · Đầu Hộp Kem Ấm',
-    defaultName: 'Mây Nhỏ',
+    title: 'Thỏ Xinh (Nữ)',
+    subtitle: 'Đất nặn Judy Hopps · Đồng phục Cảnh Sát Xanh & Giáp Đen',
+    defaultName: 'Thỏ Xinh',
     avatar: {
-      name: 'Mây Nhỏ',
-      skinTone: '#F4C49F',
-      boxHeadSkin: 'cream_cube',
-      boxHeadColor: '#F7D7BC',
-      eyeStyle: 'bright',
-      eyeColor: '#5B341E',
-      expression: 'sweet_smile',
+      name: 'Thỏ Xinh',
+      species: 'bunny',
+      furColor: '#A3AAB5',
+      skinTone: '#A3AAB5',
+      eyeStyle: 'bunny_default',
+      eyeColor: '#7E49B3',
+      expression: 'bunny_sweet',
       blush: true,
-      top: 'cardigan_vest',
-      topColor: '#F5A6B4',
-      bottom: 'a_line_skirt',
-      bottomColor: '#FFFFFF',
-      shoes: 'mary_janes',
-      shoeColor: '#F2A4B6',
-      headItem: 'beret',
+      top: 'judy_uniform',
+      topColor: '#2B83C6',
+      bottom: 'judy_pants',
+      bottomColor: '#1E3C72',
+      shoes: 'judy_boots',
+      shoeColor: '#25262E',
+      headItem: 'none',
       headItemColor: '#E57A6B',
       accessory: 'none',
       accessoryColor: '#4A3628',
@@ -309,36 +320,35 @@ export const STARTER_CHARACTER_OPTIONS: StarterCharacterOption[] = [
       handheldColor: '#E8B84B',
     },
     unlockItemIds: [
-      'box_cream_warm',
-      'face_bright_warm',
-      'top_cardigan_sakura',
-      'bot_aline_white',
-      'head_beret_coral',
-      'shoe_mary_pink',
+      'face_bunny_default',
+      'top_judy_uniform',
+      'bot_judy_pants',
+      'shoe_judy_boots',
     ],
   },
   {
     id: 'boy',
+    species: 'fox',
     genderLabel: 'Nam',
-    title: 'Nhân Vật Nam',
-    subtitle: 'Áo Khoác Varsity B · Quần Ống Suông · Đầu Hộp Carton',
-    defaultName: 'Minh Khôi',
+    title: 'Cáo Đỏ (Nam)',
+    subtitle: 'Đất nặn Nick Wilde · Áo Sơ Mi Xanh Bơ, Cà Vạt Kẻ & Quần Kaki',
+    defaultName: 'Cáo Đỏ',
     avatar: {
-      name: 'Minh Khôi',
-      skinTone: '#F2C29B',
-      boxHeadSkin: 'classic_carton',
-      boxHeadColor: '#D4A373',
-      eyeStyle: 'heroic',
-      eyeColor: '#3E4F66',
-      expression: 'confident',
+      name: 'Cáo Đỏ',
+      species: 'fox',
+      furColor: '#E06B28',
+      skinTone: '#E06B28',
+      eyeStyle: 'fox_default',
+      eyeColor: '#3E8C4F',
+      expression: 'fox_smirk',
       blush: false,
-      top: 'varsity_jacket',
-      topColor: '#2E333E',
-      bottom: 'wide_trousers',
-      bottomColor: '#3B3E47',
-      shoes: 'sneakers',
-      shoeColor: '#5E84D6',
-      headItem: 'cap',
+      top: 'nick_shirt',
+      topColor: '#98CF58',
+      bottom: 'nick_pants',
+      bottomColor: '#B58D67',
+      shoes: 'nick_paws',
+      shoeColor: '#7B3C22',
+      headItem: 'none',
       headItemColor: '#4B86B4',
       accessory: 'none',
       accessoryColor: '#4A3628',
@@ -348,18 +358,32 @@ export const STARTER_CHARACTER_OPTIONS: StarterCharacterOption[] = [
       handheldColor: '#E8B84B',
     },
     unlockItemIds: [
-      'box_classic_carton',
-      'face_heroic_slate',
-      'top_varsity_black',
-      'bot_trousers_charcoal',
-      'head_cap_sky',
-      'shoe_sneaker_blue',
+      'face_fox_default',
+      'top_nick_shirt',
+      'bot_nick_pants',
+      'shoe_nick_paws',
     ],
   },
 ];
 
 export const SHOP_ITEMS: ShopItem[] = [
   // ========== 1. ÁO ==========
+  {
+    id: 'top_judy_uniform',
+    category: 'tops',
+    species: 'bunny',
+    name: 'Áo Cảnh Sát Thỏ Xinh',
+    price: 150,
+    patch: {top: 'judy_uniform', topColor: '#2B83C6'},
+  },
+  {
+    id: 'top_nick_shirt',
+    category: 'tops',
+    species: 'fox',
+    name: 'Sơ Mi Cà Vạt Cáo Đỏ',
+    price: 150,
+    patch: {top: 'nick_shirt', topColor: '#98CF58'},
+  },
   {
     id: 'top_vest_coral',
     category: 'tops',
@@ -709,20 +733,6 @@ export const SHOP_ITEMS: ShopItem[] = [
     price: 275,
     patch: {top: 'goose_raglan_tee', topColor: '#7EA83B'},
   },
-  {
-    id: 'top_pompom_shirt',
-    category: 'tops',
-    name: 'Áo Pyjama Pompompurin Nâu',
-    price: 335,
-    patch: {top: 'pompom_pajama_shirt', topColor: '#9A4834'},
-  },
-  {
-    id: 'top_pompom_dress',
-    category: 'tops',
-    name: 'Váy Ngủ Pyjama Pompompurin',
-    price: 365,
-    patch: {top: 'pompom_sleep_dress', topColor: '#9A4834'},
-  },
   // === BST MÈO ĐEN & TRUNG THU ĐOÀN VIÊN ===
   {
     id: 'top_midautumn_girl',
@@ -755,6 +765,22 @@ export const SHOP_ITEMS: ShopItem[] = [
   },
 
   // ========== 2. QUẦN ==========
+  {
+    id: 'bot_judy_pants',
+    category: 'bottoms',
+    species: 'bunny',
+    name: 'Quần Cảnh Sát Thỏ Xinh',
+    price: 135,
+    patch: {bottom: 'judy_pants', bottomColor: '#1E3C72'},
+  },
+  {
+    id: 'bot_nick_pants',
+    category: 'bottoms',
+    species: 'fox',
+    name: 'Quần Kaki Cáo Đỏ',
+    price: 135,
+    patch: {bottom: 'nick_pants', bottomColor: '#B58D67'},
+  },
   {
     id: 'bot_pleated_navy',
     category: 'bottoms',
@@ -966,13 +992,6 @@ export const SHOP_ITEMS: ShopItem[] = [
     patch: {bottom: 'goose_puff_shorts', bottomColor: '#7EA83B'},
   },
   {
-    id: 'bot_pompom_pants',
-    category: 'bottoms',
-    name: 'Quần Pyjama Pompompurin Nâu',
-    price: 195,
-    patch: {bottom: 'pompom_pajama_pants', bottomColor: '#9A4834'},
-  },
-  {
     id: 'bot_midautumn_bloomers',
     category: 'bottoms',
     name: 'Quần Bí Trung Thu Nữ',
@@ -995,564 +1014,533 @@ export const SHOP_ITEMS: ShopItem[] = [
     ethnicShop: true,
   },
 
-  // ========== 3. ĐẦU HỘP ==========
+  // ========== 3. BIỂU CẢM RIÊNG THEO LOÀI (THỎ XINH · NỮ / CÁO ĐỎ · NAM) ==========
+  // --- 7 Biểu Cảm Thỏ Xinh (Nữ) ---
   {
-    id: 'box_cream_warm',
-    category: 'hair',
-    name: 'Đầu Hộp Kem Ấm',
-    price: 120,
-    patch: {boxHeadSkin: 'cream_cube', boxHeadColor: '#F7D7BC'},
-  },
-  {
-    id: 'box_classic_carton',
-    category: 'hair',
-    name: 'Đầu Hộp Carton Cổ Điển',
-    price: 120,
-    patch: {boxHeadSkin: 'classic_carton', boxHeadColor: '#D4A373'},
-  },
-  {
-    id: 'box_student_milk_pink',
-    category: 'hair',
-    name: 'Hộp Sữa Dâu Học Sinh',
-    price: 175,
-    patch: {boxHeadSkin: 'student_milk', boxHeadColor: '#F7B7C8'},
-  },
-  {
-    id: 'box_student_milk_blue',
-    category: 'hair',
-    name: 'Hộp Sữa Tươi Học Sinh',
-    price: 165,
-    patch: {boxHeadSkin: 'student_milk', boxHeadColor: '#A8D4F5'},
-  },
-  {
-    id: 'box_cat_cream',
-    category: 'hair',
-    name: 'Đầu Hộp Mèo Vàng',
-    price: 195,
-    patch: {boxHeadSkin: 'cat_box', boxHeadColor: '#FDE6C4'},
-  },
-  {
-    id: 'box_bunny_sakura',
-    category: 'hair',
-    name: 'Đầu Hộp Thỏ Hồng',
-    price: 210,
-    patch: {boxHeadSkin: 'bunny_box', boxHeadColor: '#FADADD'},
-  },
-  {
-    id: 'box_frog_mint',
-    category: 'hair',
-    name: 'Đầu Hộp Ếch Cốm',
-    price: 205,
-    patch: {boxHeadSkin: 'frog_box', boxHeadColor: '#8FD09B'},
-  },
-  {
-    id: 'box_panda_coco',
-    category: 'hair',
-    name: 'Đầu Hộp Gấu Trúc',
-    price: 220,
-    patch: {boxHeadSkin: 'panda_box', boxHeadColor: '#F8F6F2'},
-  },
-  {
-    id: 'box_tv_retro',
-    category: 'hair',
-    name: 'Đầu Hộp Tivi Pixel',
-    price: 240,
-    patch: {boxHeadSkin: 'tv_screen', boxHeadColor: '#333E52'},
-  },
-  {
-    id: 'box_parcel_love',
-    category: 'hair',
-    name: 'Hộp Quà Nơ Yêu Thương',
-    price: 225,
-    patch: {boxHeadSkin: 'parcel_love', boxHeadColor: '#FCE2E8'},
-  },
-  {
-    id: 'box_pompom_pudding',
-    category: 'hair',
-    name: 'Đầu Hộp Bánh Pudding',
-    price: 245,
-    patch: {boxHeadSkin: 'pompom_box', boxHeadColor: '#FFE588'},
-  },
-  {
-    id: 'box_hero_visor',
-    category: 'hair',
-    name: 'Đầu Hộp Chiến Binh Neon',
-    price: 260,
-    patch: {boxHeadSkin: 'hero_visor', boxHeadColor: '#2B364B'},
-  },
-  {
-    id: 'box_midautumn_lantern',
-    category: 'hair',
-    name: 'Đầu Hộp Lồng Đèn Trung Thu',
-    price: 285,
-    patch: {boxHeadSkin: 'midautumn_lantern', boxHeadColor: '#D42E34'},
-  },
-
-  // ========== 4. MẶT ==========
-  {
-    id: 'face_bright_warm',
+    id: 'face_bunny_default',
     category: 'face',
-    name: 'Mắt To Long Lanh Nâu Ấm',
+    species: 'bunny',
+    name: 'Biểu Cảm Thỏ Xinh Ngọt Ngào',
     price: 65,
-    patch: {eyeStyle: 'bright', eyeColor: '#5B341E', expression: 'sweet_smile', blush: true},
+    patch: {
+      species: 'bunny',
+      eyeStyle: 'bunny_default',
+      eyeColor: '#7E49B3',
+      expression: 'bunny_sweet',
+      blush: true,
+    },
   },
   {
-    id: 'face_sparkle_pink',
+    id: 'face_bunny_sparkle',
     category: 'face',
-    name: 'Mắt Sao Lấp Lánh Hồng',
+    species: 'bunny',
+    name: 'Thỏ Xinh Mắt Sao Lấp Lánh',
     price: 95,
-    patch: {eyeStyle: 'sparkle', eyeColor: '#D64878', expression: 'joy_open', blush: true},
+    patch: {
+      species: 'bunny',
+      eyeStyle: 'bunny_sparkle',
+      eyeColor: '#9155C9',
+      expression: 'bunny_sparkle',
+      blush: true,
+    },
   },
   {
-    id: 'face_wink_sky',
+    id: 'face_bunny_wink',
     category: 'face',
-    name: 'Mắt Nháy Tinh Nghịch Xanh',
+    species: 'bunny',
+    name: 'Thỏ Xinh Nháy Mắt Tinh Nghịch',
+    price: 90,
+    patch: {
+      species: 'bunny',
+      eyeStyle: 'bunny_wink',
+      eyeColor: '#7E49B3',
+      expression: 'bunny_wink',
+      blush: true,
+    },
+  },
+  {
+    id: 'face_bunny_pout',
+    category: 'face',
+    species: 'bunny',
+    name: 'Thỏ Xinh Phụng Phịu Khẽ Mếu',
+    price: 95,
+    patch: {
+      species: 'bunny',
+      eyeStyle: 'bunny_pout',
+      eyeColor: '#6E46A6',
+      expression: 'bunny_pout',
+      blush: true,
+    },
+  },
+  {
+    id: 'face_bunny_sleepy',
+    category: 'face',
+    species: 'bunny',
+    name: 'Thỏ Xinh Ngái Ngủ Êm Ái',
     price: 85,
-    patch: {eyeStyle: 'wink', eyeColor: '#4B82B8', expression: 'cat_w', blush: true},
+    patch: {
+      species: 'bunny',
+      eyeStyle: 'bunny_sleepy',
+      eyeColor: '#7E49B3',
+      expression: 'bunny_sleepy',
+      blush: true,
+    },
   },
   {
-    id: 'face_heroic_slate',
+    id: 'face_bunny_love',
     category: 'face',
-    name: 'Mắt Sáng Tự Tin',
-    price: 65,
-    patch: {eyeStyle: 'heroic', eyeColor: '#3E4F66', expression: 'confident', blush: false},
-  },
-  {
-    id: 'face_gentle_emerald',
-    category: 'face',
-    name: 'Mắt Dịu Dàng Lục Bảo',
-    price: 80,
-    patch: {eyeStyle: 'gentle', eyeColor: '#4B7F52', expression: 'gentle_o', blush: true},
-  },
-  {
-    id: 'face_cool_obsidian',
-    category: 'face',
-    name: 'Mắt Ngầu Cá Tính',
-    price: 90,
-    patch: {eyeStyle: 'cool', eyeColor: '#2B3340', expression: 'confident', blush: false},
-  },
-  {
-    id: 'face_happy_arc',
-    category: 'face',
-    name: 'Mắt Cười Híp Vui Vẻ',
-    price: 75,
-    patch: {eyeStyle: 'happy_arc', eyeColor: '#5B341E', expression: 'joy_open', blush: true},
-  },
-  {
-    id: 'face_joy_xd',
-    category: 'face',
-    name: 'Mắt Cười Tít > <',
-    price: 85,
-    patch: {eyeStyle: 'joy_xd', eyeColor: '#2B221E', expression: 'joy_open', blush: true},
-  },
-  {
-    id: 'face_pout_cute',
-    category: 'face',
-    name: 'Mặt Phụng Phịu Đáng Yêu',
-    price: 85,
-    patch: {eyeStyle: 'gentle', eyeColor: '#7A543E', expression: 'pout', blush: true},
-  },
-  {
-    id: 'face_box_dot_classic',
-    category: 'face',
-    name: 'Mặt Hộp Chấm Đen Tối Giản',
-    price: 75,
-    patch: {eyeStyle: 'box_dot', eyeColor: '#1E1A18', expression: 'sweet_smile', blush: true},
-  },
-  {
-    id: 'face_box_pixel_neon',
-    category: 'face',
-    name: 'Mặt Hộp Pixel Điện Tử',
-    price: 110,
-    patch: {eyeStyle: 'box_pixel', eyeColor: '#38BDF8', expression: 'box_triangle', blush: false},
-  },
-  {
-    id: 'face_box_heart_love',
-    category: 'face',
-    name: 'Mặt Hộp Tim Rực Rỡ',
-    price: 105,
-    patch: {eyeStyle: 'box_heart', eyeColor: '#EC4899', expression: 'cat_w', blush: true},
-  },
-  {
-    id: 'face_box_derp_zigzag',
-    category: 'face',
-    name: 'Mặt Hộp Ngáo Ngơ Zic-Zắc',
-    price: 95,
-    patch: {eyeStyle: 'box_dot', eyeColor: '#1E1A18', expression: 'box_zigzag', blush: true},
-  },
-  {
-    id: 'face_box_blep_playful',
-    category: 'face',
-    name: 'Mặt Hộp Lè Lưỡi Tinh Nghịch',
-    price: 100,
-    patch: {eyeStyle: 'wink', eyeColor: '#2B2624', expression: 'box_blep', blush: true},
-  },
-  {
-    id: 'face_box_sleepy_chill',
-    category: 'face',
-    name: 'Mặt Hộp Ngái Ngủ Chill',
-    price: 90,
-    patch: {eyeStyle: 'box_sleepy', eyeColor: '#3B2F2F', expression: 'gentle_o', blush: true},
-  },
-
-  // ---- BIỂU CẢM MỚI (có animation: chớp mắt, bong bóng, nước mắt, tim...) ----
-  {
-    id: 'face_new_bubblegum',
-    category: 'face',
-    name: 'Mặt Thổi Bong Bóng Singum',
-    price: 140,
-    patch: {eyeStyle: 'bright', eyeColor: '#5B341E', expression: 'bubblegum', blush: true},
-  },
-  {
-    id: 'face_new_surprised',
-    category: 'face',
-    name: 'Mặt Ngạc Nhiên Tròn Xoe',
-    price: 95,
-    patch: {eyeStyle: 'wide', eyeColor: '#5B341E', expression: 'surprised_o', blush: true},
-  },
-  {
-    id: 'face_new_cry',
-    category: 'face',
-    name: 'Mặt Mếu Khóc Nước Mắt',
-    price: 100,
-    patch: {eyeStyle: 'teary', eyeColor: '#4E6E9A', expression: 'cry_wail', blush: true},
-  },
-  {
-    id: 'face_new_angry',
-    category: 'face',
-    name: 'Mặt Giận Dỗi Nghiến Răng',
-    price: 95,
-    patch: {eyeStyle: 'angry', eyeColor: '#5B341E', expression: 'angry_grr', blush: false},
-  },
-  {
-    id: 'face_new_kiss',
-    category: 'face',
-    name: 'Mặt Chu Môi Thả Tim',
-    price: 105,
-    patch: {eyeStyle: 'gentle', eyeColor: '#7A543E', expression: 'kiss', blush: true},
-  },
-  {
-    id: 'face_new_smug',
-    category: 'face',
-    name: 'Mặt Cười Nhếch Tự Tin',
-    price: 90,
-    patch: {eyeStyle: 'cool', eyeColor: '#3B2F2F', expression: 'smug', blush: false},
-  },
-  {
-    id: 'face_new_yawn',
-    category: 'face',
-    name: 'Mặt Ngáp Ngủ Lười Biếng',
-    price: 90,
-    patch: {eyeStyle: 'box_sleepy', eyeColor: '#3B2F2F', expression: 'yawn', blush: true},
-  },
-
-  // ========== 5. MŨ (đã bỏ toàn bộ kiểu tóc) ==========
-  // ---- TÓC MỚI (khối liền, phủ kín da đầu) ----
-  {
-    id: 'head_newhair_boy_spiky',
-    category: 'head',
-    name: 'Tóc Xù Nam Đen',
-    price: 125,
-    patch: {headItem: 'newhair_boy_spiky', headItemColor: '#2A252E'},
-  },
-  {
-    id: 'head_newhair_boy_sidepart',
-    category: 'head',
-    name: 'Tóc Rẽ Ngôi Nam Đen',
-    price: 125,
-    patch: {headItem: 'newhair_boy_sidepart', headItemColor: '#2A252E'},
-  },
-  {
-    id: 'head_newhair_girl_bob_black',
-    category: 'head',
-    name: 'Tóc Bob Mái Ngố Đen',
-    price: 150,
-    patch: {headItem: 'newhair_girl_bob_black', headItemColor: '#2A252E'},
-  },
-  {
-    id: 'head_newhair_girl_bob_pink',
-    category: 'head',
-    name: 'Tóc Bob Mái Ngố Hồng',
-    price: 205,
-    patch: {headItem: 'newhair_girl_bob_pink', headItemColor: '#F4A8B9'},
-  },
-  {
-    id: 'head_newhair_girl_bob_purple',
-    category: 'head',
-    name: 'Tóc Bob Mái Ngố Tím',
-    price: 205,
-    patch: {headItem: 'newhair_girl_bob_purple', headItemColor: '#B79AE0'},
-  },
-  {
-    id: 'head_newhair_girl_bob_yellow',
-    category: 'head',
-    name: 'Tóc Bob Mái Ngố Vàng',
-    price: 205,
-    patch: {headItem: 'newhair_girl_bob_yellow', headItemColor: '#F2CE5B'},
-  },
-  {
-    id: 'head_newhair_girl_long_flower_black',
-    category: 'head',
-    name: 'Tóc Dài Kẹp Hoa Đen',
-    price: 175,
-    patch: {headItem: 'newhair_girl_long_flower_black', headItemColor: '#2A252E'},
-  },
-  {
-    id: 'head_newhair_girl_long_flower_pink',
-    category: 'head',
-    name: 'Tóc Dài Kẹp Hoa Hồng',
-    price: 230,
-    patch: {headItem: 'newhair_girl_long_flower_pink', headItemColor: '#F4A8B9'},
-  },
-  {
-    id: 'head_newhair_girl_long_flower_yellow',
-    category: 'head',
-    name: 'Tóc Dài Kẹp Hoa Vàng',
-    price: 230,
-    patch: {headItem: 'newhair_girl_long_flower_yellow', headItemColor: '#F2CE5B'},
-  },
-  {
-    id: 'head_newhair_girl_buns_black',
-    category: 'head',
-    name: 'Tóc Búi Đôi Đen',
-    price: 165,
-    patch: {headItem: 'newhair_girl_buns_black', headItemColor: '#2A252E'},
-  },
-  {
-    id: 'head_newhair_girl_buns_purple',
-    category: 'head',
-    name: 'Tóc Búi Đôi Tím',
-    price: 220,
-    patch: {headItem: 'newhair_girl_buns_purple', headItemColor: '#B79AE0'},
-  },
-  {
-    id: 'head_newhair_girl_buns_pink',
-    category: 'head',
-    name: 'Tóc Búi Đôi Hồng',
-    price: 220,
-    patch: {headItem: 'newhair_girl_buns_pink', headItemColor: '#F4A8B9'},
-  },
-  {
-    id: 'head_newhair_girl_buns_yellow',
-    category: 'head',
-    name: 'Tóc Búi Đôi Vàng',
-    price: 220,
-    patch: {headItem: 'newhair_girl_buns_yellow', headItemColor: '#F2CE5B'},
-  },
-
-  {
-    id: 'head_bunny_hood_hat',
-    category: 'head',
-    name: 'Mũ Trùm Tai Thỏ Hồng Dài',
-    price: 245,
-    patch: {headItem: 'bunny_hood_hat', headItemColor: '#FCE7F3'},
-  },
-  {
-    id: 'head_panda_hood_hat',
-    category: 'head',
-    name: 'Mũ Trùm Gấu Trúc Đáng Yêu',
-    price: 240,
-    patch: {headItem: 'panda_hood_hat', headItemColor: '#FFFFFF'},
-  },
-  {
-    id: 'head_frog_hood_hat',
-    category: 'head',
-    name: 'Mũ Trùm Ếch Cốm Má Hồng',
-    price: 235,
-    patch: {headItem: 'frog_hood_hat', headItemColor: '#98D978'},
-  },
-
-  // --- Mũ Cổ Điển & Phụ Kiện Đầu ---
-  {
-    id: 'head_beret_coral',
-    category: 'head',
-    name: 'Mũ Nồi Đỏ San Hô',
-    price: 95,
-    patch: {headItem: 'beret', headItemColor: '#E57A6B'},
-  },
-  {
-    id: 'head_sunhat_straw',
-    category: 'head',
-    name: 'Mũ Cói Vành Rộng',
-    price: 125,
-    patch: {headItem: 'sunhat', headItemColor: '#EBD08E'},
-  },
-  {
-    id: 'head_cat_ears',
-    category: 'head',
-    name: 'Băng Đô Tai Mèo',
-    price: 175,
-    patch: {headItem: 'cat_ears', headItemColor: '#F497AC'},
-  },
-  {
-    id: 'head_flower_crown',
-    category: 'head',
-    name: 'Vòng Hoa Cúc Nhí',
-    price: 160,
-    patch: {headItem: 'flower_crown', headItemColor: '#F7A8B8'},
-  },
-  {
-    id: 'head_ribbon_sky',
-    category: 'head',
-    name: 'Cài Nơ Xanh Pastel',
-    price: 105,
-    patch: {headItem: 'ribbon_bow', headItemColor: '#6BAEE6'},
-  },
-  {
-    id: 'head_beret_cream',
-    category: 'head',
-    name: 'Mũ Nồi Trắng Kem',
-    price: 120,
-    patch: {headItem: 'beret', headItemColor: '#F4EDE2'},
-  },
-  {
-    id: 'head_cap_sky',
-    category: 'head',
-    name: 'Mũ Lưỡi Trai Xanh Mây',
-    price: 110,
-    patch: {headItem: 'cap', headItemColor: '#4B86B4'},
-  },
-  {
-    id: 'head_beanie_ochre',
-    category: 'head',
-    name: 'Mũ Len Vàng Ấm',
+    species: 'bunny',
+    name: 'Thỏ Xinh Mắt Tim Thả Thính',
     price: 115,
-    patch: {headItem: 'beanie', headItemColor: '#D89A48'},
+    patch: {
+      species: 'bunny',
+      eyeStyle: 'bunny_love',
+      eyeColor: '#D9468F',
+      expression: 'bunny_love',
+      blush: true,
+    },
   },
   {
-    id: 'head_bucket_beige',
+    id: 'face_bunny_confident',
+    category: 'face',
+    species: 'bunny',
+    name: 'Thỏ Xinh Cảnh Sát Tự Tin',
+    price: 105,
+    patch: {
+      species: 'bunny',
+      eyeStyle: 'bunny_confident',
+      eyeColor: '#7E49B3',
+      expression: 'bunny_confident',
+      blush: false,
+    },
+  },
+
+  // --- 7 Biểu Cảm Cáo Đỏ (Nam) ---
+  {
+    id: 'face_fox_default',
+    category: 'face',
+    species: 'fox',
+    name: 'Biểu Cảm Cáo Đỏ Lém Lỉnh',
+    price: 65,
+    patch: {
+      species: 'fox',
+      eyeStyle: 'fox_default',
+      eyeColor: '#3E8C4F',
+      expression: 'fox_smirk',
+      blush: false,
+    },
+  },
+  {
+    id: 'face_fox_sparkle',
+    category: 'face',
+    species: 'fox',
+    name: 'Cáo Đỏ Mắt Sao Hào Hứng',
+    price: 95,
+    patch: {
+      species: 'fox',
+      eyeStyle: 'fox_sparkle',
+      eyeColor: '#419E57',
+      expression: 'fox_sparkle',
+      blush: false,
+    },
+  },
+  {
+    id: 'face_fox_wink',
+    category: 'face',
+    species: 'fox',
+    name: 'Cáo Đỏ Nháy Mắt Duyên Dáng',
+    price: 90,
+    patch: {
+      species: 'fox',
+      eyeStyle: 'fox_wink',
+      eyeColor: '#3E8C4F',
+      expression: 'fox_wink',
+      blush: false,
+    },
+  },
+  {
+    id: 'face_fox_pout',
+    category: 'face',
+    species: 'fox',
+    name: 'Cáo Đỏ Giận Dỗi Mếu Nhẹ',
+    price: 95,
+    patch: {
+      species: 'fox',
+      eyeStyle: 'fox_pout',
+      eyeColor: '#3A7D4A',
+      expression: 'fox_pout',
+      blush: true,
+    },
+  },
+  {
+    id: 'face_fox_sleepy',
+    category: 'face',
+    species: 'fox',
+    name: 'Cáo Đỏ Ngái Ngủ Lười Biếng',
+    price: 85,
+    patch: {
+      species: 'fox',
+      eyeStyle: 'fox_sleepy',
+      eyeColor: '#3E8C4F',
+      expression: 'fox_sleepy',
+      blush: false,
+    },
+  },
+  {
+    id: 'face_fox_love',
+    category: 'face',
+    species: 'fox',
+    name: 'Cáo Đỏ Mắt Tim Ngọt Ngào',
+    price: 115,
+    patch: {
+      species: 'fox',
+      eyeStyle: 'fox_love',
+      eyeColor: '#D9468F',
+      expression: 'fox_love',
+      blush: true,
+    },
+  },
+  {
+    id: 'face_fox_cool',
+    category: 'face',
+    species: 'fox',
+    name: 'Cáo Đỏ Ngầu Thổi Singum',
+    price: 135,
+    patch: {
+      species: 'fox',
+      eyeStyle: 'fox_cool',
+      eyeColor: '#3E8C4F',
+      expression: 'fox_cool',
+      blush: false,
+    },
+  },
+
+  // ========== 4. MŨ & BĂNG ĐÔ KHOÉT TAI (TÁCH RIÊNG NAM / NỮ) ==========
+  // --- Mũ & Băng Đô Thỏ Xinh (Nữ) ---
+  {
+    id: 'head_beret_coral_girl',
     category: 'head',
-    name: 'Mũ Tai Bèo Dã Ngoại',
+    species: 'bunny',
+    name: 'Mũ Nồi Nữ Đỏ San Hô',
+    price: 95,
+    patch: {headItem: 'beret_girl', headItemColor: '#E57A6B'},
+  },
+  {
+    id: 'head_beret_cream_girl',
+    category: 'head',
+    species: 'bunny',
+    name: 'Mũ Nồi Nữ Trắng Kem',
     price: 120,
-    patch: {headItem: 'bucket_hat', headItemColor: '#DFBA87'},
+    patch: {headItem: 'beret_girl', headItemColor: '#F4EDE2'},
   },
   {
-    id: 'head_frog_bucket',
+    id: 'head_sunhat_girl',
     category: 'head',
-    name: 'Mũ Tai Bèo Ếch Xanh',
-    price: 220,
-    patch: {headItem: 'frog_bucket', headItemColor: '#61A648'},
+    species: 'bunny',
+    name: 'Mũ Cói Vành Rộng (Nữ)',
+    price: 125,
+    patch: {headItem: 'sunhat_girl', headItemColor: '#EBD08E'},
   },
   {
-    id: 'head_chick_hat',
+    id: 'head_flower_crown_girl',
     category: 'head',
-    name: 'Mũ Vịt Vàng Đáng Yêu',
-    price: 215,
-    patch: {headItem: 'chick_hat', headItemColor: '#F6CB45'},
+    species: 'bunny',
+    name: 'Vòng Hoa Cúc Nhí (Nữ)',
+    price: 160,
+    patch: {headItem: 'flower_crown_girl', headItemColor: '#F7A8B8'},
   },
   {
-    id: 'head_cloud_bucket',
+    id: 'head_ribbon_girl',
     category: 'head',
-    name: 'Mũ Tai Bèo Mây Xanh',
-    price: 190,
-    patch: {headItem: 'cloud_bucket', headItemColor: '#37BCE8'},
+    species: 'bunny',
+    name: 'Cài Nơ Xanh Pastel (Nữ)',
+    price: 105,
+    patch: {headItem: 'ribbon_bow_girl', headItemColor: '#6BAEE6'},
   },
   {
-    id: 'head_rainbow_cap',
+    id: 'head_cap_girl',
     category: 'head',
-    name: 'Mũ Lưỡi Trai Cầu Vồng',
+    species: 'bunny',
+    name: 'Mũ Lưỡi Trai Nữ Hồng Phấn',
+    price: 110,
+    patch: {headItem: 'cap_girl', headItemColor: '#F29BB2'},
+  },
+  {
+    id: 'head_rainbow_cap_girl',
+    category: 'head',
+    species: 'bunny',
+    name: 'Mũ Lưỡi Trai Cầu Vồng (Nữ)',
     price: 185,
-    patch: {headItem: 'rainbow_cap', headItemColor: '#F2B44D'},
+    patch: {headItem: 'rainbow_cap_girl', headItemColor: '#F2B44D'},
   },
   {
-    id: 'head_cc_beanie',
+    id: 'head_beanie_girl',
     category: 'head',
-    name: 'Mũ Len Nâu CC Ấm Áp',
+    species: 'bunny',
+    name: 'Mũ Len Nữ Khoét Tai',
+    price: 115,
+    patch: {headItem: 'beanie_girl', headItemColor: '#E69F78'},
+  },
+  {
+    id: 'head_cc_beanie_girl',
+    category: 'head',
+    species: 'bunny',
+    name: 'Mũ Len CC Nữ Khoét Tai',
     price: 170,
-    patch: {headItem: 'cc_beanie', headItemColor: '#6E4730'},
+    patch: {headItem: 'cc_beanie_girl', headItemColor: '#7A5440'},
   },
   {
-    id: 'head_angel_halo',
+    id: 'head_bucket_girl',
     category: 'head',
-    name: 'Vòng Thiên Thần Lấp Lánh',
-    price: 290,
-    patch: {headItem: 'angel_halo', headItemColor: '#FFF3A8'},
+    species: 'bunny',
+    name: 'Mũ Tai Bèo Nữ Khoét Tai',
+    price: 120,
+    patch: {headItem: 'bucket_hat_girl', headItemColor: '#DFBA87'},
   },
   {
-    id: 'head_non_la',
+    id: 'head_cloud_bucket_girl',
     category: 'head',
-    name: 'Nón Lá Việt Nam Truyền Thống',
-    price: 165,
-    patch: {headItem: 'non_la', headItemColor: '#EBD39D'},
+    species: 'bunny',
+    name: 'Mũ Tai Bèo Mây (Nữ)',
+    price: 190,
+    patch: {headItem: 'cloud_bucket_girl', headItemColor: '#37BCE8'},
   },
   {
-    id: 'head_khan_dong_red',
+    id: 'head_chick_hat_girl',
     category: 'head',
-    name: 'Khăn Đóng Gấm Đỏ Vàng',
-    price: 210,
-    patch: {headItem: 'khan_dong', headItemColor: '#C93030'},
-  },
-  {
-    id: 'head_khan_dong_gold',
-    category: 'head',
-    name: 'Khăn Đóng Hoàng Gia Vàng',
-    price: 225,
-    patch: {headItem: 'khan_dong', headItemColor: '#E7B442'},
-  },
-  {
-    id: 'head_bunny_beanie',
-    category: 'head',
-    name: 'Mũ Len Tai Thỏ Hồng Kem',
-    price: 195,
-    patch: {headItem: 'bunny_beanie', headItemColor: '#F6B1C4'},
-  },
-  {
-    id: 'head_royal_crown',
-    category: 'head',
-    name: 'Vương Miện Hoàng Gia Đính Đá',
-    price: 340,
-    patch: {headItem: 'royal_crown', headItemColor: '#F5C94C'},
-  },
-  {
-    id: 'head_headphone_pastel',
-    category: 'head',
-    name: 'Tai Nghe Chụp Tai Pastel',
-    price: 245,
-    patch: {headItem: 'headphone', headItemColor: '#87CEEB'},
-  },
-  {
-    id: 'head_picnic_bonnet',
-    category: 'head',
-    name: 'Mũ Khăn Caro Picnic Đỏ',
+    species: 'bunny',
+    name: 'Mũ Vịt Vàng (Nữ)',
     price: 215,
-    patch: {headItem: 'picnic_bonnet', headItemColor: '#E84F5E'},
+    patch: {headItem: 'chick_hat_girl', headItemColor: '#F6CB45'},
   },
   {
-    id: 'head_sunflower_hat',
+    id: 'head_angel_halo_girl',
     category: 'head',
-    name: 'Mũ Vành Hoa Hướng Dương',
+    species: 'bunny',
+    name: 'Vòng Thiên Thần (Nữ)',
+    price: 290,
+    patch: {headItem: 'angel_halo_girl', headItemColor: '#FFF3A8'},
+  },
+  {
+    id: 'head_non_la_girl',
+    category: 'head',
+    species: 'bunny',
+    name: 'Nón Lá Khoét Tai (Nữ)',
+    price: 165,
+    patch: {headItem: 'non_la_girl', headItemColor: '#EBD39D'},
+  },
+  {
+    id: 'head_khan_dong_girl',
+    category: 'head',
+    species: 'bunny',
+    name: 'Khăn Đóng Gấm Đỏ (Nữ)',
+    price: 210,
+    patch: {headItem: 'khan_dong_girl', headItemColor: '#C93030'},
+  },
+  {
+    id: 'head_royal_crown_girl',
+    category: 'head',
+    species: 'bunny',
+    name: 'Vương Miện Hoàng Gia (Nữ)',
+    price: 340,
+    patch: {headItem: 'royal_crown_girl', headItemColor: '#F5C94C'},
+  },
+  {
+    id: 'head_headphone_girl',
+    category: 'head',
+    species: 'bunny',
+    name: 'Tai Nghe Pastel (Nữ)',
+    price: 245,
+    patch: {headItem: 'headphone_girl', headItemColor: '#F5A6C0'},
+  },
+  {
+    id: 'head_picnic_bonnet_girl',
+    category: 'head',
+    species: 'bunny',
+    name: 'Mũ Khăn Caro Picnic (Nữ)',
+    price: 215,
+    patch: {headItem: 'picnic_bonnet_girl', headItemColor: '#E84F5E'},
+  },
+  {
+    id: 'head_sunflower_hat_girl',
+    category: 'head',
+    species: 'bunny',
+    name: 'Mũ Vành Hướng Dương (Nữ)',
     price: 230,
-    patch: {headItem: 'sunflower_hat', headItemColor: '#F39A27'},
+    patch: {headItem: 'sunflower_hat_girl', headItemColor: '#F39A27'},
+  },
+
+  // --- Mũ Cáo Đỏ (Nam) ---
+  {
+    id: 'head_cap_boy',
+    category: 'head',
+    species: 'fox',
+    name: 'Mũ Lưỡi Trai Nam Xanh Mây',
+    price: 110,
+    patch: {headItem: 'cap_boy', headItemColor: '#4B86B4'},
   },
   {
-    id: 'head_pompom_mask',
+    id: 'head_rainbow_cap_boy',
     category: 'head',
-    name: 'Băng Đô Ngủ Pompompurin',
-    price: 195,
-    patch: {headItem: 'pompom_sleep_mask', headItemColor: '#FFE885'},
+    species: 'fox',
+    name: 'Mũ Lưỡi Trai Cầu Vồng (Nam)',
+    price: 185,
+    patch: {headItem: 'rainbow_cap_boy', headItemColor: '#E07A38'},
   },
   {
-    id: 'head_pompom_hood',
+    id: 'head_beret_boy',
     category: 'head',
-    name: 'Mũ Trùm Tai Dài Pompompurin',
-    price: 255,
-    patch: {headItem: 'pompom_ear_hood', headItemColor: '#FFE885'},
+    species: 'fox',
+    name: 'Mũ Nồi Nam Xanh Than',
+    price: 115,
+    patch: {headItem: 'beret_boy', headItemColor: '#4B647D'},
+  },
+  {
+    id: 'head_beanie_boy',
+    category: 'head',
+    species: 'fox',
+    name: 'Mũ Len Nam Vàng Ấm',
+    price: 115,
+    patch: {headItem: 'beanie_boy', headItemColor: '#D89A48'},
+  },
+  {
+    id: 'head_cc_beanie_boy',
+    category: 'head',
+    species: 'fox',
+    name: 'Mũ Len CC Nam Khoét Tai',
+    price: 170,
+    patch: {headItem: 'cc_beanie_boy', headItemColor: '#593A27'},
+  },
+  {
+    id: 'head_bucket_boy',
+    category: 'head',
+    species: 'fox',
+    name: 'Mũ Tai Bèo Nam Khoét Tai',
+    price: 120,
+    patch: {headItem: 'bucket_hat_boy', headItemColor: '#7D8C6D'},
+  },
+  {
+    id: 'head_cloud_bucket_boy',
+    category: 'head',
+    species: 'fox',
+    name: 'Mũ Tai Bèo Mây (Nam)',
+    price: 190,
+    patch: {headItem: 'cloud_bucket_boy', headItemColor: '#37BCE8'},
+  },
+  {
+    id: 'head_sunhat_boy',
+    category: 'head',
+    species: 'fox',
+    name: 'Mũ Cói Dã Ngoại (Nam)',
+    price: 125,
+    patch: {headItem: 'sunhat_boy', headItemColor: '#DFC285'},
+  },
+  {
+    id: 'head_frog_bucket_boy',
+    category: 'head',
+    species: 'fox',
+    name: 'Mũ Tai Bèo Ếch Xanh (Nam)',
+    price: 220,
+    patch: {headItem: 'frog_bucket_boy', headItemColor: '#61A648'},
+  },
+  {
+    id: 'head_angel_halo_boy',
+    category: 'head',
+    species: 'fox',
+    name: 'Vòng Thiên Thần (Nam)',
+    price: 290,
+    patch: {headItem: 'angel_halo_boy', headItemColor: '#FFF3A8'},
+  },
+  {
+    id: 'head_non_la_boy',
+    category: 'head',
+    species: 'fox',
+    name: 'Nón Lá Khoét Tai (Nam)',
+    price: 165,
+    patch: {headItem: 'non_la_boy', headItemColor: '#EBD39D'},
+  },
+  {
+    id: 'head_khan_dong_boy',
+    category: 'head',
+    species: 'fox',
+    name: 'Khăn Đóng Gấm Nam',
+    price: 225,
+    patch: {headItem: 'khan_dong_boy', headItemColor: '#25426B'},
+  },
+  {
+    id: 'head_royal_crown_boy',
+    category: 'head',
+    species: 'fox',
+    name: 'Vương Miện Hoàng Gia (Nam)',
+    price: 340,
+    patch: {headItem: 'royal_crown_boy', headItemColor: '#F5C94C'},
+  },
+  {
+    id: 'head_headphone_boy',
+    category: 'head',
+    species: 'fox',
+    name: 'Tai Nghe Gaming (Nam)',
+    price: 245,
+    patch: {headItem: 'headphone_boy', headItemColor: '#4D90CE'},
+  },
+  {
+    id: 'head_khan_ran_boy',
+    category: 'head',
+    species: 'fox',
+    name: 'Khăn Rằn Quấn Trán (Nam)',
+    price: 165,
+    patch: {headItem: 'khan_ran_boy', headItemColor: '#232428'},
+    ethnicShop: true,
   },
 
   // ========== 5. PHỤ KIỆN ==========
   {
-    id: 'acc_glasses_wood',
+    id: 'acc_glasses_girl',
     category: 'accessories',
-    name: 'Kính Tròn Nâu Nhẹ',
+    species: 'bunny',
+    name: 'Kính Tròn Nữ Nhẹ Nhàng',
     price: 90,
-    patch: {accessory: 'glasses', accessoryColor: '#5E4638'},
+    patch: {accessory: 'glasses_girl', accessoryColor: '#6E4B3A'},
   },
   {
-    id: 'acc_sunglasses_black',
+    id: 'acc_glasses_boy',
     category: 'accessories',
-    name: 'Kính Râm Đen Mát',
+    species: 'fox',
+    name: 'Kính Tròn Nam Thanh Lịch',
+    price: 90,
+    patch: {accessory: 'glasses_boy', accessoryColor: '#3E4652'},
+  },
+  {
+    id: 'acc_sunglasses_girl',
+    category: 'accessories',
+    species: 'bunny',
+    name: 'Kính Râm Thời Trang (Nữ)',
     price: 140,
-    patch: {accessory: 'sunglasses', accessoryColor: '#252830'},
+    patch: {accessory: 'sunglasses_girl', accessoryColor: '#252830'},
+  },
+  {
+    id: 'acc_sunglasses_boy',
+    category: 'accessories',
+    species: 'fox',
+    name: 'Kính Râm Ngầu (Nam)',
+    price: 140,
+    patch: {accessory: 'sunglasses_boy', accessoryColor: '#1F232B'},
+  },
+  {
+    id: 'acc_star_glasses_girl',
+    category: 'accessories',
+    species: 'bunny',
+    name: 'Kính Ngôi Sao Vàng (Nữ)',
+    price: 175,
+    patch: {accessory: 'star_glasses_girl', accessoryColor: '#F3BA3D'},
+  },
+  {
+    id: 'acc_star_glasses_boy',
+    category: 'accessories',
+    species: 'fox',
+    name: 'Kính Ngôi Sao Vàng (Nam)',
+    price: 175,
+    patch: {accessory: 'star_glasses_boy', accessoryColor: '#F3BA3D'},
   },
   {
     id: 'acc_scarf_red',
@@ -1581,13 +1569,6 @@ export const SHOP_ITEMS: ShopItem[] = [
     name: 'Vòng Cổ Ngọc Trai',
     price: 180,
     patch: {accessory: 'pearl_necklace', accessoryColor: '#FFFDF7'},
-  },
-  {
-    id: 'acc_star_glasses',
-    category: 'accessories',
-    name: 'Kính Mắt Ngôi Sao Vàng',
-    price: 175,
-    patch: {accessory: 'star_glasses', accessoryColor: '#F3BA3D'},
   },
   {
     id: 'acc_pearl_ribbon_choker',
@@ -1726,6 +1707,22 @@ export const SHOP_ITEMS: ShopItem[] = [
   },
 
   // ========== 6. GIÀY ==========
+  {
+    id: 'shoe_judy_boots',
+    category: 'shoes',
+    species: 'bunny',
+    name: 'Giày Bốt Thỏ Xinh',
+    price: 125,
+    patch: {shoes: 'judy_boots', shoeColor: '#25262E'},
+  },
+  {
+    id: 'shoe_nick_paws',
+    category: 'shoes',
+    species: 'fox',
+    name: 'Chân Cáo Đỏ Nâu',
+    price: 125,
+    patch: {shoes: 'nick_paws', shoeColor: '#7B3C22'},
+  },
   {
     id: 'shoe_mary_black',
     category: 'shoes',
@@ -1881,13 +1878,6 @@ export const SHOP_ITEMS: ShopItem[] = [
     patch: {shoes: 'goose_slippers', shoeColor: '#7EA83B'},
   },
   {
-    id: 'shoe_pompom_slippers',
-    category: 'shoes',
-    name: 'Dép Bông Pompompurin Vàng',
-    price: 180,
-    patch: {shoes: 'pompom_slippers', shoeColor: '#F8D45C'},
-  },
-  {
     id: 'shoe_midautumn_girl_boots',
     category: 'shoes',
     name: 'Bốt Đỏ Trung Thu Nữ',
@@ -2021,22 +2011,83 @@ export const SHOP_ITEMS: ShopItem[] = [
 
 export const SHOP_SETS: ShopSet[] = [
   {
-    id: 'set_student_2011_girl',
-    name: 'Set Học Sinh Caro Đỏ 20-11 (Nữ)',
-    subtitle: 'Hộp sữa dâu · Mũ caro · Váy yếm sơ mi · Túi đeo vai · Tất cao',
-    price: 990,
+    id: 'set_judy_zpd_girl',
+    species: 'bunny',
+    name: 'Set Cảnh Sát Thỏ Xinh (Nữ)',
+    subtitle: 'Biểu cảm tự tin · Đồng phục cảnh sát · Quần đệm gối · Bốt Thỏ Xinh',
+    price: 450,
     itemIds: [
-      'box_student_milk_pink',
-      'head_picnic_bonnet',
+      'face_bunny_confident',
+      'top_judy_uniform',
+      'bot_judy_pants',
+      'shoe_judy_boots',
+    ],
+    patch: {
+      species: 'bunny',
+      furColor: '#A3AAB5',
+      skinTone: '#A3AAB5',
+      eyeStyle: 'bunny_confident',
+      eyeColor: '#7E49B3',
+      expression: 'bunny_confident',
+      headItem: 'none',
+      top: 'judy_uniform',
+      topColor: '#2B83C6',
+      bottom: 'judy_pants',
+      bottomColor: '#1E3C72',
+      backpack: 'none',
+      shoes: 'judy_boots',
+      shoeColor: '#25262E',
+      accessory: 'none',
+      handheld: 'none',
+    },
+  },
+  {
+    id: 'set_nick_wilde_boy',
+    species: 'fox',
+    name: 'Set Cáo Đỏ Lém Lỉnh (Nam)',
+    subtitle: 'Biểu cảm thổi singum · Sơ mi cà vạt xanh bơ · Quần kaki · Chân Cáo Đỏ',
+    price: 460,
+    itemIds: [
+      'face_fox_cool',
+      'top_nick_shirt',
+      'bot_nick_pants',
+      'shoe_nick_paws',
+    ],
+    patch: {
+      species: 'fox',
+      furColor: '#E06B28',
+      skinTone: '#E06B28',
+      eyeStyle: 'fox_cool',
+      eyeColor: '#3E8C4F',
+      expression: 'fox_cool',
+      headItem: 'none',
+      top: 'nick_shirt',
+      topColor: '#98CF58',
+      bottom: 'nick_pants',
+      bottomColor: '#B58D67',
+      backpack: 'none',
+      shoes: 'nick_paws',
+      shoeColor: '#7B3C22',
+      accessory: 'none',
+      handheld: 'none',
+    },
+  },
+  {
+    id: 'set_student_2011_girl',
+    species: 'bunny',
+    name: 'Set Học Sinh Caro Đỏ 20-11 (Nữ)',
+    subtitle: 'Mũ caro khoét tai · Váy yếm sơ mi · Túi đeo vai · Tất cao',
+    price: 840,
+    itemIds: [
+      'head_picnic_bonnet_girl',
       'top_picnic_dress_red',
       'bot_pleated_white',
       'bp_student_bag_gingham',
       'shoe_student_mary_socks',
     ],
     patch: {
-      boxHeadSkin: 'student_milk',
-      boxHeadColor: '#F7B7C8',
-      headItem: 'picnic_bonnet',
+      species: 'bunny',
+      headItem: 'picnic_bonnet_girl',
       headItemColor: '#E84F5E',
       top: 'picnic_dress',
       topColor: '#E84F5E',
@@ -2052,19 +2103,18 @@ export const SHOP_SETS: ShopSet[] = [
   },
   {
     id: 'set_student_2011_boy',
+    species: 'fox',
     name: 'Set Học Sinh Caro Đỏ 20-11 (Nam)',
-    subtitle: 'Hộp sữa tươi · Sơ mi cà vạt caro · Quần kaki kem · Túi đeo vai nam',
-    price: 850,
+    subtitle: 'Sơ mi cà vạt caro · Quần kaki kem · Túi đeo vai nam',
+    price: 720,
     itemIds: [
-      'box_student_milk_blue',
       'top_picnic_shirt_red',
       'bot_picnic_chinos',
       'bp_student_bag_gingham',
       'shoe_student_loafers',
     ],
     patch: {
-      boxHeadSkin: 'student_milk',
-      boxHeadColor: '#A8D4F5',
+      species: 'fox',
       headItem: 'none',
       top: 'picnic_shirt',
       topColor: '#E84F5E',
@@ -2080,21 +2130,20 @@ export const SHOP_SETS: ShopSet[] = [
   },
   {
     id: 'set_student_academy_girl',
+    species: 'bunny',
     name: 'Set Học Sinh Học Viện (Nữ)',
-    subtitle: 'Đầu hộp kem · Áo blazer navy · Váy caro đỏ · Túi đeo vai da nâu',
-    price: 920,
+    subtitle: 'Mũ nồi san hô · Áo blazer navy · Váy caro đỏ · Túi đeo vai da nâu',
+    price: 820,
     itemIds: [
-      'box_cream_warm',
-      'head_beret_coral',
+      'head_beret_coral_girl',
       'top_academy_blazer_navy',
       'bot_plaid_skirt_red',
       'bp_student_bag_brown',
       'shoe_student_mary_socks',
     ],
     patch: {
-      boxHeadSkin: 'cream_cube',
-      boxHeadColor: '#F7D7BC',
-      headItem: 'beret',
+      species: 'bunny',
+      headItem: 'beret_girl',
       headItemColor: '#E57A6B',
       top: 'academy_blazer',
       topColor: '#2E4365',
@@ -2110,19 +2159,18 @@ export const SHOP_SETS: ShopSet[] = [
   },
   {
     id: 'set_student_academy_boy',
+    species: 'fox',
     name: 'Set Học Sinh Học Viện (Nam)',
-    subtitle: 'Đầu hộp carton · Áo blazer học viện · Quần âu xám · Túi đeo vai xanh than',
-    price: 840,
+    subtitle: 'Áo blazer học viện · Quần âu xám · Túi đeo vai xanh than',
+    price: 740,
     itemIds: [
-      'box_classic_carton',
       'top_academy_blazer_navy',
       'bot_trousers_charcoal',
       'bp_student_bag_navy',
       'shoe_student_loafers',
     ],
     patch: {
-      boxHeadSkin: 'classic_carton',
-      boxHeadColor: '#D4A373',
+      species: 'fox',
       headItem: 'none',
       top: 'academy_blazer',
       topColor: '#2E4365',
@@ -2138,21 +2186,20 @@ export const SHOP_SETS: ShopSet[] = [
   },
   {
     id: 'set_student_sailor_girl',
+    species: 'bunny',
     name: 'Set Học Sinh Thủy Thủ (Nữ)',
-    subtitle: 'Hộp sữa tươi · Áo thủy thủ navy · Váy xếp ly · Túi đeo vai · Tất cao',
-    price: 760,
+    subtitle: 'Cài nơ xanh pastel · Áo thủy thủ navy · Váy xếp ly · Túi đeo vai',
+    price: 680,
     itemIds: [
-      'box_student_milk_blue',
-      'head_ribbon_sky',
+      'head_ribbon_girl',
       'top_sailor_navy',
       'bot_pleated_navy',
       'bp_student_bag_navy',
       'shoe_student_mary_socks',
     ],
     patch: {
-      boxHeadSkin: 'student_milk',
-      boxHeadColor: '#A8D4F5',
-      headItem: 'ribbon_bow',
+      species: 'bunny',
+      headItem: 'ribbon_bow_girl',
       headItemColor: '#6BAEE6',
       top: 'sailor_blouse',
       topColor: '#3772A8',
@@ -2168,20 +2215,19 @@ export const SHOP_SETS: ShopSet[] = [
   },
   {
     id: 'set_student_vest_boy',
+    species: 'fox',
     name: 'Set Học Sinh Ghi Lê Thanh Lịch (Nam)',
-    subtitle: 'Đầu hộp carton · Sơ mi ghi lê navy · Quần nâu sữa · Kính tròn · Túi da nâu',
-    price: 840,
+    subtitle: 'Sơ mi ghi lê navy · Quần nâu sữa · Kính tròn nam · Túi da nâu',
+    price: 740,
     itemIds: [
-      'box_classic_carton',
       'top_student_vest_navy',
       'bot_trousers_khaki',
       'bp_student_bag_brown',
       'shoe_student_loafers',
-      'acc_glasses_wood',
+      'acc_glasses_boy',
     ],
     patch: {
-      boxHeadSkin: 'classic_carton',
-      boxHeadColor: '#D4A373',
+      species: 'fox',
       headItem: 'none',
       top: 'cardigan_vest',
       topColor: '#2E4365',
@@ -2191,80 +2237,28 @@ export const SHOP_SETS: ShopSet[] = [
       backpackColor: '#7A4D30',
       shoes: 'student_loafers',
       shoeColor: '#242126',
-      accessory: 'glasses',
-      accessoryColor: '#5E4638',
-      handheld: 'none',
-    },
-  },
-  {
-    id: 'set_pompom_boy',
-    name: 'Set Pompurin (Nam)',
-    subtitle: 'Đầu hộp Pudding · Băng đô ngủ · Pyjama túi bánh · Dép Pompurin',
-    price: 890,
-    itemIds: [
-      'box_pompom_pudding',
-      'head_pompom_mask',
-      'top_pompom_shirt',
-      'bot_pompom_pants',
-      'shoe_pompom_slippers',
-    ],
-    patch: {
-      boxHeadSkin: 'pompom_box',
-      boxHeadColor: '#FFE588',
-      headItem: 'pompom_sleep_mask',
-      headItemColor: '#FFE885',
-      top: 'pompom_pajama_shirt',
-      topColor: '#9A4834',
-      bottom: 'pompom_pajama_pants',
-      bottomColor: '#9A4834',
-      backpack: 'none',
-      shoes: 'pompom_slippers',
-      shoeColor: '#F8D45C',
-      accessory: 'none',
-      handheld: 'none',
-    },
-  },
-  {
-    id: 'set_pompom_girl',
-    name: 'Set Pompurin (Nữ)',
-    subtitle: 'Đầu hộp Pudding · Mũ tai dài · Váy ngủ Pompurin · Dép bông Pompurin',
-    price: 940,
-    itemIds: [
-      'box_pompom_pudding',
-      'head_pompom_hood',
-      'top_pompom_dress',
-      'shoe_pompom_slippers',
-    ],
-    patch: {
-      boxHeadSkin: 'pompom_box',
-      boxHeadColor: '#FFE588',
-      headItem: 'pompom_ear_hood',
-      headItemColor: '#FFE885',
-      top: 'pompom_sleep_dress',
-      topColor: '#9A4834',
-      bottom: 'a_line_skirt',
-      bottomColor: '#FFFFFF',
-      backpack: 'none',
-      shoes: 'pompom_slippers',
-      shoeColor: '#F8D45C',
-      accessory: 'none',
+      accessory: 'glasses_boy',
+      accessoryColor: '#3E4652',
       handheld: 'none',
     },
   },
   {
     id: 'set_cau_ba_mien_tay',
+    species: 'fox',
     name: 'Set Cậu Ba Miền Tây',
-    subtitle: 'Áo bà ba khăn rằn · Quần bà ba · Dép tổ ong',
-    price: 820,
+    subtitle: 'Khăn rằn quấn trán · Áo bà ba khăn rằn · Quần bà ba · Dép tổ ong',
+    price: 890,
     ethnicShop: true,
     itemIds: [
+      'head_khan_ran_boy',
       'top_ao_ba_ba_khan_ran',
       'bottom_quan_ba_ba',
       'shoe_dep_to_ong',
     ],
     patch: {
-      headItem: 'none',
-      headItemColor: '#6E351B',
+      species: 'fox',
+      headItem: 'khan_ran_boy',
+      headItemColor: '#232428',
       top: 'ao_ba_ba_khan_ran',
       topColor: '#C46A32',
       bottom: 'quan_ba_ba',
@@ -2284,9 +2278,9 @@ export const AVATAR_PRESETS: AvatarPreset[] = [
     id: 'autumn_tea',
     label: 'Mặc Định',
     config: {
+      species: DEFAULT_AVATAR.species,
+      furColor: DEFAULT_AVATAR.furColor,
       skinTone: DEFAULT_AVATAR.skinTone,
-      boxHeadSkin: DEFAULT_AVATAR.boxHeadSkin,
-      boxHeadColor: DEFAULT_AVATAR.boxHeadColor,
       eyeStyle: DEFAULT_AVATAR.eyeStyle,
       eyeColor: DEFAULT_AVATAR.eyeColor,
       expression: DEFAULT_AVATAR.expression,
@@ -2308,3 +2302,630 @@ export const AVATAR_PRESETS: AvatarPreset[] = [
     },
   },
 ];
+
+export const FUR_COLOR_SWATCHES: Record<
+  CharacterSpecies,
+  {label: string; color: string}[]
+> = {
+  bunny: [
+    {label: 'Xám Judy', color: '#A3AAB5'},
+    {label: 'Xám Bạc', color: '#C8CED6'},
+    {label: 'Oải Hương', color: '#B5B8C4'},
+    {label: 'Kem Sữa', color: '#F3EBE4'},
+    {label: 'Hồng Pastel', color: '#F6D2DC'},
+  ],
+  fox: [
+    {label: 'Cam Nick', color: '#E06B28'},
+    {label: 'Cam Đỏ', color: '#CC5E24'},
+    {label: 'Mật Ong', color: '#E88B42'},
+    {label: 'Đỏ Gạch', color: '#BA5226'},
+    {label: 'Vàng Cáo', color: '#D99B52'},
+  ],
+};
+
+export const EYE_COLOR_SWATCHES: {label: string; color: string}[] = [
+  {label: 'Tím Thỏ', color: '#7E49B3'},
+  {label: 'Lục Bảo', color: '#3E8C4F'},
+  {label: 'Xanh Trời', color: '#3B82F6'},
+  {label: 'Hổ Phách', color: '#C97B2B'},
+  {label: 'Hồng Tim', color: '#D9468F'},
+  {label: 'Nâu Ấm', color: '#5E3F2E'},
+];
+
+const BUNNY_DEFAULT_FUR = '#A3AAB5';
+const FOX_DEFAULT_FUR = '#E06B28';
+const BUNNY_DEFAULT_EYE = '#7E49B3';
+const FOX_DEFAULT_EYE = '#3E8C4F';
+
+const EYE_SWAP_MAP: Record<EyeStyle, EyeStyle> = {
+  bunny_default: 'fox_default',
+  bunny_sparkle: 'fox_sparkle',
+  bunny_wink: 'fox_wink',
+  bunny_pout: 'fox_pout',
+  bunny_sleepy: 'fox_sleepy',
+  bunny_love: 'fox_love',
+  bunny_confident: 'fox_cool',
+  fox_default: 'bunny_default',
+  fox_sparkle: 'bunny_sparkle',
+  fox_wink: 'bunny_wink',
+  fox_pout: 'bunny_pout',
+  fox_sleepy: 'bunny_sleepy',
+  fox_love: 'bunny_love',
+  fox_cool: 'bunny_confident',
+};
+
+const EXPR_SWAP_MAP: Record<ExpressionStyle, ExpressionStyle> = {
+  bunny_sweet: 'fox_smirk',
+  bunny_sparkle: 'fox_sparkle',
+  bunny_wink: 'fox_wink',
+  bunny_pout: 'fox_pout',
+  bunny_sleepy: 'fox_sleepy',
+  bunny_love: 'fox_love',
+  bunny_confident: 'fox_cool',
+  fox_smirk: 'bunny_sweet',
+  fox_sparkle: 'bunny_sparkle',
+  fox_wink: 'bunny_wink',
+  fox_pout: 'bunny_pout',
+  fox_sleepy: 'bunny_sleepy',
+  fox_love: 'bunny_love',
+  fox_cool: 'bunny_confident',
+};
+
+function findSwappedHeadItem(
+  curHead: HeadItemStyle,
+  targetSpecies: CharacterSpecies,
+  ownedIds?: string[],
+): HeadItemStyle {
+  if (curHead === 'none') return 'none';
+  const curItem = SHOP_ITEMS.find(
+    (i) => i.category === 'head' && i.patch.headItem === curHead,
+  );
+  if (!curItem?.species || curItem.species === targetSpecies) return curHead;
+
+  const swapStyle = curHead.endsWith('_girl')
+    ? (`${curHead.slice(0, -5)}_boy` as HeadItemStyle)
+    : curHead.endsWith('_boy')
+      ? (`${curHead.slice(0, -4)}_girl` as HeadItemStyle)
+      : null;
+
+  if (!swapStyle) return 'none';
+  const counterItem = SHOP_ITEMS.find(
+    (i) =>
+      i.category === 'head' &&
+      i.patch.headItem === swapStyle &&
+      (!i.species || i.species === targetSpecies),
+  );
+  if (!counterItem) return 'none';
+  if (ownedIds && !ownedIds.includes(counterItem.id) && counterItem.price > 0) {
+    return 'none';
+  }
+  return swapStyle;
+}
+
+function findSwappedAccessory(
+  curAcc: AccessoryStyle,
+  targetSpecies: CharacterSpecies,
+  ownedIds?: string[],
+): AccessoryStyle {
+  if (curAcc === 'none') return 'none';
+  const curItem = SHOP_ITEMS.find(
+    (i) => i.category === 'accessories' && i.patch.accessory === curAcc,
+  );
+  if (!curItem?.species || curItem.species === targetSpecies) return curAcc;
+
+  const swapStyle = curAcc.endsWith('_girl')
+    ? (`${curAcc.slice(0, -5)}_boy` as AccessoryStyle)
+    : curAcc.endsWith('_boy')
+      ? (`${curAcc.slice(0, -4)}_girl` as AccessoryStyle)
+      : null;
+
+  if (!swapStyle) return 'none';
+  const counterItem = SHOP_ITEMS.find(
+    (i) =>
+      i.category === 'accessories' &&
+      i.patch.accessory === swapStyle &&
+      (!i.species || i.species === targetSpecies),
+  );
+  if (!counterItem) return 'none';
+  if (ownedIds && !ownedIds.includes(counterItem.id) && counterItem.price > 0) {
+    return 'none';
+  }
+  return swapStyle;
+}
+
+export function switchAvatarSpecies(
+  base: AvatarConfig,
+  targetSpecies: CharacterSpecies,
+  ownedIds?: string[],
+  swapStarterOutfit = false,
+): AvatarConfig {
+  if (base.species === targetSpecies) return base;
+
+  const nextDefaultFur =
+    targetSpecies === 'bunny' ? BUNNY_DEFAULT_FUR : FOX_DEFAULT_FUR;
+  const targetSwatches = FUR_COLOR_SWATCHES[targetSpecies].map((s) =>
+    s.color.toUpperCase(),
+  );
+  const currentFurUpper = (base.furColor || base.skinTone || '').toUpperCase();
+  const nextFur = targetSwatches.includes(currentFurUpper)
+    ? (base.furColor || base.skinTone)
+    : nextDefaultFur;
+
+  const oldDefaultEye =
+    base.species === 'bunny' ? BUNNY_DEFAULT_EYE : FOX_DEFAULT_EYE;
+  const targetDefaultEye =
+    targetSpecies === 'bunny' ? BUNNY_DEFAULT_EYE : FOX_DEFAULT_EYE;
+  const nextEyeColor =
+    (base.eyeColor || '').toUpperCase() === oldDefaultEye.toUpperCase()
+      ? targetDefaultEye
+      : base.eyeColor || targetDefaultEye;
+
+  const mappedEye =
+    EYE_SWAP_MAP[base.eyeStyle] ??
+    (targetSpecies === 'bunny' ? 'bunny_default' : 'fox_default');
+  const nextEyeStyle: EyeStyle = mappedEye.startsWith(`${targetSpecies}_`)
+    ? mappedEye
+    : targetSpecies === 'bunny'
+      ? 'bunny_default'
+      : 'fox_default';
+
+  const mappedExpr =
+    EXPR_SWAP_MAP[base.expression] ??
+    (targetSpecies === 'bunny' ? 'bunny_sweet' : 'fox_smirk');
+  const nextExpression: ExpressionStyle = mappedExpr.startsWith(`${targetSpecies}_`)
+    ? mappedExpr
+    : targetSpecies === 'bunny'
+      ? 'bunny_sweet'
+      : 'fox_smirk';
+
+  const nextHeadItem = findSwappedHeadItem(base.headItem, targetSpecies, ownedIds);
+  const nextAccessory = findSwappedAccessory(base.accessory, targetSpecies, ownedIds);
+
+  let nextTop: TopStyle = base.top;
+  let nextTopColor = base.topColor;
+  let nextBottom: BottomStyle = base.bottom;
+  let nextBottomColor = base.bottomColor;
+  let nextShoes: ShoeStyle = base.shoes;
+  let nextShoeColor = base.shoeColor;
+
+  if (swapStarterOutfit) {
+    if (targetSpecies === 'fox') {
+      if (base.top === 'judy_uniform') {
+        nextTop = 'nick_shirt';
+        nextTopColor = '#98CF58';
+      }
+      if (base.bottom === 'judy_pants') {
+        nextBottom = 'nick_pants';
+        nextBottomColor = '#B58D67';
+      }
+      if (base.shoes === 'judy_boots') {
+        nextShoes = 'nick_paws';
+        nextShoeColor = '#7B3C22';
+      }
+    } else {
+      if (base.top === 'nick_shirt') {
+        nextTop = 'judy_uniform';
+        nextTopColor = '#2B83C6';
+      }
+      if (base.bottom === 'nick_pants') {
+        nextBottom = 'judy_pants';
+        nextBottomColor = '#1E3C72';
+      }
+      if (base.shoes === 'nick_paws') {
+        nextShoes = 'judy_boots';
+        nextShoeColor = '#25262E';
+      }
+    }
+  }
+
+  return {
+    ...base,
+    species: targetSpecies,
+    furColor: nextFur,
+    skinTone: nextFur,
+    eyeStyle: nextEyeStyle,
+    eyeColor: nextEyeColor,
+    expression: nextExpression,
+    blush:
+      targetSpecies === 'bunny'
+        ? nextExpression !== 'bunny_confident'
+        : nextExpression === 'fox_pout' || nextExpression === 'fox_love',
+    headItem: nextHeadItem,
+    accessory: nextAccessory,
+    top: nextTop,
+    topColor: nextTopColor,
+    bottom: nextBottom,
+    bottomColor: nextBottomColor,
+    shoes: nextShoes,
+    shoeColor: nextShoeColor,
+  };
+}
+
+export function applyFashionPatch(
+  base: AvatarConfig,
+  patch: Partial<AvatarConfig>,
+  explicitSpecies?: CharacterSpecies,
+): AvatarConfig {
+  const targetSpecies = patch.species ?? explicitSpecies;
+  const adapted =
+    targetSpecies && targetSpecies !== base.species
+      ? switchAvatarSpecies(base, targetSpecies, undefined, false)
+      : base;
+
+  const merged: AvatarConfig = {
+    ...adapted,
+    ...patch,
+    species: targetSpecies ?? adapted.species,
+  };
+
+  if (patch.furColor) {
+    merged.skinTone = patch.furColor;
+  } else if (patch.skinTone) {
+    merged.furColor = patch.skinTone;
+  } else {
+    merged.furColor = merged.furColor || merged.skinTone;
+    merged.skinTone = merged.furColor;
+  }
+
+  return merged;
+}
+
+const VALID_BUNNY_EYES = new Set<EyeStyle>([
+  'bunny_default',
+  'bunny_sparkle',
+  'bunny_wink',
+  'bunny_pout',
+  'bunny_sleepy',
+  'bunny_love',
+  'bunny_confident',
+]);
+const VALID_FOX_EYES = new Set<EyeStyle>([
+  'fox_default',
+  'fox_sparkle',
+  'fox_wink',
+  'fox_pout',
+  'fox_sleepy',
+  'fox_love',
+  'fox_cool',
+]);
+const VALID_BUNNY_EXPRS = new Set<ExpressionStyle>([
+  'bunny_sweet',
+  'bunny_sparkle',
+  'bunny_wink',
+  'bunny_pout',
+  'bunny_sleepy',
+  'bunny_love',
+  'bunny_confident',
+]);
+const VALID_FOX_EXPRS = new Set<ExpressionStyle>([
+  'fox_smirk',
+  'fox_sparkle',
+  'fox_wink',
+  'fox_pout',
+  'fox_sleepy',
+  'fox_love',
+  'fox_cool',
+]);
+
+const VALID_HEAD_ITEMS = new Set<string>([
+  'none',
+  ...SHOP_ITEMS.filter((i) => i.category === 'head')
+    .map((i) => String(i.patch.headItem ?? ''))
+    .filter(Boolean),
+]);
+
+const VALID_ACCESSORIES = new Set<string>([
+  'none',
+  ...SHOP_ITEMS.filter((i) => i.category === 'accessories')
+    .map((i) => String(i.patch.accessory ?? ''))
+    .filter(Boolean),
+]);
+
+const VALID_BACKPACKS = new Set<string>([
+  'none',
+  ...SHOP_ITEMS.filter((i) => i.category === 'backpacks')
+    .map((i) => String(i.patch.backpack ?? ''))
+    .filter(Boolean),
+]);
+
+const LEGACY_TOP_FALLBACK: Record<string, TopStyle> = {
+  witch_cat_dress: 'knit_sweater',
+  vampire_lady_dress: 'knit_sweater',
+  vampire_prince_coat: 'cardigan_vest',
+  pompom_pajama_shirt: 'panda_pajama',
+  pompom_sleep_dress: 'picnic_dress',
+};
+
+const LEGACY_BOTTOM_FALLBACK: Record<string, BottomStyle> = {
+  witch_cat_skirt: 'pleated_skirt',
+  vampire_slit_pants: 'wide_trousers',
+  pompom_pajama_pants: 'pajama_pants',
+};
+
+const LEGACY_SHOE_FALLBACK: Record<string, ShoeStyle> = {
+  vampire_buckle_boots: 'mary_janes',
+  witch_mary_janes: 'mary_janes',
+  pompom_slippers: 'goose_slippers',
+};
+
+export function normalizeLoadedAvatar(rawInput: unknown): AvatarConfig {
+  if (!rawInput || typeof rawInput !== 'object') {
+    return {...DEFAULT_AVATAR};
+  }
+  const raw = rawInput as Record<string, unknown>;
+  const hasExplicitSpecies = raw.species === 'bunny' || raw.species === 'fox';
+
+  let species: CharacterSpecies;
+  if (hasExplicitSpecies) {
+    species = raw.species as CharacterSpecies;
+  } else {
+    const rawTop = String(raw.top ?? '');
+    const rawHead = String(raw.headItem ?? '');
+    const rawHairBack = String(raw.hairBack ?? '');
+    const boySignal =
+      rawTop === 'nick_shirt' ||
+      rawTop === 'office_male' ||
+      rawTop === 'ao_ba_ba_khan_ran' ||
+      rawTop === 'ao_dai_nam' ||
+      rawTop === 'midautumn_boy_top' ||
+      rawTop === 'picnic_shirt' ||
+      rawTop === 'goose_raglan_tee' ||
+      rawTop === 'vampire_prince_coat' ||
+      rawHead.endsWith('_boy') ||
+      rawHead === 'khan_ran' ||
+      rawHairBack.startsWith('boy_') ||
+      rawHairBack === 'hero_wave' ||
+      rawHairBack === 'short_crop' ||
+      rawHairBack === 'midautumn_spiky';
+    species = boySignal ? 'fox' : 'bunny';
+  }
+
+  const isFox = species === 'fox';
+  const starterBase = isFox
+    ? STARTER_CHARACTER_OPTIONS[1].avatar
+    : STARTER_CHARACTER_OPTIONS[0].avatar;
+
+  const furColor =
+    hasExplicitSpecies && typeof raw.furColor === 'string' && raw.furColor.trim()
+      ? raw.furColor.trim()
+      : starterBase.furColor!;
+
+  const rawEye = String(raw.eyeStyle ?? '');
+  let eyeStyle: EyeStyle;
+  if (isFox && VALID_FOX_EYES.has(rawEye as EyeStyle)) {
+    eyeStyle = rawEye as EyeStyle;
+  } else if (!isFox && VALID_BUNNY_EYES.has(rawEye as EyeStyle)) {
+    eyeStyle = rawEye as EyeStyle;
+  } else if (rawEye === 'sparkle' || rawEye === 'starry') {
+    eyeStyle = isFox ? 'fox_sparkle' : 'bunny_sparkle';
+  } else if (rawEye === 'wink') {
+    eyeStyle = isFox ? 'fox_wink' : 'bunny_wink';
+  } else if (rawEye === 'box_heart') {
+    eyeStyle = isFox ? 'fox_love' : 'bunny_love';
+  } else if (rawEye === 'box_sleepy' || rawEye === 'happy_arc' || rawEye === 'cozy') {
+    eyeStyle = isFox ? 'fox_sleepy' : 'bunny_sleepy';
+  } else if (rawEye === 'teary' || rawEye === 'angry') {
+    eyeStyle = isFox ? 'fox_pout' : 'bunny_pout';
+  } else if (rawEye === 'cool' || rawEye === 'heroic' || rawEye === 'cool_slit') {
+    eyeStyle = isFox ? 'fox_cool' : 'bunny_confident';
+  } else {
+    eyeStyle = starterBase.eyeStyle;
+  }
+
+  const rawExpr = String(raw.expression ?? '');
+  let expression: ExpressionStyle;
+  if (isFox && VALID_FOX_EXPRS.has(rawExpr as ExpressionStyle)) {
+    expression = rawExpr as ExpressionStyle;
+  } else if (!isFox && VALID_BUNNY_EXPRS.has(rawExpr as ExpressionStyle)) {
+    expression = rawExpr as ExpressionStyle;
+  } else if (rawExpr === 'joy_open' || rawExpr === 'grin') {
+    expression = isFox ? 'fox_sparkle' : 'bunny_sparkle';
+  } else if (rawExpr === 'pout' || rawExpr === 'angry_grr' || rawExpr === 'cry_wail') {
+    expression = isFox ? 'fox_pout' : 'bunny_pout';
+  } else if (rawExpr === 'yawn') {
+    expression = isFox ? 'fox_sleepy' : 'bunny_sleepy';
+  } else if (rawExpr === 'kiss' || rawExpr === 'cat_w') {
+    expression = isFox ? 'fox_love' : 'bunny_love';
+  } else if (rawExpr === 'bubblegum' || rawExpr === 'confident' || rawExpr === 'smug') {
+    expression = isFox ? 'fox_cool' : 'bunny_confident';
+  } else {
+    expression = starterBase.expression;
+  }
+
+  const eyeColor =
+    hasExplicitSpecies && typeof raw.eyeColor === 'string' && raw.eyeColor.trim()
+      ? raw.eyeColor.trim()
+      : starterBase.eyeColor;
+
+  const rawTop = String(raw.top ?? '');
+  const top: TopStyle =
+    LEGACY_TOP_FALLBACK[rawTop] ??
+    ((rawTop as TopStyle) || starterBase.top);
+
+  const rawBottom = String(raw.bottom ?? '');
+  const bottom: BottomStyle =
+    LEGACY_BOTTOM_FALLBACK[rawBottom] ??
+    ((rawBottom as BottomStyle) || starterBase.bottom);
+
+  const rawShoes = String(raw.shoes ?? '');
+  const shoes: ShoeStyle =
+    LEGACY_SHOE_FALLBACK[rawShoes] ??
+    ((rawShoes as ShoeStyle) || starterBase.shoes);
+
+  const rawHead = String(raw.headItem ?? 'none');
+  const sharedHatMap: Record<string, HeadItemStyle> = {
+    beret: isFox ? 'beret_boy' : 'beret_girl',
+    sunhat: isFox ? 'sunhat_boy' : 'sunhat_girl',
+    cap: isFox ? 'cap_boy' : 'cap_girl',
+    rainbow_cap: isFox ? 'rainbow_cap_boy' : 'rainbow_cap_girl',
+    beanie: isFox ? 'beanie_boy' : 'beanie_girl',
+    cc_beanie: isFox ? 'cc_beanie_boy' : 'cc_beanie_girl',
+    bucket_hat: isFox ? 'bucket_hat_boy' : 'bucket_hat_girl',
+    frog_bucket: 'frog_bucket_boy',
+    chick_hat: 'chick_hat_girl',
+    cloud_bucket: isFox ? 'cloud_bucket_boy' : 'cloud_bucket_girl',
+    angel_halo: isFox ? 'angel_halo_boy' : 'angel_halo_girl',
+    non_la: isFox ? 'non_la_boy' : 'non_la_girl',
+    khan_dong: isFox ? 'khan_dong_boy' : 'khan_dong_girl',
+    royal_crown: isFox ? 'royal_crown_boy' : 'royal_crown_girl',
+    headphone: isFox ? 'headphone_boy' : 'headphone_girl',
+    sunflower_hat: 'sunflower_hat_girl',
+    flower_crown: 'flower_crown_girl',
+    ribbon_bow: 'ribbon_bow_girl',
+    picnic_bonnet: 'picnic_bonnet_girl',
+    khan_ran: 'khan_ran_boy',
+    hair_boy_khan_ran: 'khan_ran_boy',
+  };
+  let headItem: HeadItemStyle = 'none';
+  if (sharedHatMap[rawHead]) {
+    headItem = sharedHatMap[rawHead];
+  } else if (VALID_HEAD_ITEMS.has(rawHead)) {
+    headItem = rawHead as HeadItemStyle;
+  }
+  headItem = findSwappedHeadItem(headItem, species);
+
+  const rawAcc = String(raw.accessory ?? 'none');
+  let accessory: AccessoryStyle = 'none';
+  if (rawAcc === 'glasses' || rawAcc === 'sunglasses' || rawAcc === 'star_glasses') {
+    accessory = `${rawAcc}_${isFox ? 'boy' : 'girl'}` as AccessoryStyle;
+  } else if (VALID_ACCESSORIES.has(rawAcc)) {
+    accessory = rawAcc as AccessoryStyle;
+  }
+  accessory = findSwappedAccessory(accessory, species);
+
+  const rawBackpack = String(raw.backpack ?? 'none');
+  const backpack: BackpackStyle = VALID_BACKPACKS.has(rawBackpack)
+    ? (rawBackpack as BackpackStyle)
+    : 'none';
+
+  const trimmedName =
+    typeof raw.name === 'string' && raw.name.trim()
+      ? raw.name.trim().slice(0, 18)
+      : starterBase.name;
+
+  return {
+    ...starterBase,
+    name: trimmedName,
+    species,
+    furColor,
+    skinTone: furColor,
+    eyeStyle,
+    eyeColor,
+    expression,
+    blush:
+      typeof raw.blush === 'boolean' ? raw.blush : starterBase.blush,
+    top,
+    topColor:
+      typeof raw.topColor === 'string' && raw.topColor.trim()
+        ? raw.topColor.trim()
+        : starterBase.topColor,
+    bottom,
+    bottomColor:
+      typeof raw.bottomColor === 'string' && raw.bottomColor.trim()
+        ? raw.bottomColor.trim()
+        : starterBase.bottomColor,
+    shoes,
+    shoeColor:
+      typeof raw.shoeColor === 'string' && raw.shoeColor.trim()
+        ? raw.shoeColor.trim()
+        : starterBase.shoeColor,
+    headItem,
+    headItemColor:
+      typeof raw.headItemColor === 'string' && raw.headItemColor.trim()
+        ? raw.headItemColor.trim()
+        : starterBase.headItemColor,
+    accessory,
+    accessoryColor:
+      typeof raw.accessoryColor === 'string' && raw.accessoryColor.trim()
+        ? raw.accessoryColor.trim()
+        : starterBase.accessoryColor,
+    backpack,
+    backpackColor:
+      typeof raw.backpackColor === 'string' && raw.backpackColor.trim()
+        ? raw.backpackColor.trim()
+        : starterBase.backpackColor,
+    handheld:
+      typeof raw.handheld === 'string' && raw.handheld.trim()
+        ? (raw.handheld as AvatarConfig['handheld'])
+        : 'none',
+    handheldColor:
+      typeof raw.handheldColor === 'string' && raw.handheldColor.trim()
+        ? raw.handheldColor.trim()
+        : starterBase.handheldColor,
+    mascotCostume: raw.mascotCostume === 'peppa_pig' ? 'peppa_pig' : undefined,
+  };
+}
+
+const LEGACY_OWNED_ID_MAP: Record<string, string> = {
+  face_bright_warm: 'face_bunny_default',
+  face_heroic_slate: 'face_fox_default',
+  face_wink_happy: 'face_bunny_wink',
+  face_cool_smug: 'face_fox_cool',
+  face_sparkle_sweet: 'face_bunny_sparkle',
+  face_sleepy_cozy: 'face_bunny_sleepy',
+  face_cat_w: 'face_bunny_love',
+  face_pout_puff: 'face_bunny_pout',
+  box_classic_carton: 'face_fox_default',
+  box_cream_warm: 'face_bunny_default',
+  box_parcel_love: 'face_bunny_love',
+  box_tv_retro: 'face_fox_cool',
+  box_cat_cream: 'face_bunny_sparkle',
+  box_bunny_sakura: 'face_bunny_default',
+  box_frog_mint: 'face_fox_sparkle',
+  box_panda_soft: 'face_bunny_sleepy',
+  box_student_milk_pink: 'face_bunny_default',
+  box_student_milk_blue: 'face_fox_default',
+  box_witch_rune: 'face_bunny_confident',
+  box_pompom_pudding: 'face_bunny_sweet',
+  box_hero_visor: 'face_fox_cool',
+  box_midautumn_lantern: 'face_bunny_sparkle',
+  head_beret_coral: 'head_beret_coral_girl',
+  head_beret_cream: 'head_beret_cream_girl',
+  head_beret_slate: 'head_beret_boy',
+  head_cap_sky: 'head_cap_boy',
+  head_cap_pink: 'head_cap_girl',
+  head_rainbow_cap: 'head_rainbow_cap_girl',
+  head_sunhat: 'head_sunhat_girl',
+  head_flower_crown: 'head_flower_crown_girl',
+  head_ribbon_sky: 'head_ribbon_girl',
+  head_beanie_autumn: 'head_beanie_boy',
+  head_cc_beanie: 'head_cc_beanie_girl',
+  head_bucket_tan: 'head_bucket_girl',
+  head_cloud_bucket: 'head_cloud_bucket_girl',
+  head_frog_bucket: 'head_frog_bucket_boy',
+  head_chick_hat: 'head_chick_hat_girl',
+  head_angel_halo: 'head_angel_halo_girl',
+  head_non_la: 'head_non_la_girl',
+  head_khan_dong_red: 'head_khan_dong_girl',
+  head_khan_dong_navy: 'head_khan_dong_boy',
+  head_royal_crown: 'head_royal_crown_girl',
+  head_headphone_pastel: 'head_headphone_girl',
+  head_picnic_bonnet: 'head_picnic_bonnet_girl',
+  head_sunflower_hat: 'head_sunflower_hat_girl',
+  hair_boy_khan_ran: 'head_khan_ran_boy',
+  acc_glasses_wood: 'acc_glasses_boy',
+  acc_sunglasses_noir: 'acc_sunglasses_boy',
+  acc_star_glasses: 'acc_star_glasses_girl',
+  top_vampire_prince: 'top_nick_shirt',
+  top_vampire_lady: 'top_judy_uniform',
+  top_witch_cat: 'top_sailor_plum',
+  top_pompom_pajama: 'top_panda_pajama_pink',
+  top_pompom_dress: 'top_pinafore_sunny',
+  bot_vampire_pants: 'bot_nick_pants',
+  bot_witch_cat_skirt: 'bot_pleated_navy',
+  bot_pompom_pants: 'bot_panda_pajama_pink',
+  shoe_vampire_boots: 'shoe_boots_brown',
+  shoe_witch_mary_janes: 'shoe_mary_black',
+  shoe_pompom_slippers: 'shoe_goose_slippers',
+};
+
+export function migrateLegacyOwnedIds(rawIds: unknown): string[] {
+  if (!Array.isArray(rawIds)) return [...STARTER_OWNED_IDS];
+  const mapped = rawIds
+    .map((id) => {
+      const s = String(id ?? '');
+      return LEGACY_OWNED_ID_MAP[s] ?? s;
+    })
+    .filter((id) => SHOP_ITEMS.some((item) => item.id === id));
+  return Array.from(new Set([...STARTER_OWNED_IDS, ...mapped]));
+}

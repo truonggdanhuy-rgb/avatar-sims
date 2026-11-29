@@ -1,7 +1,14 @@
 import React, {useState} from 'react';
-import {Check, Shirt, X} from 'lucide-react';
-import {FASHION_CATEGORIES, SHOP_ITEMS} from '../../data/avatarCatalog';
-import {AvatarConfig, ShopCategory, ShopItem} from '../../types/game';
+import {Check, Shirt, Sparkles, X} from 'lucide-react';
+import {
+  EYE_COLOR_SWATCHES,
+  FASHION_CATEGORIES,
+  FUR_COLOR_SWATCHES,
+  SHOP_ITEMS,
+  applyFashionPatch,
+  switchAvatarSpecies,
+} from '../../data/avatarCatalog';
+import {AvatarConfig, CharacterSpecies, ShopCategory, ShopItem} from '../../types/game';
 import {soundFX} from '../../utils/sound';
 import {AvatarPreview3D} from '../AvatarPreview3D';
 import {GarmentPreview} from '../GarmentPreview';
@@ -34,7 +41,10 @@ export const WardrobeModal: React.FC<WardrobeModalProps> = ({
   const [tab, setTab] = useState<ShopCategory>('tops');
 
   const ownedInCategory = SHOP_ITEMS.filter(
-    (item) => item.category === tab && (ownedIds.includes(item.id) || item.price === 0),
+    (item) =>
+      item.category === tab &&
+      (!item.species || item.species === avatar.species) &&
+      (ownedIds.includes(item.id) || item.price === 0),
   );
   const unequipPatch = OPTIONAL_UNEQUIP_PATCH[tab];
   const isUnequipped =
@@ -42,6 +52,19 @@ export const WardrobeModal: React.FC<WardrobeModalProps> = ({
     (tab === 'accessories' && avatar.accessory === 'none') ||
     (tab === 'backpacks' && (!avatar.backpack || avatar.backpack === 'none')) ||
     (tab === 'handheld' && avatar.handheld === 'none');
+
+  const handleSwitchSpecies = (target: CharacterSpecies) => {
+    if (avatar.species === target) {
+      soundFX.tap();
+      return;
+    }
+    soundFX.sparkle();
+    onChange(switchAvatarSpecies(avatar, target, ownedIds, true));
+  };
+
+  const furSwatches = FUR_COLOR_SWATCHES[avatar.species];
+  const activeFur = (avatar.furColor || avatar.skinTone || '').toUpperCase();
+  const activeEyeColor = (avatar.eyeColor || '').toUpperCase();
 
   return (
     <div
@@ -83,7 +106,39 @@ export const WardrobeModal: React.FC<WardrobeModalProps> = ({
           </div>
 
           <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-            {/* 8 Category Tabs (Matches Shop Exactly) */}
+            {/* Species Switcher Bar */}
+            <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[#E5D5BE] bg-[#FBF4EA] px-3 py-1.5 sm:px-3.5">
+              <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-[#5B422E]">
+                <Sparkles className="h-3.5 w-3.5 text-[#D97736]" />
+                <span>Nhân vật:</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => handleSwitchSpecies('bunny')}
+                  className={`rounded-xl px-2.5 py-1 text-[11px] font-extrabold transition-all active:scale-95 ${
+                    avatar.species === 'bunny'
+                      ? 'bg-[#B84A69] text-white shadow-xs'
+                      : 'border border-[#DFCCB0] bg-white text-[#5B422E] hover:bg-[#F5EBDC]'
+                  }`}
+                >
+                  Thỏ Xinh (Nữ)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleSwitchSpecies('fox')}
+                  className={`rounded-xl px-2.5 py-1 text-[11px] font-extrabold transition-all active:scale-95 ${
+                    avatar.species === 'fox'
+                      ? 'bg-[#D96B27] text-white shadow-xs'
+                      : 'border border-[#DFCCB0] bg-white text-[#5B422E] hover:bg-[#F5EBDC]'
+                  }`}
+                >
+                  Cáo Đỏ (Nam)
+                </button>
+              </div>
+            </div>
+
+            {/* 8 Category Tabs */}
             <div className="custom-scroll flex shrink-0 items-center gap-1.5 overflow-x-auto border-b border-[#E5D5BE] bg-[#F6ECDC] px-2.5 py-1.5 sm:px-3 sm:py-2">
               {FASHION_CATEGORIES.map((t) => (
                 <button
@@ -107,24 +162,86 @@ export const WardrobeModal: React.FC<WardrobeModalProps> = ({
             {/* Scrollable Owned Items Grid */}
             <div className="custom-scroll flex-1 overflow-y-auto p-3 text-[#4A3525]">
               {tab === 'face' && (
-                <div className="mb-2.5 flex items-center justify-between gap-2 rounded-2xl border border-[#E5D5BE] bg-[#FBF4EA] px-3 py-2">
-                  <span className="text-xs font-bold text-[#5B422E]">
-                    Má hồng trên mặt hộp
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      soundFX.tap();
-                      onChange({...avatar, blush: !avatar.blush});
-                    }}
-                    className={`min-h-[32px] rounded-xl px-3 text-xs font-bold transition-colors active:scale-95 ${
-                      avatar.blush
-                        ? 'bg-[#E57A8D] text-white shadow-xs'
-                        : 'bg-[#EADBC6] text-[#5B422E]'
-                    }`}
-                  >
-                    {avatar.blush ? 'Đang bật' : 'Đang tắt'}
-                  </button>
+                <div className="mb-3 space-y-2 rounded-2xl border border-[#E5D5BE] bg-[#FBF4EA] p-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-[#5B422E]">
+                      Má hồng đáng yêu
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        soundFX.tap();
+                        onChange({...avatar, blush: !avatar.blush});
+                      }}
+                      className={`min-h-[30px] rounded-xl px-3 text-xs font-bold transition-colors active:scale-95 ${
+                        avatar.blush
+                          ? 'bg-[#E57A8D] text-white shadow-xs'
+                          : 'bg-[#EADBC6] text-[#5B422E]'
+                      }`}
+                    >
+                      {avatar.blush ? 'Đang bật' : 'Đang tắt'}
+                    </button>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#EADBC6] pt-2">
+                    <span className="text-[11px] font-bold text-[#5B422E]">
+                      Màu lông đất nặn:
+                    </span>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {furSwatches.map((sw) => {
+                        const selected = activeFur === sw.color.toUpperCase();
+                        return (
+                          <button
+                            key={sw.color}
+                            type="button"
+                            title={sw.label}
+                            onClick={() => {
+                              soundFX.tap();
+                              onChange({
+                                ...avatar,
+                                furColor: sw.color,
+                                skinTone: sw.color,
+                              });
+                            }}
+                            className={`h-6 w-6 rounded-full border-2 transition-transform active:scale-90 ${
+                              selected
+                                ? 'scale-110 border-[#4A3525] ring-2 ring-[#E8B84B]'
+                                : 'border-white shadow-xs'
+                            }`}
+                            style={{backgroundColor: sw.color}}
+                          />
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#EADBC6] pt-2">
+                    <span className="text-[11px] font-bold text-[#5B422E]">
+                      Màu mắt:
+                    </span>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {EYE_COLOR_SWATCHES.map((sw) => {
+                        const selected = activeEyeColor === sw.color.toUpperCase();
+                        return (
+                          <button
+                            key={sw.color}
+                            type="button"
+                            title={sw.label}
+                            onClick={() => {
+                              soundFX.tap();
+                              onChange({...avatar, eyeColor: sw.color});
+                            }}
+                            className={`h-6 w-6 rounded-full border-2 transition-transform active:scale-90 ${
+                              selected
+                                ? 'scale-110 border-[#4A3525] ring-2 ring-[#E8B84B]'
+                                : 'border-white shadow-xs'
+                            }`}
+                            style={{backgroundColor: sw.color}}
+                          />
+                        );
+                      })}
+                    </div>
+                  </div>
                 </div>
               )}
 
@@ -145,7 +262,7 @@ export const WardrobeModal: React.FC<WardrobeModalProps> = ({
                     <div className="flex h-24 w-full items-center justify-center bg-[#FBF6EE] p-2">
                       <GarmentPreview
                         category={tab}
-                        patch={unequipPatch}
+                        patch={{species: avatar.species, ...unequipPatch}}
                         size={70}
                       />
                     </div>
@@ -168,7 +285,7 @@ export const WardrobeModal: React.FC<WardrobeModalProps> = ({
                       type="button"
                       onClick={() => {
                         soundFX.sparkle();
-                        onChange({...avatar, ...item.patch});
+                        onChange(applyFashionPatch(avatar, item.patch, item.species));
                       }}
                       className={`flex flex-col overflow-hidden rounded-2xl border text-left transition-transform active:scale-[0.98] ${
                         equipped
@@ -179,7 +296,11 @@ export const WardrobeModal: React.FC<WardrobeModalProps> = ({
                       <div className="flex h-24 w-full items-center justify-center bg-[#FBF6EE] p-2">
                         <GarmentPreview
                           category={item.category}
-                          patch={item.patch}
+                          patch={{
+                            species: item.species ?? avatar.species,
+                            furColor: avatar.furColor,
+                            ...item.patch,
+                          }}
                           size={74}
                         />
                       </div>
@@ -203,7 +324,7 @@ export const WardrobeModal: React.FC<WardrobeModalProps> = ({
 
               {ownedInCategory.length === 0 && !unequipPatch && (
                 <div className="flex h-36 items-center justify-center text-center text-xs font-medium text-[#7A6048]">
-                  Bạn chưa có món nào trong mục này. Hãy ghé cửa hàng của Tina để mua thêm nhé!
+                  Bạn chưa có món nào phù hợp cho nhân vật này. Hãy ghé cửa hàng của Tina để mua thêm nhé!
                 </div>
               )}
 

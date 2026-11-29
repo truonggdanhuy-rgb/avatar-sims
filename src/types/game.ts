@@ -11,76 +11,43 @@ export type ZoneId =
 
 export type TimeOfDay = 'morning' | 'night';
 
-export type BoxHeadSkinId =
-  | 'classic_carton'
-  | 'cream_cube'
-  | 'parcel_love'
-  | 'tv_screen'
-  | 'cat_box'
-  | 'bunny_box'
-  | 'frog_box'
-  | 'panda_box'
-  | 'student_milk'
-  | 'witch_rune'
-  | 'pompom_box'
-  | 'hero_visor'
-  | 'midautumn_lantern';
-
-export type HairBackStyle =
-  | 'long_wave'
-  | 'twin_tails'
-  | 'bob_cut'
-  | 'short_crop'
-  | 'ponytail'
-  | 'twin_buns'
-  | 'boy_1'
-  | 'boy_2'
-  | 'boy_3'
-  | 'boy_4'
-  | 'hero_wave'
-  | 'witch_bob'
-  | 'midautumn_buns'
-  | 'midautumn_spiky'
-  | 'student_braids';
-
-export type HairFrontStyle = 'air_bangs' | 'side_sweep' | 'curtain' | 'neat_fringe';
+export type CharacterSpecies = 'bunny' | 'fox';
 
 export type EyeStyle =
-  | 'bright'
-  | 'gentle'
-  | 'sparkle'
-  | 'heroic'
-  | 'cool'
-  | 'happy_arc'
-  | 'joy_xd'
-  | 'wink'
-  | 'box_dot'
-  | 'box_pixel'
-  | 'box_heart'
-  | 'box_sleepy'
-  | 'wide'
-  | 'angry'
-  | 'teary';
+  | 'bunny_default'
+  | 'bunny_sparkle'
+  | 'bunny_wink'
+  | 'bunny_pout'
+  | 'bunny_sleepy'
+  | 'bunny_love'
+  | 'bunny_confident'
+  | 'fox_default'
+  | 'fox_sparkle'
+  | 'fox_wink'
+  | 'fox_pout'
+  | 'fox_sleepy'
+  | 'fox_love'
+  | 'fox_cool';
 
 export type ExpressionStyle =
-  | 'sweet_smile'
-  | 'joy_open'
-  | 'cat_w'
-  | 'gentle_o'
-  | 'confident'
-  | 'pout'
-  | 'box_zigzag'
-  | 'box_blep'
-  | 'box_triangle'
-  | 'bubblegum'
-  | 'surprised_o'
-  | 'cry_wail'
-  | 'angry_grr'
-  | 'kiss'
-  | 'smug'
-  | 'yawn';
+  | 'bunny_sweet'
+  | 'bunny_sparkle'
+  | 'bunny_wink'
+  | 'bunny_pout'
+  | 'bunny_sleepy'
+  | 'bunny_love'
+  | 'bunny_confident'
+  | 'fox_smirk'
+  | 'fox_sparkle'
+  | 'fox_wink'
+  | 'fox_pout'
+  | 'fox_sleepy'
+  | 'fox_love'
+  | 'fox_cool';
 
 export type TopStyle =
+  | 'judy_uniform'
+  | 'nick_shirt'
   | 'sailor_blouse'
   | 'knit_sweater'
   | 'hoodie'
@@ -114,18 +81,15 @@ export type TopStyle =
   | 'hawaii_shirt'
   | 'picnic_dress'
   | 'picnic_shirt'
-  | 'vampire_prince_coat'
-  | 'vampire_lady_dress'
   | 'goose_pinafore_dress'
   | 'goose_raglan_tee'
-  | 'pompom_pajama_shirt'
-  | 'pompom_sleep_dress'
-  | 'witch_cat_dress'
   | 'midautumn_girl_top'
   | 'midautumn_boy_top'
   | 'ao_ba_ba_khan_ran';
 
 export type BottomStyle =
+  | 'judy_pants'
+  | 'nick_pants'
   | 'pleated_skirt'
   | 'denim_shorts'
   | 'wide_trousers'
@@ -145,15 +109,14 @@ export type BottomStyle =
   | 'plaid_skirt'
   | 'flare_jeans'
   | 'picnic_chinos'
-  | 'vampire_slit_pants'
   | 'goose_puff_shorts'
-  | 'pompom_pajama_pants'
-  | 'witch_cat_skirt'
   | 'midautumn_bloomers'
   | 'midautumn_boy_pants'
   | 'quan_ba_ba';
 
 export type ShoeStyle =
+  | 'judy_boots'
+  | 'nick_paws'
   | 'sneakers'
   | 'mary_janes'
   | 'boots'
@@ -167,10 +130,7 @@ export type ShoeStyle =
   | 'platform_sneakers'
   | 'ribbon_heels'
   | 'rain_boots'
-  | 'vampire_buckle_boots'
   | 'goose_slippers'
-  | 'pompom_slippers'
-  | 'witch_mary_janes'
   | 'midautumn_girl_boots'
   | 'midautumn_boy_boots'
   | 'student_mary_socks'
@@ -179,87 +139,52 @@ export type ShoeStyle =
 
 export type HeadItemStyle =
   | 'none'
-  | 'beret'
-  | 'sunhat'
-  | 'cap'
-  | 'beanie'
-  | 'cc_beanie'
-  | 'bucket_hat'
-  | 'frog_bucket'
-  | 'chick_hat'
-  | 'cloud_bucket'
-  | 'rainbow_cap'
-  | 'angel_halo'
-  | 'cat_ears'
-  | 'flower_crown'
-  | 'ribbon_bow'
-  | 'non_la'
-  | 'khan_dong'
-  | 'bunny_beanie'
-  | 'royal_crown'
-  | 'headphone'
-  | 'picnic_bonnet'
-  | 'vampire_giant_bow'
-  | 'sunflower_hat'
-  | 'pompom_sleep_mask'
-  | 'pompom_ear_hood'
-  | 'witch_giant_bow'
-  | 'hair_boy_messy'
-  | 'hair_boy_spiky'
-  | 'hair_boy_sidepart'
-  | 'hair_boy_curtain_black'
-  | 'hair_boy_fluffy'
-  | 'hair_boy_layered'
-  | 'hair_boy_wolf'
-  | 'hair_boy_ash_violet'
-  | 'hair_boy_comma'
-  | 'hair_boy_curl'
-  | 'hair_boy_flame'
-  | 'hair_boy_buzz'
-  | 'hair_boy_slick'
-  | 'hair_boy_khan_ran'
-  | 'hair_girl_bob'
-  | 'hair_girl_flower_pink'
-  | 'hair_girl_twin_buns'
-  | 'hair_girl_side_pony'
-  | 'hair_girl_wavy_daisy'
-  | 'hair_girl_straight_clip'
-  | 'hair_girl_high_pony'
-  | 'hair_girl_pink_wave'
-  | 'hair_girl_lavender_flower'
-  | 'hair_girl_twin_tails'
-  | 'hair_girl_white_band'
-  | 'hair_girl_twin_braids'
-  | 'hair_girl_side_braid'
-  | 'hair_girl_white_bow'
-  | 'bunny_hood_hat'
-  | 'hair_cat_ears_brown'
-  | 'panda_hood_hat'
-  | 'newhair_boy_spiky'
-  | 'newhair_boy_sidepart'
-  | 'newhair_girl_bob_black'
-  | 'newhair_girl_bob_pink'
-  | 'newhair_girl_bob_purple'
-  | 'newhair_girl_bob_yellow'
-  | 'newhair_girl_long_flower_black'
-  | 'newhair_girl_long_flower_pink'
-  | 'newhair_girl_long_flower_yellow'
-  | 'newhair_girl_buns_black'
-  | 'newhair_girl_buns_purple'
-  | 'newhair_girl_buns_pink'
-  | 'newhair_girl_buns_yellow'
-  | 'frog_hood_hat';
+  | 'cap_girl'
+  | 'cap_boy'
+  | 'rainbow_cap_girl'
+  | 'rainbow_cap_boy'
+  | 'beret_girl'
+  | 'beret_boy'
+  | 'beanie_girl'
+  | 'beanie_boy'
+  | 'cc_beanie_girl'
+  | 'cc_beanie_boy'
+  | 'bucket_hat_girl'
+  | 'bucket_hat_boy'
+  | 'cloud_bucket_girl'
+  | 'cloud_bucket_boy'
+  | 'sunhat_girl'
+  | 'sunhat_boy'
+  | 'non_la_girl'
+  | 'non_la_boy'
+  | 'khan_dong_girl'
+  | 'khan_dong_boy'
+  | 'angel_halo_girl'
+  | 'angel_halo_boy'
+  | 'royal_crown_girl'
+  | 'royal_crown_boy'
+  | 'headphone_girl'
+  | 'headphone_boy'
+  | 'flower_crown_girl'
+  | 'ribbon_bow_girl'
+  | 'picnic_bonnet_girl'
+  | 'sunflower_hat_girl'
+  | 'chick_hat_girl'
+  | 'frog_bucket_boy'
+  | 'khan_ran_boy';
 
 export type AccessoryStyle =
   | 'none'
-  | 'glasses'
-  | 'sunglasses'
+  | 'glasses_girl'
+  | 'glasses_boy'
+  | 'sunglasses_girl'
+  | 'sunglasses_boy'
+  | 'star_glasses_girl'
+  | 'star_glasses_boy'
   | 'scarf'
   | 'pearl_necklace'
-  | 'star_glasses'
   | 'pearl_ribbon_choker'
-  | 'camera_strap'
-  | 'vampire_cross_earring';
+  | 'camera_strap';
 
 export type BackpackStyle =
   | 'none'
@@ -334,12 +259,9 @@ export type AvatarPose =
 
 export interface AvatarConfig {
   name: string;
+  species: CharacterSpecies;
+  furColor?: string;
   skinTone: string;
-  boxHeadSkin: BoxHeadSkinId;
-  boxHeadColor: string;
-  hairBack?: HairBackStyle;
-  hairFront?: HairFrontStyle;
-  hairColor?: string;
   eyeStyle: EyeStyle;
   eyeColor: string;
   expression: ExpressionStyle;
@@ -370,7 +292,6 @@ export interface AvatarPreset {
 export type ShopCategory =
   | 'tops'
   | 'bottoms'
-  | 'hair'
   | 'face'
   | 'head'
   | 'accessories'
@@ -384,6 +305,7 @@ export interface ShopItem {
   name: string;
   price: number;
   patch: Partial<AvatarConfig>;
+  species?: CharacterSpecies;
   blindboxOnly?: boolean;
   ethnicShop?: boolean;
 }
@@ -395,6 +317,7 @@ export interface ShopSet {
   price: number;
   itemIds: string[];
   patch: Partial<AvatarConfig>;
+  species?: CharacterSpecies;
   ethnicShop?: boolean;
 }
 

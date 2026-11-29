@@ -1,7 +1,18 @@
 import React, {useEffect, useState} from 'react';
 import {Check, Coins, RotateCcw, ShoppingBag, Sparkles, X} from 'lucide-react';
-import {FASHION_CATEGORIES, SHOP_ITEMS, SHOP_SETS} from '../../data/avatarCatalog';
-import {AvatarConfig, ShopCategory, ShopItem, ShopSet} from '../../types/game';
+import {
+  FASHION_CATEGORIES,
+  SHOP_ITEMS,
+  SHOP_SETS,
+  applyFashionPatch,
+} from '../../data/avatarCatalog';
+import {
+  AvatarConfig,
+  CharacterSpecies,
+  ShopCategory,
+  ShopItem,
+  ShopSet,
+} from '../../types/game';
 import {soundFX} from '../../utils/sound';
 import {AvatarPreview3D} from '../AvatarPreview3D';
 import {GarmentPreview} from '../GarmentPreview';
@@ -17,6 +28,7 @@ interface BoutiqueModalProps {
 }
 
 type BoutiqueTab = 'sets' | ShopCategory;
+type SpeciesFilter = 'all' | CharacterSpecies;
 
 function isItemEquipped(avatar: AvatarConfig, item: ShopItem): boolean {
   const entries = Object.entries(item.patch) as [keyof AvatarConfig, unknown][];
@@ -38,40 +50,52 @@ export const BoutiqueModal: React.FC<BoutiqueModalProps> = ({
   onClose,
 }) => {
   const [tab, setTab] = useState<BoutiqueTab>('sets');
+  const [speciesFilter, setSpeciesFilter] = useState<SpeciesFilter>('all');
   const [previewAvatar, setPreviewAvatar] = useState<AvatarConfig>(avatar);
 
   useEffect(() => {
     setPreviewAvatar(avatar);
   }, [avatar]);
 
+  const matchesFilter = (itemSpecies?: CharacterSpecies) =>
+    speciesFilter === 'all' || !itemSpecies || itemSpecies === speciesFilter;
+
+  const sets = SHOP_SETS.filter(
+    (set) => !set.ethnicShop && matchesFilter(set.species),
+  );
+
   const items =
     tab === 'sets'
       ? []
       : SHOP_ITEMS.filter(
-          (item) => item.category === tab && !item.blindboxOnly && !item.ethnicShop,
+          (item) =>
+            item.category === tab &&
+            !item.blindboxOnly &&
+            !item.ethnicShop &&
+            matchesFilter(item.species),
         );
   const isPreviewDirty = JSON.stringify(previewAvatar) !== JSON.stringify(avatar);
 
   const handleTry = (item: ShopItem) => {
     soundFX.tap();
-    setPreviewAvatar((prev) => ({...prev, ...item.patch}));
+    setPreviewAvatar((prev) => applyFashionPatch(prev, item.patch, item.species));
   };
 
   const handleTrySet = (set: ShopSet) => {
     soundFX.tap();
-    setPreviewAvatar((prev) => ({...prev, ...set.patch}));
+    setPreviewAvatar((prev) => applyFashionPatch(prev, set.patch, set.species));
   };
 
   const handleEquip = (item: ShopItem) => {
     soundFX.sparkle();
-    const next = {...avatar, ...item.patch};
+    const next = applyFashionPatch(avatar, item.patch, item.species);
     onEquipAvatar(next);
     setPreviewAvatar(next);
   };
 
   const handleEquipSet = (set: ShopSet) => {
     soundFX.sparkle();
-    const next = {...avatar, ...set.patch};
+    const next = applyFashionPatch(avatar, set.patch, set.species);
     onEquipAvatar(next);
     setPreviewAvatar(next);
   };
@@ -196,11 +220,41 @@ export const BoutiqueModal: React.FC<BoutiqueModalProps> = ({
               ))}
             </div>
 
+            {/* Species Filter Bar */}
+            <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[#EFE2CE] bg-[#FBF4EA] px-3 py-1.5">
+              <span className="text-[11px] font-bold text-[#7A6048]">
+                Lọc theo nhân vật:
+              </span>
+              <div className="flex items-center gap-1">
+                {([
+                  {key: 'all', label: 'Tất cả'},
+                  {key: 'bunny', label: 'Thỏ Xinh · Nữ'},
+                  {key: 'fox', label: 'Cáo Đỏ · Nam'},
+                ] as {key: SpeciesFilter; label: string}[]).map((opt) => (
+                  <button
+                    key={opt.key}
+                    type="button"
+                    onClick={() => {
+                      soundFX.tap();
+                      setSpeciesFilter(opt.key);
+                    }}
+                    className={`rounded-lg px-2 py-0.5 text-[10.5px] font-bold transition-colors ${
+                      speciesFilter === opt.key
+                        ? 'bg-[#6F4E37] text-amber-50'
+                        : 'bg-[#EADBC6] text-[#5B422E] hover:bg-[#DFCCB0]'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
             {/* Scrollable Responsive Visual Garment Grid */}
             <div className="custom-scroll flex-1 overflow-y-auto overscroll-contain p-3 text-[#4A3525]">
               {tab === 'sets' ? (
                 <div className="grid grid-cols-1 gap-2.5 pb-2 sm:grid-cols-2">
-                  {SHOP_SETS.filter((set) => !set.ethnicShop).map((set) => {
+                  {sets.map((set) => {
                     const missingIds = set.itemIds.filter((id) => !ownedIds.includes(id));
                     const ownedAll = missingIds.length === 0;
                     const equipped = isSetEquipped(avatar, set);
@@ -273,9 +327,22 @@ export const BoutiqueModal: React.FC<BoutiqueModalProps> = ({
                             <div className="text-xs font-extrabold leading-snug text-[#4A3525]">
                               {set.name}
                             </div>
-                            <span className="shrink-0 rounded-lg bg-[#FCE7EC] px-2 py-0.5 text-[10px] font-black text-[#9A3D4F]">
-                              {set.itemIds.length} món
-                            </span>
+                            <div className="flex shrink-0 items-center gap-1">
+                              {set.species && (
+                                <span
+                                  className={`rounded-lg px-1.5 py-0.5 text-[9.5px] font-black ${
+                                    set.species === 'bunny'
+                                      ? 'bg-[#FCE8EE] text-[#B84A69]'
+                                      : 'bg-[#E5F0FB] text-[#2F6296]'
+                                  }`}
+                                >
+                                  {set.species === 'bunny' ? 'Nữ' : 'Nam'}
+                                </span>
+                              )}
+                              <span className="rounded-lg bg-[#FCE7EC] px-2 py-0.5 text-[10px] font-black text-[#9A3D4F]">
+                                {set.itemIds.length} món
+                              </span>
+                            </div>
                           </div>
                           <p className="mt-1 text-[11px] font-medium leading-snug text-[#7A614A]">
                             {set.subtitle}
@@ -333,7 +400,7 @@ export const BoutiqueModal: React.FC<BoutiqueModalProps> = ({
                   {tab === 'face' && (
                     <div className="mb-2.5 flex items-center justify-between gap-2 rounded-2xl border border-[#E5D5BE] bg-[#FBF4EA] px-3 py-2">
                       <span className="text-xs font-bold text-[#5B422E]">
-                        Má hồng trên mặt hộp
+                        Má hồng đáng yêu
                       </span>
                       <button
                         type="button"
@@ -377,12 +444,27 @@ export const BoutiqueModal: React.FC<BoutiqueModalProps> = ({
                           <button
                             type="button"
                             onClick={() => handleTry(item)}
-                            className="flex h-24 w-full items-center justify-center bg-[#FBF6EE] p-2 transition-transform active:scale-95"
+                            className="relative flex h-24 w-full items-center justify-center bg-[#FBF6EE] p-2 transition-transform active:scale-95"
                             aria-label={`Thử ${item.name}`}
                           >
+                            {item.species && (
+                              <span
+                                className={`absolute top-1.5 right-1.5 rounded-md px-1.5 py-0.5 text-[9px] font-black ${
+                                  item.species === 'bunny'
+                                    ? 'bg-[#FCE8EE] text-[#B84A69]'
+                                    : 'bg-[#E5F0FB] text-[#2F6296]'
+                                }`}
+                              >
+                                {item.species === 'bunny' ? 'Thỏ · Nữ' : 'Cáo · Nam'}
+                              </span>
+                            )}
                             <GarmentPreview
                               category={item.category}
-                              patch={item.patch}
+                              patch={{
+                                species: item.species ?? previewAvatar.species,
+                                furColor: previewAvatar.furColor,
+                                ...item.patch,
+                              }}
                               size={74}
                             />
                           </button>

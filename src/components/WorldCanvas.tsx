@@ -9122,7 +9122,7 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
         playerRig,
         playerPos.pose,
         elapsed,
-        av.eyeStyle === 'happy_arc',
+        av.eyeStyle === 'bunny_sleepy' || av.eyeStyle === 'fox_sleepy',
         avatarPoseProgress,
         mountAnimParams,
       );
@@ -9779,7 +9779,8 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
             ent.rig,
             ent.pose,
             elapsed,
-            ent.meta.avatar.eyeStyle === 'happy_arc',
+            ent.meta.avatar.eyeStyle === 'bunny_sleepy' ||
+              ent.meta.avatar.eyeStyle === 'fox_sleepy',
             ent.poseProgress,
             remoteMountAnim,
           );
