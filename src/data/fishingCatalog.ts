@@ -6,8 +6,12 @@ import {
   FishSpeciesDefinition,
   FishSpeciesId,
   FishingRodState,
+  IndividualToolItemState,
   RiverFishSpeciesId,
+  RodId,
   SeaFishSpeciesId,
+  ToolId,
+  ToolRank,
   WoodenBoatState,
 } from '../types/game';
 
@@ -15,14 +19,250 @@ export const WOODEN_ROD_PRICE = 90;
 export const WOODEN_ROD_MAX_DURABILITY = 25;
 export const WOODEN_ROD_FULL_REPAIR_COST = 28;
 
-/** Cần câu skin "Sóc Nhí": giá cao hơn Cần Gỗ vì tăng nhẹ tỉ lệ ra cá hiếm. */
+/** Cần câu Sóc Nhí (Bậc A): giá phải chăng, chỉ số tăng nhẹ ổn định */
 export const SQUIRREL_ROD_PRICE = 350;
-/** +N% trọng số rơi của MỌI loài cá hiếm (tăng tương đối, không đổi tỉ lệ cá thường). */
+export const SQUIRREL_ROD_MAX_DURABILITY = 30;
+export const SQUIRREL_ROD_FULL_REPAIR_COST = 32;
 export const SQUIRREL_ROD_RARE_BONUS_PCT = 12;
+export const SQUIRREL_ROD_DURABILITY_SAVE_PCT = 10;
 
-export function getRodRareBonusPct(rod?: {skin?: string} | null): number {
-  return rod?.skin === 'squirrel' ? SQUIRREL_ROD_RARE_BONUS_PCT : 0;
+/** Cần câu Phượng Hoàng (Bậc S đầu tiên): giá cao, tăng cá hiếm & giảm hao mòn nhẹ */
+export const PHOENIX_ROD_PRICE = 1850;
+export const PHOENIX_ROD_MAX_DURABILITY = 40;
+export const PHOENIX_ROD_FULL_REPAIR_COST = 42;
+export const PHOENIX_ROD_RARE_BONUS_PCT = 28;
+export const PHOENIX_ROD_DURABILITY_SAVE_PCT = 20;
+
+export interface RodDefinition {
+  id: RodId;
+  toolId: ToolId;
+  rank: ToolRank;
+  name: string;
+  price: number;
+  maxDurability: number;
+  fullRepairCost: number;
+  rareBonusPct: number;
+  durabilitySavePct: number;
+  subtitle: string;
+  description: string;
 }
+
+export const ROD_IDS: RodId[] = ['wooden', 'squirrel', 'phoenix'];
+
+export const ROD_CATALOG: Record<RodId, RodDefinition> = {
+  wooden: {
+    id: 'wooden',
+    toolId: 'wooden_rod',
+    rank: 'B',
+    name: 'Cần Câu Gỗ',
+    price: WOODEN_ROD_PRICE,
+    maxDurability: WOODEN_ROD_MAX_DURABILITY,
+    fullRepairCost: WOODEN_ROD_FULL_REPAIR_COST,
+    rareBonusPct: 0,
+    durabilitySavePct: 0,
+    subtitle: 'Cần gỗ sồi cổ điển, phao tròn truyền thống',
+    description:
+      'Cây cần tiêu chuẩn cho người mới bắt đầu tại Hồ Câu Thị Trấn & Biển Đảo Mây.',
+  },
+  squirrel: {
+    id: 'squirrel',
+    toolId: 'squirrel_rod',
+    rank: 'A',
+    name: 'Cần Câu Sóc Nhí',
+    price: SQUIRREL_ROD_PRICE,
+    maxDurability: SQUIRREL_ROD_MAX_DURABILITY,
+    fullRepairCost: SQUIRREL_ROD_FULL_REPAIR_COST,
+    rareBonusPct: SQUIRREL_ROD_RARE_BONUS_PCT,
+    durabilitySavePct: SQUIRREL_ROD_DURABILITY_SAVE_PCT,
+    subtitle: 'Cần gỗ nâu ấm kèm phao chú sóc đáng yêu',
+    description:
+      'Mẫu cần Bậc A giá hợp lý giúp tăng nhẹ tỉ lệ cá hiếm (+12%) và bền bỉ hơn (+10% giữ độ bền).',
+  },
+  phoenix: {
+    id: 'phoenix',
+    toolId: 'phoenix_rod',
+    rank: 'S',
+    name: 'Cần Câu Phượng Hoàng',
+    price: PHOENIX_ROD_PRICE,
+    maxDurability: PHOENIX_ROD_MAX_DURABILITY,
+    fullRepairCost: PHOENIX_ROD_FULL_REPAIR_COST,
+    rareBonusPct: PHOENIX_ROD_RARE_BONUS_PCT,
+    durabilitySavePct: PHOENIX_ROD_DURABILITY_SAVE_PCT,
+    subtitle: 'Thân đỏ son viền vàng lửa, phao Phượng Hoàng cánh dài rực lửa',
+    description:
+      'Cần câu Bậc S đầu tiên: phao Phượng Hoàng sải cánh trên mặt nước kèm tia lửa nhẹ, +28% tỉ lệ cá hiếm và giảm 20% hao mòn.',
+  },
+};
+
+export const ROD_LIST: RodDefinition[] = ROD_IDS.map((id) => ROD_CATALOG[id]);
+
+export function isRodId(val: unknown): val is RodId {
+  return val === 'wooden' || val === 'squirrel' || val === 'phoenix';
+}
+
+export function getActiveRodId(rod?: FishingRodState | null): RodId {
+  if (!rod) return 'wooden';
+  if (isRodId(rod.activeRodId)) return rod.activeRodId;
+  if (isRodId(rod.skin)) return rod.skin;
+  return 'wooden';
+}
+
+export function getRodItemState(
+  rod: FishingRodState | null | undefined,
+  rodId: RodId,
+): IndividualToolItemState {
+  const def = ROD_CATALOG[rodId];
+  const saved = rod?.items?.[rodId];
+  if (saved && typeof saved === 'object') {
+    const maxDur =
+      typeof saved.maxDurability === 'number' && saved.maxDurability > 0
+        ? saved.maxDurability
+        : def.maxDurability;
+    return {
+      owned: Boolean(saved.owned),
+      durability:
+        typeof saved.durability === 'number'
+          ? Math.max(0, Math.min(maxDur, Math.floor(saved.durability)))
+          : maxDur,
+      maxDurability: maxDur,
+    };
+  }
+  return {
+    owned: false,
+    durability: def.maxDurability,
+    maxDurability: def.maxDurability,
+  };
+}
+
+export function syncFishingRodState(
+  rod: FishingRodState,
+  preferredActiveId?: RodId,
+): FishingRodState {
+  const items: Record<RodId, IndividualToolItemState> = {
+    wooden: getRodItemState(rod, 'wooden'),
+    squirrel: getRodItemState(rod, 'squirrel'),
+    phoenix: getRodItemState(rod, 'phoenix'),
+  };
+  const ownedIds = ROD_IDS.filter((id) => items[id].owned);
+  const candidate = preferredActiveId ?? getActiveRodId(rod);
+  const activeId: RodId = items[candidate]?.owned
+    ? candidate
+    : (ownedIds[0] ?? 'wooden');
+  const activeItem = items[activeId];
+  const anyOwned = ownedIds.length > 0;
+
+  return {
+    owned: anyOwned,
+    equipped: anyOwned && Boolean(rod.equipped),
+    activeRodId: activeId,
+    skin: activeId,
+    ownedSkins: ownedIds,
+    durability: activeItem.durability,
+    maxDurability: activeItem.maxDurability,
+    items,
+  };
+}
+
+export function normalizeFishingRodState(raw: unknown): FishingRodState {
+  if (!raw || typeof raw !== 'object') {
+    return createInitialFishingRod();
+  }
+  const r = raw as Partial<FishingRodState>;
+
+  // Nếu đã có cấu trúc items độc lập mới
+  if (r.items && typeof r.items === 'object') {
+    const base: FishingRodState = {
+      owned: Boolean(r.owned),
+      equipped: Boolean(r.equipped),
+      activeRodId: isRodId(r.activeRodId)
+        ? r.activeRodId
+        : isRodId(r.skin)
+          ? r.skin
+          : 'wooden',
+      skin: isRodId(r.skin) ? r.skin : 'wooden',
+      durability: typeof r.durability === 'number' ? r.durability : WOODEN_ROD_MAX_DURABILITY,
+      maxDurability:
+        typeof r.maxDurability === 'number' ? r.maxDurability : WOODEN_ROD_MAX_DURABILITY,
+      items: r.items,
+    };
+    return syncFishingRodState(base);
+  }
+
+  // Di trú từ save cũ (khi Sóc Nhí còn là skin gắn trên Cần Gỗ)
+  const legacyOwned = Boolean(r.owned);
+  const legacySkins = Array.isArray(r.ownedSkins) ? r.ownedSkins.filter(isRodId) : [];
+  const hasSquirrel = legacySkins.includes('squirrel') || r.skin === 'squirrel';
+  const hasWooden = legacyOwned && (legacySkins.includes('wooden') || !hasSquirrel || legacySkins.length > 0);
+  const legacyDur =
+    typeof r.durability === 'number'
+      ? Math.max(0, Math.min(WOODEN_ROD_MAX_DURABILITY, Math.floor(r.durability)))
+      : WOODEN_ROD_MAX_DURABILITY;
+
+  const activeId: RodId =
+    hasSquirrel && r.skin === 'squirrel' ? 'squirrel' : hasWooden ? 'wooden' : 'wooden';
+
+  const items: Record<RodId, IndividualToolItemState> = {
+    wooden: {
+      owned: hasWooden,
+      durability: activeId === 'wooden' ? legacyDur : WOODEN_ROD_MAX_DURABILITY,
+      maxDurability: WOODEN_ROD_MAX_DURABILITY,
+    },
+    squirrel: {
+      owned: hasSquirrel,
+      durability: hasSquirrel
+        ? activeId === 'squirrel'
+          ? Math.min(SQUIRREL_ROD_MAX_DURABILITY, legacyDur + (SQUIRREL_ROD_MAX_DURABILITY - WOODEN_ROD_MAX_DURABILITY))
+          : SQUIRREL_ROD_MAX_DURABILITY
+        : SQUIRREL_ROD_MAX_DURABILITY,
+      maxDurability: SQUIRREL_ROD_MAX_DURABILITY,
+    },
+    phoenix: {
+      owned: false,
+      durability: PHOENIX_ROD_MAX_DURABILITY,
+      maxDurability: PHOENIX_ROD_MAX_DURABILITY,
+    },
+  };
+
+  return syncFishingRodState(
+    {
+      owned: legacyOwned,
+      equipped: Boolean(legacyOwned && r.equipped),
+      activeRodId: activeId,
+      skin: activeId,
+      durability: items[activeId].durability,
+      maxDurability: items[activeId].maxDurability,
+      items,
+    },
+    activeId,
+  );
+}
+
+export function getRodRareBonusPct(
+  rod?: {skin?: string; activeRodId?: string} | null,
+): number {
+  const id = isRodId(rod?.activeRodId)
+    ? rod.activeRodId
+    : isRodId(rod?.skin)
+      ? rod.skin
+      : 'wooden';
+  return ROD_CATALOG[id].rareBonusPct;
+}
+
+export function getRodDurabilitySavePct(
+  rod?: {skin?: string; activeRodId?: string} | null,
+): number {
+  const id = isRodId(rod?.activeRodId)
+    ? rod.activeRodId
+    : isRodId(rod?.skin)
+      ? rod.skin
+      : 'wooden';
+  return ROD_CATALOG[id].durabilitySavePct;
+}
+
+export function getRodToolId(rod?: FishingRodState | null): ToolId {
+  return ROD_CATALOG[getActiveRodId(rod)].toolId;
+}
+
 export const WOODEN_BOAT_PRICE = 360;
 export const DUCK_BOAT_PRICE = 560;
 export const SWAN_PRINCESS_BOAT_PRICE = 780;
@@ -144,7 +384,7 @@ export const FISH_RARITY_CONFIG: Record<FishRarity, FishRarityBehavior> = {
 };
 
 export const ROD_BOBBER_SPECS: Record<
-  'wooden_rod' | 'squirrel_rod',
+  'wooden_rod' | 'squirrel_rod' | 'phoenix_rod',
   {shape: 'round'; primaryColor: string; bandColor: string; metalColor: string}
 > = {
   wooden_rod: {
@@ -159,6 +399,12 @@ export const ROD_BOBBER_SPECS: Record<
     bandColor: '#F6E4C6',
     metalColor: '#7A4A25',
   },
+  phoenix_rod: {
+    shape: 'round',
+    primaryColor: '#C91D2A',
+    bandColor: '#FFB830',
+    metalColor: '#FFD166',
+  },
 };
 
 export function createInitialFishingRod(): FishingRodState {
@@ -167,31 +413,44 @@ export function createInitialFishingRod(): FishingRodState {
     equipped: false,
     durability: WOODEN_ROD_MAX_DURABILITY,
     maxDurability: WOODEN_ROD_MAX_DURABILITY,
+    activeRodId: 'wooden',
     skin: 'wooden',
-    ownedSkins: ['wooden'],
+    ownedSkins: [],
+    items: {
+      wooden: {owned: false, durability: WOODEN_ROD_MAX_DURABILITY, maxDurability: WOODEN_ROD_MAX_DURABILITY},
+      squirrel: {owned: false, durability: SQUIRREL_ROD_MAX_DURABILITY, maxDurability: SQUIRREL_ROD_MAX_DURABILITY},
+      phoenix: {owned: false, durability: PHOENIX_ROD_MAX_DURABILITY, maxDurability: PHOENIX_ROD_MAX_DURABILITY},
+    },
   };
 }
 
-export function getRodRepairCost(durability: number, maxDurability: number): number {
+export function getRodRepairCost(
+  durability: number,
+  maxDurability: number,
+  rodId: RodId = 'wooden',
+): number {
   const missing = Math.max(0, maxDurability - durability);
   if (missing <= 0) return 0;
+  const fullCost = ROD_CATALOG[rodId]?.fullRepairCost ?? WOODEN_ROD_FULL_REPAIR_COST;
   return Math.max(
     6,
-    Math.ceil((missing / Math.max(1, maxDurability)) * WOODEN_ROD_FULL_REPAIR_COST),
+    Math.ceil((missing / Math.max(1, maxDurability)) * fullCost),
   );
 }
 
 /**
- * Probabilistic durability loss so rods don't break every exact 25 casts/catches.
- * Catching common ~42%, rare ~58%, escaping ~65%.
+ * Probabilistic durability loss so rods don't break every exact 25-40 casts/catches.
+ * Catching common ~42%, rare ~58%, escaping ~65%, scaled gently by durabilitySavePct.
  */
 export function rollRodDurabilityLoss(
   outcome: 'catch' | 'escape',
   rarity: FishRarity = 'common',
+  durabilitySavePct = 0,
 ): number {
-  const loseChance =
+  const baseChance =
     outcome === 'escape' ? 0.65 : rarity === 'rare' ? 0.58 : 0.42;
-  return Math.random() < loseChance ? 1 : 0;
+  const mul = Math.max(0.4, 1 - Math.max(0, durabilitySavePct) / 100);
+  return Math.random() < baseChance * mul ? 1 : 0;
 }
 
 /**

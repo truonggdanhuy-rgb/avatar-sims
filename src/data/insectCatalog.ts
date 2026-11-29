@@ -1,15 +1,199 @@
 import {
+  BugNetId,
   BugNetState,
+  IndividualToolItemState,
   InsectDexRecord,
   InsectHabitat,
   InsectRarity,
   InsectSpeciesDefinition,
   InsectSpeciesId,
+  ToolId,
+  ToolRank,
 } from '../types/game';
 
 export const WOODEN_NET_PRICE = 90;
 export const WOODEN_NET_MAX_DURABILITY = 25;
 export const WOODEN_NET_FULL_REPAIR_COST = 28;
+
+/** Vợt Tennis (Bậc A): kiểu dáng vợt thể thao đẹp mắt, giảm nhẹ hao mòn & +2 Xu mỗi con bắt được */
+export const TENNIS_NET_PRICE = 340;
+export const TENNIS_NET_MAX_DURABILITY = 30;
+export const TENNIS_NET_FULL_REPAIR_COST = 32;
+export const TENNIS_NET_DURABILITY_SAVE_PCT = 15;
+export const TENNIS_NET_BONUS_COINS = 2;
+
+export interface BugNetDefinition {
+  id: BugNetId;
+  toolId: ToolId;
+  rank: ToolRank;
+  name: string;
+  price: number;
+  maxDurability: number;
+  fullRepairCost: number;
+  durabilitySavePct: number;
+  catchBonusCoins: number;
+  subtitle: string;
+  description: string;
+}
+
+export const BUG_NET_IDS: BugNetId[] = ['wooden', 'tennis'];
+
+export const BUG_NET_CATALOG: Record<BugNetId, BugNetDefinition> = {
+  wooden: {
+    id: 'wooden',
+    toolId: 'wooden_net',
+    rank: 'B',
+    name: 'Vợt Gỗ',
+    price: WOODEN_NET_PRICE,
+    maxDurability: WOODEN_NET_MAX_DURABILITY,
+    fullRepairCost: WOODEN_NET_FULL_REPAIR_COST,
+    durabilitySavePct: 0,
+    catchBonusCoins: 0,
+    subtitle: 'Cán gỗ cổ điển & túi lưới trắng sâu lòng',
+    description:
+      'Chiếc vợt tiêu chuẩn dùng để rón rén bắt côn trùng trên các khóm hoa, gốc cây và tảng đá.',
+  },
+  tennis: {
+    id: 'tennis',
+    toolId: 'tennis_net',
+    rank: 'A',
+    name: 'Vợt Tennis',
+    price: TENNIS_NET_PRICE,
+    maxDurability: TENNIS_NET_MAX_DURABILITY,
+    fullRepairCost: TENNIS_NET_FULL_REPAIR_COST,
+    durabilitySavePct: TENNIS_NET_DURABILITY_SAVE_PCT,
+    catchBonusCoins: TENNIS_NET_BONUS_COINS,
+    subtitle: 'Vợt thể thao trắng xanh viền vàng, mặt lưới ngôi sao năng động',
+    description:
+      'Vợt Bậc A kiểu dáng thể thao thời trang: giảm 15% hao mòn độ bền và thưởng thêm +2 Xu mỗi lần bắt trúng côn trùng.',
+  },
+};
+
+export const BUG_NET_LIST: BugNetDefinition[] = BUG_NET_IDS.map((id) => BUG_NET_CATALOG[id]);
+
+export function isBugNetId(val: unknown): val is BugNetId {
+  return val === 'wooden' || val === 'tennis';
+}
+
+export function getActiveNetId(net?: BugNetState | null): BugNetId {
+  if (!net) return 'wooden';
+  if (isBugNetId(net.activeNetId)) return net.activeNetId;
+  return 'wooden';
+}
+
+export function getNetItemState(
+  net: BugNetState | null | undefined,
+  netId: BugNetId,
+): IndividualToolItemState {
+  const def = BUG_NET_CATALOG[netId];
+  const saved = net?.items?.[netId];
+  if (saved && typeof saved === 'object') {
+    const maxDur =
+      typeof saved.maxDurability === 'number' && saved.maxDurability > 0
+        ? saved.maxDurability
+        : def.maxDurability;
+    return {
+      owned: Boolean(saved.owned),
+      durability:
+        typeof saved.durability === 'number'
+          ? Math.max(0, Math.min(maxDur, Math.floor(saved.durability)))
+          : maxDur,
+      maxDurability: maxDur,
+    };
+  }
+  return {
+    owned: false,
+    durability: def.maxDurability,
+    maxDurability: def.maxDurability,
+  };
+}
+
+export function syncBugNetState(
+  net: BugNetState,
+  preferredActiveId?: BugNetId,
+): BugNetState {
+  const items: Record<BugNetId, IndividualToolItemState> = {
+    wooden: getNetItemState(net, 'wooden'),
+    tennis: getNetItemState(net, 'tennis'),
+  };
+  const ownedIds = BUG_NET_IDS.filter((id) => items[id].owned);
+  const candidate = preferredActiveId ?? getActiveNetId(net);
+  const activeId: BugNetId = items[candidate]?.owned
+    ? candidate
+    : (ownedIds[0] ?? 'wooden');
+  const activeItem = items[activeId];
+  const anyOwned = ownedIds.length > 0;
+
+  return {
+    owned: anyOwned,
+    equipped: anyOwned && Boolean(net.equipped),
+    activeNetId: activeId,
+    durability: activeItem.durability,
+    maxDurability: activeItem.maxDurability,
+    items,
+  };
+}
+
+export function normalizeBugNetState(raw: unknown): BugNetState {
+  if (!raw || typeof raw !== 'object') {
+    return createInitialBugNet();
+  }
+  const n = raw as Partial<BugNetState>;
+  if (n.items && typeof n.items === 'object') {
+    return syncBugNetState({
+      owned: Boolean(n.owned),
+      equipped: Boolean(n.equipped),
+      activeNetId: isBugNetId(n.activeNetId) ? n.activeNetId : 'wooden',
+      durability: typeof n.durability === 'number' ? n.durability : WOODEN_NET_MAX_DURABILITY,
+      maxDurability:
+        typeof n.maxDurability === 'number' ? n.maxDurability : WOODEN_NET_MAX_DURABILITY,
+      items: n.items,
+    });
+  }
+
+  const legacyOwned = Boolean(n.owned);
+  const legacyDur =
+    typeof n.durability === 'number'
+      ? Math.max(0, Math.min(WOODEN_NET_MAX_DURABILITY, Math.floor(n.durability)))
+      : WOODEN_NET_MAX_DURABILITY;
+
+  const items: Record<BugNetId, IndividualToolItemState> = {
+    wooden: {
+      owned: legacyOwned,
+      durability: legacyDur,
+      maxDurability: WOODEN_NET_MAX_DURABILITY,
+    },
+    tennis: {
+      owned: false,
+      durability: TENNIS_NET_MAX_DURABILITY,
+      maxDurability: TENNIS_NET_MAX_DURABILITY,
+    },
+  };
+
+  return syncBugNetState(
+    {
+      owned: legacyOwned,
+      equipped: Boolean(legacyOwned && n.equipped),
+      activeNetId: 'wooden',
+      durability: items.wooden.durability,
+      maxDurability: items.wooden.maxDurability,
+      items,
+    },
+    'wooden',
+  );
+}
+
+export function getNetDurabilitySavePct(net?: BugNetState | null): number {
+  return BUG_NET_CATALOG[getActiveNetId(net)].durabilitySavePct;
+}
+
+export function getNetCatchBonusCoins(net?: BugNetState | null): number {
+  return BUG_NET_CATALOG[getActiveNetId(net)].catchBonusCoins;
+}
+
+export function getNetToolId(net?: BugNetState | null): ToolId {
+  return BUG_NET_CATALOG[getActiveNetId(net)].toolId;
+}
 
 export const INSECT_HABITAT_LABELS: Record<InsectHabitat, string> = {
   flower: 'Cụm hoa',
@@ -23,17 +207,27 @@ export function createInitialBugNet(): BugNetState {
   return {
     owned: false,
     equipped: false,
+    activeNetId: 'wooden',
     durability: WOODEN_NET_MAX_DURABILITY,
     maxDurability: WOODEN_NET_MAX_DURABILITY,
+    items: {
+      wooden: {owned: false, durability: WOODEN_NET_MAX_DURABILITY, maxDurability: WOODEN_NET_MAX_DURABILITY},
+      tennis: {owned: false, durability: TENNIS_NET_MAX_DURABILITY, maxDurability: TENNIS_NET_MAX_DURABILITY},
+    },
   };
 }
 
-export function getNetRepairCost(durability: number, maxDurability: number): number {
+export function getNetRepairCost(
+  durability: number,
+  maxDurability: number,
+  netId: BugNetId = 'wooden',
+): number {
   const missing = Math.max(0, maxDurability - durability);
   if (missing <= 0) return 0;
+  const fullCost = BUG_NET_CATALOG[netId]?.fullRepairCost ?? WOODEN_NET_FULL_REPAIR_COST;
   return Math.max(
     6,
-    Math.ceil((missing / Math.max(1, maxDurability)) * WOODEN_NET_FULL_REPAIR_COST),
+    Math.ceil((missing / Math.max(1, maxDurability)) * fullCost),
   );
 }
 
@@ -42,14 +236,17 @@ export function getNetRepairCost(durability: number, maxDurability: number): num
  * - Bắt trúng thường: ~40%
  * - Bắt trúng hiếm: ~55%
  * - Vung hụt: ~55%
+ * Vợt Tennis giảm nhẹ 15% xác suất mất độ bền.
  */
 export function rollNetDurabilityLoss(
   outcome: 'catch' | 'miss',
   rarity: InsectRarity = 'common',
+  durabilitySavePct = 0,
 ): number {
-  const loseChance =
+  const baseChance =
     outcome === 'miss' ? 0.55 : rarity === 'rare' ? 0.55 : 0.4;
-  return Math.random() < loseChance ? 1 : 0;
+  const mul = Math.max(0.4, 1 - Math.max(0, durabilitySavePct) / 100);
+  return Math.random() < baseChance * mul ? 1 : 0;
 }
 
 export const INSECT_CATALOG: Record<InsectSpeciesId, InsectSpeciesDefinition> = {
