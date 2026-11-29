@@ -1400,9 +1400,11 @@ export const GarmentPreview: React.FC<GarmentPreviewProps> = ({
           return (
             <g>
               {earPeek}
-              <path d="M16 50 C18 24, 62 24, 64 50 C56 46, 24 46, 16 50 Z" fill={col} stroke={outline} strokeWidth="2.2" strokeLinejoin="round" />
-              <path d="M24 30 H56 M19 39 H61 M33 27 V47 M47 27 V47" stroke="#FFFFFF" strokeWidth="2.5" opacity="0.85" />
-              <path d="M21 49 L16 63 M59 49 L64 63" stroke={col} strokeWidth="4" strokeLinecap="round" />
+              <path d="M8 52 C14 58, 26 56, 40 57 C54 56, 66 58, 72 52 C70 47, 62 48, 56 49 L24 49 C18 48, 10 47, 8 52 Z" fill={col} stroke={outline} strokeWidth="2.2" strokeLinejoin="round" />
+              <path d="M22 50 L25 28 C32 24, 48 24, 55 28 L58 50 Z" fill={col} stroke={outline} strokeWidth="2.2" strokeLinejoin="round" />
+              <path d="M24 33 H56 M23 41 H57 M31 26 V50 M40 25 V50 M49 26 V50" stroke="#FFFFFF" strokeWidth="3" opacity="0.8" />
+              <path d="M22.5 46 H57.5" stroke={shade(col, -20)} strokeWidth="4" />
+              <path d="M52 46 L58 41 L58 51 Z M52 46 L46 41 L46 51 Z" fill={shade(col, -20)} stroke={outline} strokeWidth="1.2" strokeLinejoin="round" />
             </g>
           );
         }
