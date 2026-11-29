@@ -16,15 +16,16 @@ import {
   BbqFoodId,
   BoatId,
   BoatsState,
+  BugNetId,
   BugNetState,
   FishingRodState,
-  RodSkinId,
   MountId,
   OwnedMountsState,
   OwnedPetState,
   PetSupplies,
   PetSupplyId,
   RecipeId,
+  RodId,
 } from '../../types/game';
 import {MOUNT_CATALOG, MOUNT_RANK_META} from '../../data/mountCatalog';
 import {
@@ -39,14 +40,16 @@ import {
 } from '../../data/petCatalog';
 import {
   BOAT_LIST,
+  getActiveRodId,
+  getRodItemState,
   getRodRepairCost,
-  WOODEN_ROD_MAX_DURABILITY,
-  WOODEN_ROD_PRICE,
+  ROD_LIST,
 } from '../../data/fishingCatalog';
 import {
+  BUG_NET_LIST,
+  getActiveNetId,
+  getNetItemState,
   getNetRepairCost,
-  WOODEN_NET_MAX_DURABILITY,
-  WOODEN_NET_PRICE,
 } from '../../data/insectCatalog';
 import {KITCHEN_RECIPES} from '../../data/farmCatalog';
 import {PEPPA_RECIPES, PeppaRecipeId} from '../../data/peppaKitchenCatalog';
@@ -61,19 +64,22 @@ import {
   LotusUmbrellaMountIcon,
   MountCarIcon,
   PetCatFaceIcon,
+  PhoenixRodIcon,
   RodAndNetIcon,
   SkateboardMountIcon,
+  SquirrelRodIcon,
+  ToolRankBadge,
   TricycleMountIcon,
   WitchBroomMountIcon,
-  SquirrelRodIcon,
   WoodenRodIcon,
 } from '../FishingIcons';
-import {WoodenNetIcon} from '../InsectIcons';
+import {TennisNetIcon, WoodenNetIcon} from '../InsectIcons';
 import {BlingBlingBadge, PetSpeciesIcon, PetSupplyIcon} from '../PetIcons';
 
 export type BagSubTab = 'list' | 'tools' | 'pets' | 'boats' | 'mounts' | 'food';
 
 interface BackpackModalProps {
+  coins: number;
   fishingRod: FishingRodState;
   bugNet: BugNetState;
   boats: BoatsState;
@@ -86,9 +92,10 @@ interface BackpackModalProps {
   farmDishes: Partial<Record<RecipeId, number>>;
   peppaDishes: Partial<Record<PeppaRecipeId, number>>;
   initialSubTab?: BagSubTab;
-  onToggleEquipRod: () => void;
-  onSetRodSkin: (skin: RodSkinId) => void;
-  onToggleEquipNet: () => void;
+  onSelectRod: (rodId: RodId, toggleIfActive?: boolean) => void;
+  onRepairRod: (rodId: RodId) => boolean;
+  onSelectNet: (netId: BugNetId, toggleIfActive?: boolean) => void;
+  onRepairNet: (netId: BugNetId) => boolean;
   onSelectBoat: (boatId: BoatId) => void;
   onToggleEquipFood: (foodId: BbqFoodId) => void;
   onEatPeppaDish: (recipeId: PeppaRecipeId) => {ok: boolean; message: string};
@@ -101,6 +108,7 @@ interface BackpackModalProps {
 }
 
 export const BackpackModal: React.FC<BackpackModalProps> = ({
+  coins,
   fishingRod,
   bugNet,
   boats,
@@ -113,9 +121,10 @@ export const BackpackModal: React.FC<BackpackModalProps> = ({
   farmDishes,
   peppaDishes,
   initialSubTab = 'list',
-  onToggleEquipRod,
-  onSetRodSkin,
-  onToggleEquipNet,
+  onSelectRod,
+  onRepairRod,
+  onSelectNet,
+  onRepairNet,
   onSelectBoat,
   onToggleEquipFood,
   onEatPeppaDish,
@@ -127,6 +136,7 @@ export const BackpackModal: React.FC<BackpackModalProps> = ({
   onClose,
 }) => {
   const [bagSubTab, setBagSubTab] = useState<BagSubTab>(initialSubTab);
+  const [toolsFilter, setToolsFilter] = useState<'all' | 'rods' | 'nets'>('all');
   const [petsSubView, setPetsSubView] = useState<'pets' | 'supplies'>('pets');
   const [selectedPetInfoId, setSelectedPetInfoId] = useState<string | null>(null);
   const [petRenameDraft, setPetRenameDraft] = useState('');
@@ -322,200 +332,385 @@ export const BackpackModal: React.FC<BackpackModalProps> = ({
             </div>
           )}
 
-          {bagSubTab === 'tools' && (
-            <div className="space-y-2.5">
-              {/* Wooden Rod */}
-              <div className="rounded-2xl border-2 border-[#E3D1B2] bg-white p-3.5 space-y-2.5">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[#C7E4EE] bg-[#EAF6FA]">
-                    {fishingRod.skin === 'squirrel' ? (
-                      <SquirrelRodIcon className="h-10 w-10" />
-                    ) : (
-                      <WoodenRodIcon className="h-10 w-10" />
-                    )}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-sm font-black text-[#3B2A1A]">
-                        {fishingRod.skin === 'squirrel' ? 'Cần Câu Sóc Nhí' : 'Cần Câu Gỗ'}
-                      </span>
-                      {fishingRod.owned ? (
-                        <span
-                          className={`text-[11px] font-black ${
-                            fishingRod.durability <= 0 ? 'text-[#D64545]' : 'text-[#3C8863]'
-                          }`}
-                        >
-                          Độ bền {fishingRod.durability}/{fishingRod.maxDurability}
-                        </span>
-                      ) : (
-                        <span className="text-[11px] font-bold text-[#9C7D5A]">Chưa có</span>
-                      )}
-                    </div>
-                    <p className="text-[11px] font-semibold text-[#7A6048]">
-                      {fishingRod.owned
-                        ? `Bấm để trang bị. Độ bền tối đa ${WOODEN_ROD_MAX_DURABILITY} lần câu.`
-                        : `Mua tại Sạp Câu Cá của anh Koi gần Hồ Câu (${WOODEN_ROD_PRICE} Xu).`}
-                    </p>
-                  </div>
+          {bagSubTab === 'tools' && (() => {
+            const activeRodId = getActiveRodId(fishingRod);
+            const activeNetId = getActiveNetId(bugNet);
+            const ownedRodCount = ROD_LIST.filter(
+              (r) => getRodItemState(fishingRod, r.id).owned,
+            ).length;
+            const ownedNetCount = BUG_NET_LIST.filter(
+              (n) => getNetItemState(bugNet, n.id).owned,
+            ).length;
+
+            return (
+              <div className="space-y-3">
+                {/* Filter Tabs */}
+                <div className="grid grid-cols-3 gap-1.5 rounded-2xl border border-[#DFCCA8] bg-[#EFE3CA] p-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      soundFX.tap();
+                      setToolsFilter('all');
+                    }}
+                    className={`rounded-xl py-1.5 text-[11px] font-black transition ${
+                      toolsFilter === 'all'
+                        ? 'bg-white text-[#4A3525] shadow-xs'
+                        : 'text-[#6A5138] hover:bg-[#F7EFE0]'
+                    }`}
+                  >
+                    Tất Cả ({ownedRodCount + ownedNetCount})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      soundFX.tap();
+                      setToolsFilter('rods');
+                    }}
+                    className={`rounded-xl py-1.5 text-[11px] font-black transition ${
+                      toolsFilter === 'rods'
+                        ? 'bg-[#3C95AD] text-white shadow-xs'
+                        : 'text-[#6A5138] hover:bg-[#F7EFE0]'
+                    }`}
+                  >
+                    Cần Câu ({ownedRodCount}/{ROD_LIST.length})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      soundFX.tap();
+                      setToolsFilter('nets');
+                    }}
+                    className={`rounded-xl py-1.5 text-[11px] font-black transition ${
+                      toolsFilter === 'nets'
+                        ? 'bg-[#439A6C] text-white shadow-xs'
+                        : 'text-[#6A5138] hover:bg-[#F7EFE0]'
+                    }`}
+                  >
+                    Vợt Bắt Bọ ({ownedNetCount}/{BUG_NET_LIST.length})
+                  </button>
                 </div>
 
-                {fishingRod.owned && (
-                  <>
-                    <div className="h-2 w-full overflow-hidden rounded-full bg-[#EFE4D1]">
-                      <div
-                        className={`h-full rounded-full transition-all ${
-                          fishingRod.durability <= 0
-                            ? 'bg-[#E15252]'
-                            : fishingRod.durability <= 7
-                              ? 'bg-[#E89B35]'
-                              : 'bg-[#48A878]'
-                        }`}
-                        style={{
-                          width: `${Math.round(
-                            (fishingRod.durability / Math.max(1, fishingRod.maxDurability)) * 100,
-                          )}%`,
-                        }}
-                      />
+                {/* Independent Fishing Rods */}
+                {(toolsFilter === 'all' || toolsFilter === 'rods') && (
+                  <div className="space-y-2">
+                    <div className="px-1 text-[11px] font-black uppercase tracking-wide text-[#7A6048]">
+                      Cần Câu Độc Lập
                     </div>
+                    {ROD_LIST.map((spec) => {
+                      const item = getRodItemState(fishingRod, spec.id);
+                      const isSelected = fishingRod.owned && activeRodId === spec.id;
+                      const isEquipped = isSelected && fishingRod.equipped;
+                      const repairCost = getRodRepairCost(
+                        item.durability,
+                        item.maxDurability,
+                        spec.id,
+                      );
+                      const durPct = Math.round(
+                        (item.durability / Math.max(1, item.maxDurability)) * 100,
+                      );
+                      const isPhoenix = spec.id === 'phoenix';
+                      const isSquirrel = spec.id === 'squirrel';
 
-                    {fishingRod.durability <= 0 && (
-                      <div className="rounded-xl border border-[#F3C1C1] bg-[#FDECEC] px-2.5 py-2 text-[11px] font-bold text-[#B63535]">
-                        Cần câu đang hỏng! Hãy thả cần bên bờ hồ để sửa nhanh với giá{' '}
-                        <span className="font-black">
-                          {getRodRepairCost(fishingRod.durability, fishingRod.maxDurability)} Xu
-                        </span>
-                        .
-                      </div>
-                    )}
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        soundFX.tap();
-                        onToggleEquipRod();
-                      }}
-                      className={`w-full rounded-xl py-2.5 text-xs font-black transition active:scale-98 ${
-                        fishingRod.equipped
-                          ? 'bg-[#D67C3A] text-white hover:bg-[#BE692B]'
-                          : 'bg-[#3C95AD] text-white hover:bg-[#2F7D93]'
-                      }`}
-                    >
-                      {fishingRod.equipped
-                        ? 'Cất Cần Câu (Tháo trang bị)'
-                        : 'Trang Bị Cần Câu'}
-                    </button>
-
-                    {fishingRod.ownedSkins?.includes('squirrel') && (
-                      <div className="space-y-1.5">
-                        <div className="text-[11px] font-black text-[#6F583E]">
-                          Skin cần câu (Sóc Nhí: +12% tỉ lệ cá hiếm)
-                        </div>
-                        <div className="grid grid-cols-2 gap-2">
-                          {(['wooden', 'squirrel'] as RodSkinId[]).map((id) => (
-                            <button
-                              key={id}
-                              type="button"
-                              onClick={() => {
-                                soundFX.tap();
-                                onSetRodSkin(id);
-                              }}
-                              className={`rounded-xl py-2 text-xs font-black transition active:scale-98 ${
-                                (fishingRod.skin ?? 'wooden') === id
-                                  ? 'bg-[#B5693A] text-white'
-                                  : 'bg-[#EFE4CF] text-[#4E3922] hover:bg-[#E3D3B4]'
+                      return (
+                        <div
+                          key={spec.id}
+                          className={`rounded-2xl border-2 p-3 space-y-2 transition ${
+                            !item.owned
+                              ? 'border-[#E6D9C3] bg-[#F7F0E3] opacity-80'
+                              : isPhoenix
+                                ? 'border-[#E78B48] bg-gradient-to-br from-[#FFF9F2] to-[#FFF2E4]'
+                                : isEquipped
+                                  ? 'border-[#3C95AD] bg-white shadow-xs'
+                                  : 'border-[#E3D1B2] bg-white'
+                          }`}
+                        >
+                          <div className="flex items-center gap-3">
+                            <div
+                              className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border ${
+                                isPhoenix
+                                  ? 'border-[#F4A261] bg-[#FFEADF]'
+                                  : isSquirrel
+                                    ? 'border-[#EBCDA6] bg-[#FBEEDC]'
+                                    : 'border-[#C7E4EE] bg-[#EAF6FA]'
                               }`}
                             >
-                              {id === 'wooden' ? 'Cần Gỗ' : 'Sóc Nhí'}
-                            </button>
-                          ))}
+                              {isPhoenix ? (
+                                <PhoenixRodIcon className="h-10 w-10" />
+                              ) : isSquirrel ? (
+                                <SquirrelRodIcon className="h-10 w-10" />
+                              ) : (
+                                <WoodenRodIcon className="h-10 w-10" />
+                              )}
+                            </div>
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center justify-between gap-1.5">
+                                <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
+                                  <span className="text-sm font-black text-[#3B2A1A] truncate">
+                                    {spec.name}
+                                  </span>
+                                  <ToolRankBadge rank={spec.rank} />
+                                </div>
+                                {item.owned ? (
+                                  <span
+                                    className={`text-[11px] font-black shrink-0 ${
+                                      item.durability <= 0 ? 'text-[#D64545]' : 'text-[#3C8863]'
+                                    }`}
+                                  >
+                                    {item.durability}/{item.maxDurability}
+                                  </span>
+                                ) : (
+                                  <span className="text-[11px] font-bold text-[#9C7D5A] shrink-0">
+                                    Chưa có
+                                  </span>
+                                )}
+                              </div>
+
+                              <div className="mt-1 flex flex-wrap gap-1.5 text-[10px] font-extrabold">
+                                <span className="rounded-full bg-[#F3EAD8] px-2 py-0.5 text-[#6D5337]">
+                                  Bền {spec.maxDurability}
+                                </span>
+                                {spec.rareBonusPct > 0 && (
+                                  <span className="rounded-full bg-[#FDECE4] px-2 py-0.5 text-[#B84A14]">
+                                    +{spec.rareBonusPct}% cá hiếm
+                                  </span>
+                                )}
+                                {spec.durabilitySavePct > 0 && (
+                                  <span className="rounded-full bg-[#E6F5EC] px-2 py-0.5 text-[#2B7A50]">
+                                    -{spec.durabilitySavePct}% hỏng
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+
+                          {item.owned ? (
+                            <>
+                              <div className="h-2 w-full overflow-hidden rounded-full bg-[#EFE4D1]">
+                                <div
+                                  className={`h-full rounded-full transition-all ${
+                                    item.durability <= 0
+                                      ? 'bg-[#E15252]'
+                                      : durPct <= 30
+                                        ? 'bg-[#E89B35]'
+                                        : 'bg-[#48A878]'
+                                  }`}
+                                  style={{width: `${durPct}%`}}
+                                />
+                              </div>
+
+                              {item.durability <= 0 && (
+                                <div className="rounded-xl border border-[#F3C1C1] bg-[#FDECEC] px-2.5 py-1.5 text-[11px] font-bold text-[#B63535]">
+                                  {spec.name} đã hỏng! Sửa nhanh với giá{' '}
+                                  <span className="font-black">{repairCost} Xu</span>.
+                                </div>
+                              )}
+
+                              <div className="flex gap-2">
+                                {item.durability < item.maxDurability && (
+                                  <button
+                                    type="button"
+                                    disabled={coins < repairCost}
+                                    onClick={() => {
+                                      soundFX.tap();
+                                      onRepairRod(spec.id);
+                                    }}
+                                    className="rounded-xl bg-[#F4A63B] hover:bg-[#DF8E22] disabled:opacity-45 px-3 py-2 text-xs font-black text-white transition active:scale-98 shrink-0"
+                                  >
+                                    Sửa ({repairCost} Xu)
+                                  </button>
+                                )}
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    soundFX.tap();
+                                    onSelectRod(spec.id, true);
+                                  }}
+                                  className={`flex-1 rounded-xl py-2 text-xs font-black transition active:scale-98 ${
+                                    isEquipped
+                                      ? 'bg-[#D67C3A] text-white hover:bg-[#BE692B]'
+                                      : isPhoenix
+                                        ? 'bg-gradient-to-r from-[#C92A2A] to-[#E67E22] text-white'
+                                        : 'bg-[#3C95AD] text-white hover:bg-[#2F7D93]'
+                                  }`}
+                                >
+                                  {isEquipped
+                                    ? `Cất ${spec.name}`
+                                    : `Trang Bị ${spec.name}`}
+                                </button>
+                              </div>
+                            </>
+                          ) : (
+                            <p className="text-[11px] font-semibold text-[#8A7154]">
+                              Mua tại Sạp Câu &amp; Vợt của anh Koi gần Hồ Câu ({spec.price.toLocaleString('vi-VN')} Xu).
+                            </p>
+                          )}
                         </div>
-                      </div>
-                    )}
-
-                    <div className="text-center text-[10px] font-semibold text-[#8A7257]">
-                      Lưu ý: Khi cầm cần câu/vợt, món đồ cầm tay thời trang sẽ tự cất vào Tủ Đồ.
-                    </div>
-                  </>
-                )}
-              </div>
-
-              {/* Wooden Bug Net */}
-              <div className="rounded-2xl border-2 border-[#E3D1B2] bg-white p-3.5 space-y-2.5">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[#C3E5CC] bg-[#EBF7EE]">
-                    <WoodenNetIcon className="h-10 w-10" />
+                      );
+                    })}
                   </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-sm font-black text-[#3B2A1A]">Vợt Gỗ</span>
-                      {bugNet.owned ? (
-                        <span
-                          className={`text-[11px] font-black ${
-                            bugNet.durability <= 0 ? 'text-[#D64545]' : 'text-[#3C8863]'
+                )}
+
+                {/* Independent Bug Nets */}
+                {(toolsFilter === 'all' || toolsFilter === 'nets') && (
+                  <div className="space-y-2">
+                    <div className="px-1 text-[11px] font-black uppercase tracking-wide text-[#7A6048]">
+                      Vợt Bắt Bọ Độc Lập
+                    </div>
+                    {BUG_NET_LIST.map((spec) => {
+                      const item = getNetItemState(bugNet, spec.id);
+                      const isSelected = bugNet.owned && activeNetId === spec.id;
+                      const isEquipped = isSelected && bugNet.equipped;
+                      const repairCost = getNetRepairCost(
+                        item.durability,
+                        item.maxDurability,
+                        spec.id,
+                      );
+                      const durPct = Math.round(
+                        (item.durability / Math.max(1, item.maxDurability)) * 100,
+                      );
+                      const isTennis = spec.id === 'tennis';
+
+                      return (
+                        <div
+                          key={spec.id}
+                          className={`rounded-2xl border-2 p-3 space-y-2 transition ${
+                            !item.owned
+                              ? 'border-[#E6D9C3] bg-[#F7F0E3] opacity-80'
+                              : isTennis
+                                ? 'border-[#8FC6F0] bg-gradient-to-br from-[#F7FBFF] to-[#EEF8FF]'
+                                : isEquipped
+                                  ? 'border-[#439A6C] bg-white shadow-xs'
+                                  : 'border-[#E3D1B2] bg-white'
                           }`}
                         >
-                          Độ bền {bugNet.durability}/{bugNet.maxDurability}
-                        </span>
-                      ) : (
-                        <span className="text-[11px] font-bold text-[#9C7D5A]">Chưa có</span>
-                      )}
-                    </div>
-                    <p className="text-[11px] font-semibold text-[#7A6048]">
-                      {bugNet.owned
-                        ? `Bắt buộc bật Joystick để rón rén & vung vợt. Độ bền ${WOODEN_NET_MAX_DURABILITY}.`
-                        : `Mua tại Sạp Câu & Vợt của anh Koi gần Hồ Câu (${WOODEN_NET_PRICE} Xu).`}
-                    </p>
+                          <div className="flex items-center gap-3">
+                            <div
+                              className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border ${
+                                isTennis
+                                  ? 'border-[#B4DDFB] bg-[#E8F5FF]'
+                                  : 'border-[#C3E5CC] bg-[#EBF7EE]'
+                              }`}
+                            >
+                              {isTennis ? (
+                                <TennisNetIcon className="h-10 w-10" />
+                              ) : (
+                                <WoodenNetIcon className="h-10 w-10" />
+                              )}
+                            </div>
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center justify-between gap-1.5">
+                                <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
+                                  <span className="text-sm font-black text-[#3B2A1A] truncate">
+                                    {spec.name}
+                                  </span>
+                                  <ToolRankBadge rank={spec.rank} />
+                                </div>
+                                {item.owned ? (
+                                  <span
+                                    className={`text-[11px] font-black shrink-0 ${
+                                      item.durability <= 0 ? 'text-[#D64545]' : 'text-[#3C8863]'
+                                    }`}
+                                  >
+                                    {item.durability}/{item.maxDurability}
+                                  </span>
+                                ) : (
+                                  <span className="text-[11px] font-bold text-[#9C7D5A] shrink-0">
+                                    Chưa có
+                                  </span>
+                                )}
+                              </div>
+
+                              <div className="mt-1 flex flex-wrap gap-1.5 text-[10px] font-extrabold">
+                                <span className="rounded-full bg-[#EDF3EA] px-2 py-0.5 text-[#5D6B54]">
+                                  Bền {spec.maxDurability}
+                                </span>
+                                {spec.durabilitySavePct > 0 && (
+                                  <span className="rounded-full bg-[#E6F5EC] px-2 py-0.5 text-[#2B7A50]">
+                                    -{spec.durabilitySavePct}% hỏng
+                                  </span>
+                                )}
+                                {spec.catchBonusCoins > 0 && (
+                                  <span className="rounded-full bg-[#FFF2D2] px-2 py-0.5 text-[#B56E14]">
+                                    +{spec.catchBonusCoins} Xu/con
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+
+                          {item.owned ? (
+                            <>
+                              <div className="h-2 w-full overflow-hidden rounded-full bg-[#EFE4D1]">
+                                <div
+                                  className={`h-full rounded-full transition-all ${
+                                    item.durability <= 0
+                                      ? 'bg-[#E15252]'
+                                      : durPct <= 30
+                                        ? 'bg-[#E89B35]'
+                                        : 'bg-[#48A878]'
+                                  }`}
+                                  style={{width: `${durPct}%`}}
+                                />
+                              </div>
+
+                              {item.durability <= 0 && (
+                                <div className="rounded-xl border border-[#F3C1C1] bg-[#FDECEC] px-2.5 py-1.5 text-[11px] font-bold text-[#B63535]">
+                                  {spec.name} đã hỏng! Sửa nhanh với giá{' '}
+                                  <span className="font-black">{repairCost} Xu</span>.
+                                </div>
+                              )}
+
+                              <div className="flex gap-2">
+                                {item.durability < item.maxDurability && (
+                                  <button
+                                    type="button"
+                                    disabled={coins < repairCost}
+                                    onClick={() => {
+                                      soundFX.tap();
+                                      onRepairNet(spec.id);
+                                    }}
+                                    className="rounded-xl bg-[#F4A63B] hover:bg-[#DF8E22] disabled:opacity-45 px-3 py-2 text-xs font-black text-white transition active:scale-98 shrink-0"
+                                  >
+                                    Sửa ({repairCost} Xu)
+                                  </button>
+                                )}
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    soundFX.tap();
+                                    onSelectNet(spec.id, true);
+                                  }}
+                                  className={`flex-1 rounded-xl py-2 text-xs font-black transition active:scale-98 ${
+                                    isEquipped
+                                      ? 'bg-[#D67C3A] text-white hover:bg-[#BE692B]'
+                                      : isTennis
+                                        ? 'bg-[#2C7DC9] text-white hover:bg-[#2367A8]'
+                                        : 'bg-[#439A6C] text-white hover:bg-[#358059]'
+                                  }`}
+                                >
+                                  {isEquipped
+                                    ? `Cất ${spec.name}`
+                                    : `Trang Bị ${spec.name}`}
+                                </button>
+                              </div>
+                            </>
+                          ) : (
+                            <p className="text-[11px] font-semibold text-[#8A7154]">
+                              Mua tại Sạp Câu &amp; Vợt của anh Koi gần Hồ Câu ({spec.price.toLocaleString('vi-VN')} Xu).
+                            </p>
+                          )}
+                        </div>
+                      );
+                    })}
                   </div>
-                </div>
-
-                {bugNet.owned && (
-                  <>
-                    <div className="h-2 w-full overflow-hidden rounded-full bg-[#EFE4D1]">
-                      <div
-                        className={`h-full rounded-full transition-all ${
-                          bugNet.durability <= 0
-                            ? 'bg-[#E15252]'
-                            : bugNet.durability <= 7
-                              ? 'bg-[#E89B35]'
-                              : 'bg-[#48A878]'
-                        }`}
-                        style={{
-                          width: `${Math.round(
-                            (bugNet.durability / Math.max(1, bugNet.maxDurability)) * 100,
-                          )}%`,
-                        }}
-                      />
-                    </div>
-
-                    {bugNet.durability <= 0 && (
-                      <div className="rounded-xl border border-[#F3C1C1] bg-[#FDECEC] px-2.5 py-2 text-[11px] font-bold text-[#B63535]">
-                        Vợt gỗ đang hỏng! Bấm nút Bắt trong Thị Trấn để sửa với giá{' '}
-                        <span className="font-black">
-                          {getNetRepairCost(bugNet.durability, bugNet.maxDurability)} Xu
-                        </span>
-                        .
-                      </div>
-                    )}
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        soundFX.tap();
-                        onToggleEquipNet();
-                      }}
-                      className={`w-full rounded-xl py-2.5 text-xs font-black transition active:scale-98 ${
-                        bugNet.equipped
-                          ? 'bg-[#D67C3A] text-white hover:bg-[#BE692B]'
-                          : 'bg-[#439A6C] text-white hover:bg-[#358059]'
-                      }`}
-                    >
-                      {bugNet.equipped ? 'Cất Vợt Gỗ (Tháo trang bị)' : 'Trang Bị Vợt Gỗ'}
-                    </button>
-                  </>
                 )}
+
+                <div className="text-center text-[10px] font-semibold text-[#8A7257]">
+                  Lưu ý: Khi cầm cần câu/vợt, món đồ cầm tay thời trang sẽ tự cất vào Tủ Đồ.
+                </div>
               </div>
-            </div>
-          )}
+            );
+          })()}
 
           {bagSubTab === 'pets' && (() => {
             const infoPet = selectedPetInfoId
