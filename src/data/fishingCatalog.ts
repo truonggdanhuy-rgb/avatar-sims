@@ -14,6 +14,15 @@ import {
 export const WOODEN_ROD_PRICE = 90;
 export const WOODEN_ROD_MAX_DURABILITY = 25;
 export const WOODEN_ROD_FULL_REPAIR_COST = 28;
+
+/** Cần câu skin "Sóc Nhí": giá cao hơn Cần Gỗ vì tăng nhẹ tỉ lệ ra cá hiếm. */
+export const SQUIRREL_ROD_PRICE = 350;
+/** +N% trọng số rơi của MỌI loài cá hiếm (tăng tương đối, không đổi tỉ lệ cá thường). */
+export const SQUIRREL_ROD_RARE_BONUS_PCT = 12;
+
+export function getRodRareBonusPct(rod?: {skin?: string} | null): number {
+  return rod?.skin === 'squirrel' ? SQUIRREL_ROD_RARE_BONUS_PCT : 0;
+}
 export const WOODEN_BOAT_PRICE = 360;
 export const DUCK_BOAT_PRICE = 560;
 export const SWAN_PRINCESS_BOAT_PRICE = 780;
@@ -135,7 +144,7 @@ export const FISH_RARITY_CONFIG: Record<FishRarity, FishRarityBehavior> = {
 };
 
 export const ROD_BOBBER_SPECS: Record<
-  'wooden_rod',
+  'wooden_rod' | 'squirrel_rod',
   {shape: 'round'; primaryColor: string; bandColor: string; metalColor: string}
 > = {
   wooden_rod: {
@@ -143,6 +152,12 @@ export const ROD_BOBBER_SPECS: Record<
     primaryColor: '#8B5228',
     bandColor: '#D6A168',
     metalColor: '#E0B450',
+  },
+  squirrel_rod: {
+    shape: 'round',
+    primaryColor: '#A8693A',
+    bandColor: '#F6E4C6',
+    metalColor: '#7A4A25',
   },
 };
 
@@ -152,6 +167,8 @@ export function createInitialFishingRod(): FishingRodState {
     equipped: false,
     durability: WOODEN_ROD_MAX_DURABILITY,
     maxDurability: WOODEN_ROD_MAX_DURABILITY,
+    skin: 'wooden',
+    ownedSkins: ['wooden'],
   };
 }
 
@@ -540,16 +557,21 @@ export function computeFishSellPrice(speciesId: FishSpeciesId, weightKg: number)
   return Math.max(5, Math.round(spec.basePrice + weightKg * spec.pricePerKg));
 }
 
-function rollFromFishList(list: FishSpeciesDefinition[]): {
+function rollFromFishList(
+  list: FishSpeciesDefinition[],
+  rareBonusPct = 0,
+): {
   species: FishSpeciesDefinition;
   weightKg: number;
   sellPrice: number;
 } {
-  const totalWeight = list.reduce((sum, f) => sum + f.dropWeight, 0);
+  const rareMul = 1 + Math.max(0, rareBonusPct) / 100;
+  const weightOf = (f: FishSpeciesDefinition) => (f.rarity === 'rare' ? f.dropWeight * rareMul : f.dropWeight);
+  const totalWeight = list.reduce((sum, f) => sum + weightOf(f), 0);
   let r = Math.random() * totalWeight;
   let chosen = list[0];
   for (const fish of list) {
-    r -= fish.dropWeight;
+    r -= weightOf(fish);
     if (r <= 0) {
       chosen = fish;
       break;
@@ -565,20 +587,20 @@ function rollFromFishList(list: FishSpeciesDefinition[]): {
   return {species: chosen, weightKg, sellPrice};
 }
 
-export function rollRandomRiverFish(): {
+export function rollRandomRiverFish(rareBonusPct = 0): {
   species: FishSpeciesDefinition;
   weightKg: number;
   sellPrice: number;
 } {
-  return rollFromFishList(RIVER_FISH_LIST);
+  return rollFromFishList(RIVER_FISH_LIST, rareBonusPct);
 }
 
-export function rollRandomSeaFish(): {
+export function rollRandomSeaFish(rareBonusPct = 0): {
   species: FishSpeciesDefinition;
   weightKg: number;
   sellPrice: number;
 } {
-  return rollFromFishList(SEA_FISH_LIST);
+  return rollFromFishList(SEA_FISH_LIST, rareBonusPct);
 }
 
 export function createInitialFishDex(): Partial<Record<FishSpeciesId, FishDexRecord>> {

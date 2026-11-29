@@ -89,11 +89,13 @@ import {
   createInitialBoatsState,
   createInitialFishDex,
   createInitialFishingRod,
+  getRodRareBonusPct,
   getRodRepairCost,
   rollRandomRiverFish,
   rollRandomSeaFish,
   rollRodDurabilityLoss,
   WOODEN_ROD_MAX_DURABILITY,
+  SQUIRREL_ROD_PRICE,
   WOODEN_ROD_PRICE,
 } from './data/fishingCatalog';
 import {
@@ -202,6 +204,7 @@ import {
   FarmSupplies,
   FishDexRecord,
   FishingRodState,
+  RodSkinId,
   FishSpeciesId,
   FishWaterType,
   FurnitureCatalogItem,
@@ -1312,6 +1315,13 @@ function GameWorld({
                 ? Math.max(0, Math.min(maxDur, Math.floor(r.durability)))
                 : maxDur,
             maxDurability: maxDur,
+            ...(() => {
+              const hasSquirrel = Array.isArray(r.ownedSkins) && r.ownedSkins.includes('squirrel');
+              return {
+                skin: (hasSquirrel && r.skin === 'squirrel' ? 'squirrel' : 'wooden') as RodSkinId,
+                ownedSkins: (hasSquirrel ? ['wooden', 'squirrel'] : ['wooden']) as RodSkinId[],
+              };
+            })(),
           };
         }
       }
@@ -3246,12 +3256,37 @@ function GameWorld({
       coins: prev.coins - WOODEN_ROD_PRICE,
       mood: Math.min(100, prev.mood + 5),
     }));
-    setFishingRod({
+    setFishingRod((prev) => ({
+      ...prev,
       owned: true,
       equipped: false,
       durability: WOODEN_ROD_MAX_DURABILITY,
       maxDurability: WOODEN_ROD_MAX_DURABILITY,
-    });
+    }));
+  };
+
+  const handleBuySquirrelRod = () => {
+    if (fishingRod.ownedSkins?.includes('squirrel') || stats.coins < SQUIRREL_ROD_PRICE) return;
+    soundFX.sparkle();
+    setStats((prev) => ({
+      ...prev,
+      coins: prev.coins - SQUIRREL_ROD_PRICE,
+      mood: Math.min(100, prev.mood + 8),
+    }));
+    setFishingRod((prev) => ({
+      ...prev,
+      owned: true,
+      equipped: prev.owned ? prev.equipped : false,
+      durability: prev.owned ? prev.durability : prev.maxDurability,
+      skin: 'squirrel',
+      ownedSkins: ['wooden', 'squirrel'],
+    }));
+  };
+
+  const handleSetRodSkin = (skin: RodSkinId) => {
+    setFishingRod((prev) =>
+      skin === 'squirrel' && !prev.ownedSkins?.includes('squirrel') ? prev : {...prev, skin},
+    );
   };
 
   const handleBuyBoat = (boatId: BoatId) => {
@@ -3421,8 +3456,8 @@ function GameWorld({
           sellPrice: preRolled.sellPrice,
         }
       : isSea
-        ? rollRandomSeaFish()
-        : rollRandomRiverFish();
+        ? rollRandomSeaFish(getRodRareBonusPct(rod))
+        : rollRandomRiverFish(getRodRareBonusPct(rod));
     const spec = caught.species;
 
     const durLost = rollRodDurabilityLoss('catch', spec.rarity);
@@ -5304,6 +5339,8 @@ function GameWorld({
           fishBasket={fishBasket}
           insectBasket={insectBasket}
           onBuyRod={handleBuyFishingRod}
+          onBuySquirrelRod={handleBuySquirrelRod}
+          onSetRodSkin={handleSetRodSkin}
           onBuyNet={handleBuyBugNet}
           onToggleFishLock={handleToggleFishLock}
           onSellFish={handleSellFish}
@@ -5552,6 +5589,7 @@ function GameWorld({
           peppaDishes={peppaDishes}
           initialSubTab={bagInitialSubTab}
           onToggleEquipRod={handleToggleEquipRod}
+          onSetRodSkin={handleSetRodSkin}
           onToggleEquipNet={handleToggleEquipNet}
           onSelectBoat={handleSelectBoat}
           onToggleEquipFood={handleToggleEquipFood}

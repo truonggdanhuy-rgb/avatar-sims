@@ -18,6 +18,7 @@ import {
   BoatsState,
   BugNetState,
   FishingRodState,
+  RodSkinId,
   MountId,
   OwnedMountsState,
   OwnedPetState,
@@ -64,6 +65,7 @@ import {
   SkateboardMountIcon,
   TricycleMountIcon,
   WitchBroomMountIcon,
+  SquirrelRodIcon,
   WoodenRodIcon,
 } from '../FishingIcons';
 import {WoodenNetIcon} from '../InsectIcons';
@@ -85,6 +87,7 @@ interface BackpackModalProps {
   peppaDishes: Partial<Record<PeppaRecipeId, number>>;
   initialSubTab?: BagSubTab;
   onToggleEquipRod: () => void;
+  onSetRodSkin: (skin: RodSkinId) => void;
   onToggleEquipNet: () => void;
   onSelectBoat: (boatId: BoatId) => void;
   onToggleEquipFood: (foodId: BbqFoodId) => void;
@@ -111,6 +114,7 @@ export const BackpackModal: React.FC<BackpackModalProps> = ({
   peppaDishes,
   initialSubTab = 'list',
   onToggleEquipRod,
+  onSetRodSkin,
   onToggleEquipNet,
   onSelectBoat,
   onToggleEquipFood,
@@ -324,11 +328,17 @@ export const BackpackModal: React.FC<BackpackModalProps> = ({
               <div className="rounded-2xl border-2 border-[#E3D1B2] bg-white p-3.5 space-y-2.5">
                 <div className="flex items-center gap-3">
                   <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[#C7E4EE] bg-[#EAF6FA]">
-                    <WoodenRodIcon className="h-10 w-10" />
+                    {fishingRod.skin === 'squirrel' ? (
+                      <SquirrelRodIcon className="h-10 w-10" />
+                    ) : (
+                      <WoodenRodIcon className="h-10 w-10" />
+                    )}
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-sm font-black text-[#3B2A1A]">Cần Câu Gỗ</span>
+                      <span className="text-sm font-black text-[#3B2A1A]">
+                        {fishingRod.skin === 'squirrel' ? 'Cần Câu Sóc Nhí' : 'Cần Câu Gỗ'}
+                      </span>
                       {fishingRod.owned ? (
                         <span
                           className={`text-[11px] font-black ${
@@ -394,6 +404,33 @@ export const BackpackModal: React.FC<BackpackModalProps> = ({
                         ? 'Cất Cần Câu (Tháo trang bị)'
                         : 'Trang Bị Cần Câu'}
                     </button>
+
+                    {fishingRod.ownedSkins?.includes('squirrel') && (
+                      <div className="space-y-1.5">
+                        <div className="text-[11px] font-black text-[#6F583E]">
+                          Skin cần câu (Sóc Nhí: +12% tỉ lệ cá hiếm)
+                        </div>
+                        <div className="grid grid-cols-2 gap-2">
+                          {(['wooden', 'squirrel'] as RodSkinId[]).map((id) => (
+                            <button
+                              key={id}
+                              type="button"
+                              onClick={() => {
+                                soundFX.tap();
+                                onSetRodSkin(id);
+                              }}
+                              className={`rounded-xl py-2 text-xs font-black transition active:scale-98 ${
+                                (fishingRod.skin ?? 'wooden') === id
+                                  ? 'bg-[#B5693A] text-white'
+                                  : 'bg-[#EFE4CF] text-[#4E3922] hover:bg-[#E3D3B4]'
+                              }`}
+                            >
+                              {id === 'wooden' ? 'Cần Gỗ' : 'Sóc Nhí'}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
 
                     <div className="text-center text-[10px] font-semibold text-[#8A7257]">
                       Lưu ý: Khi cầm cần câu/vợt, món đồ cầm tay thời trang sẽ tự cất vào Tủ Đồ.

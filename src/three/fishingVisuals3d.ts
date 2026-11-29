@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import {ROD_BOBBER_SPECS} from '../data/fishingCatalog';
-import {ToolId} from '../types/game';
+import {RodSkinId, ToolId} from '../types/game';
+import {buildSquirrelBobber} from './rodSkins3d';
 import {glossyClayMat} from './materials';
 
 export interface FishingVisualFrame {
@@ -37,6 +38,14 @@ export interface FishingSpotVisuals {
   setLegacyState: (state: 'idle' | 'waiting' | 'bite') => void;
   updateLegacy: (elapsed: number) => void;
   dispose: () => void;
+}
+
+/** Skin cần câu đang dùng: đổi skin thì mọi phao đang có trong thế giới đổi theo ngay. */
+const rodSkinListeners = new Set<(skin: RodSkinId) => void>();
+let activeRodSkin: RodSkinId = 'wooden';
+export function setActiveRodSkin(skin: RodSkinId): void {
+  activeRodSkin = skin;
+  rodSkinListeners.forEach((fn) => fn(skin));
 }
 
 export function createFishingSpotVisuals(options: {
@@ -79,6 +88,23 @@ export function createFishingSpotVisuals(options: {
   bobberBand.renderOrder = 7;
   bobberPin.renderOrder = 7;
   bobberGroup.add(bobberSphere, bobberBand, bobberPin);
+
+  // Phao chú sóc (skin Sóc Nhí)
+  const squirrelBobber = buildSquirrelBobber();
+  squirrelBobber.traverse((o) => {
+    o.renderOrder = 7;
+  });
+  squirrelBobber.visible = false;
+  bobberGroup.add(squirrelBobber);
+  const applyRodSkin = (skin: RodSkinId) => {
+    const sq = skin === 'squirrel';
+    squirrelBobber.visible = sq;
+    bobberSphere.visible = !sq;
+    bobberBand.visible = !sq;
+    bobberPin.visible = !sq;
+  };
+  rodSkinListeners.add(applyRodSkin);
+  applyRodSkin(activeRodSkin);
   group.add(bobberGroup);
 
   // 2. Primary Expanding Water Ripple Ring
@@ -284,6 +310,7 @@ export function createFishingSpotVisuals(options: {
   };
 
   const dispose = () => {
+    rodSkinListeners.delete(applyRodSkin);
     group.traverse((obj) => {
       if ((obj as THREE.Mesh).isMesh) {
         const m = obj as THREE.Mesh;

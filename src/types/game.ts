@@ -806,9 +806,14 @@ export interface PlacedFurniture {
   displayItems?: FurnitureDisplayItem[];
 }
 
-export type ToolId = 'wooden_rod' | 'wooden_net';
+export type ToolId = 'wooden_rod' | 'squirrel_rod' | 'wooden_net';
+
+/** Skin cần câu: 'wooden' = Cần Gỗ mặc định, 'squirrel' = Sóc Nhí */
+export type RodSkinId = 'wooden' | 'squirrel';
 
 export interface FishingRodState {
+  skin?: RodSkinId;
+  ownedSkins?: RodSkinId[];
   owned: boolean;
   equipped: boolean;
   durability: number;

@@ -118,6 +118,26 @@ export function FishBasketIcon({className = 'w-11 h-11'}: {className?: string}) 
 /**
  * Wooden Fishing Rod standalone icon (Cần Câu Gỗ)
  */
+export function SquirrelRodIcon({className = 'w-10 h-10'}: {className?: string}) {
+  return (
+    <svg viewBox="0 0 64 64" fill="none" className={className}>
+      <path d="M12 52 L50 12" stroke="#9A5F34" strokeWidth="4.6" strokeLinecap="round" />
+      <path d="M12 52 L21 42.5" stroke="#F3E3C8" strokeWidth="6.8" strokeLinecap="round" />
+      <circle cx="24" cy="40" r="4.8" fill="#E9B65C" stroke="#8C6226" strokeWidth="2" />
+      <path d="M50 12 Q55 24 52 38" stroke="#62B2D4" strokeWidth="2" strokeLinecap="round" />
+      {/* Phao chú sóc */}
+      <path d="M58 34 Q64 28 60 40 Q57 44 56 40 Z" fill="#8A5229" stroke="#5E3818" strokeWidth="1.2" />
+      <circle cx="52" cy="42" r="7" fill="#A8693A" stroke="#5E3818" strokeWidth="1.6" />
+      <circle cx="47.6" cy="36.6" r="2.4" fill="#A8693A" stroke="#5E3818" strokeWidth="1.2" />
+      <circle cx="56.4" cy="36.6" r="2.4" fill="#A8693A" stroke="#5E3818" strokeWidth="1.2" />
+      <ellipse cx="52" cy="44.4" rx="4.2" ry="3.2" fill="#F6E4C6" />
+      <circle cx="49.6" cy="41.4" r="1" fill="#2A1A14" />
+      <circle cx="54.4" cy="41.4" r="1" fill="#2A1A14" />
+      <circle cx="52" cy="43.2" r="0.8" fill="#C9707A" />
+    </svg>
+  );
+}
+
 export function WoodenRodIcon({className = 'w-10 h-10'}: {className?: string}) {
   return (
     <svg viewBox="0 0 64 64" fill="none" className={className}>

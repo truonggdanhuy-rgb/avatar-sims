@@ -38,6 +38,7 @@ import {WELL_WATER_MAX} from '../data/farmCatalog';
 import {
   BOAT_CATALOG,
   FISH_RARITY_CONFIG,
+  getRodRareBonusPct,
   getRodRepairCost,
   rollRandomRiverFish,
   rollRandomSeaFish,
@@ -76,7 +77,7 @@ import {
 } from '../three/avatar3d';
 import {buildBoatById, BuiltBoatRig} from '../three/boat3d';
 import {buildMountRig, MountRig, updateMountAnimation} from '../three/mounts3d';
-import {FishingVisualFrame} from '../three/fishingVisuals3d';
+import {FishingVisualFrame, setActiveRodSkin} from '../three/fishingVisuals3d';
 import {buildPetModel, PetAnimMode, PetRig, updatePetAnimation} from '../three/pets3d';
 import {
   buildSubzoneScene,
@@ -1985,12 +1986,18 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
   }, [zone, fishingState]);
 
   useEffect(() => {
+    setActiveRodSkin(fishingRod.skin ?? 'wooden');
+  }, [fishingRod.skin]);
+
+  useEffect(() => {
     const carryingPet =
       carriedPetId && activePet && activePet.id === carriedPetId
         ? {speciesId: activePet.speciesId, sick: activePet.sick}
         : null;
     const equippedTool: ToolId | null = fishingRod.equipped
-      ? 'wooden_rod'
+      ? fishingRod.skin === 'squirrel'
+        ? 'squirrel_rod'
+        : 'wooden_rod'
       : bugNet.equipped
         ? 'wooden_net'
         : null;
@@ -2003,6 +2010,7 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
   }, [
     avatar,
     fishingRod.equipped,
+    fishingRod.skin,
     bugNet.equipped,
     equippedFoodId,
     carriedPetId,
@@ -2150,7 +2158,9 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
         : null;
     let playerRig: AvatarRig = buildAvatarRig(stateRef.current.avatar, {
       equippedTool: stateRef.current.fishingRod.equipped
-        ? 'wooden_rod'
+        ? stateRef.current.fishingRod.skin === 'squirrel'
+          ? 'squirrel_rod'
+          : 'wooden_rod'
         : stateRef.current.bugNet.equipped
           ? 'wooden_net'
           : null,
@@ -4167,7 +4177,9 @@ export const WorldCanvas: React.FC<WorldCanvasProps> = ({
       if (fishCtrl.phase === 'idle') {
         const zNow = stateRef.current.zone;
         const target = customWater ?? getZoneFishingWaterTarget(zNow);
-        const rolled = zNow === 'island' ? rollRandomSeaFish() : rollRandomRiverFish();
+        const rareBonus = getRodRareBonusPct(stateRef.current.fishingRod);
+        const rolled =
+          zNow === 'island' ? rollRandomSeaFish(rareBonus) : rollRandomRiverFish(rareBonus);
         const cfg = FISH_RARITY_CONFIG[rolled.species.rarity];
 
         const gy =

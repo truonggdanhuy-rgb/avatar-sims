@@ -14,6 +14,8 @@ import {
 import {
   ALL_FISH_CATALOG,
   computeFishSellPrice,
+  SQUIRREL_ROD_PRICE,
+  SQUIRREL_ROD_RARE_BONUS_PCT,
   WOODEN_ROD_MAX_DURABILITY,
   WOODEN_ROD_PRICE,
 } from '../../data/fishingCatalog';
@@ -29,8 +31,9 @@ import {
   CaughtInsectItem,
   FishWaterType,
   FishingRodState,
+  RodSkinId,
 } from '../../types/game';
-import {FishIllustration, WoodenRodIcon} from '../FishingIcons';
+import {FishIllustration, SquirrelRodIcon, WoodenRodIcon} from '../FishingIcons';
 import {InsectIllustration, WoodenNetIcon} from '../InsectIcons';
 
 interface KoiShopModalProps {
@@ -40,6 +43,8 @@ interface KoiShopModalProps {
   fishBasket: CaughtFishItem[];
   insectBasket: CaughtInsectItem[];
   onBuyRod: () => void;
+  onBuySquirrelRod: () => void;
+  onSetRodSkin: (skin: RodSkinId) => void;
   onBuyNet: () => void;
   onToggleFishLock: (fishId: string) => void;
   onSellFish: (fishId: string) => void;
@@ -58,6 +63,8 @@ export function KoiShopModal({
   fishBasket,
   insectBasket,
   onBuyRod,
+  onBuySquirrelRod,
+  onSetRodSkin,
   onBuyNet,
   onToggleFishLock,
   onSellFish,
@@ -198,6 +205,60 @@ export function KoiShopModal({
                       <Backpack className="w-3.5 h-3.5" />
                       Mở Túi &gt; Cần &amp; Vợt
                     </button>
+                  </div>
+                )}
+              </div>
+
+              {/* Squirrel Rod Skin Card */}
+              <div className="bg-[#FFFDF8] rounded-2xl border-2 border-[#E9C9A4] p-4 space-y-3 shadow-xs">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <div className="w-14 h-14 rounded-2xl bg-[#FBEEDC] border border-[#EBCDA6] flex items-center justify-center shrink-0">
+                      <SquirrelRodIcon className="w-11 h-11" />
+                    </div>
+                    <div>
+                      <div className="text-base font-black text-[#3B2A1A]">Cần Câu Sóc Nhí</div>
+                      <div className="text-xs font-semibold text-[#6F583E]">
+                        Cần nâu sóc, phao hình chú sóc đáng yêu
+                      </div>
+                      <div className="text-[11px] font-bold text-[#B5651D] mt-0.5">
+                        +{SQUIRREL_ROD_RARE_BONUS_PCT}% tỉ lệ câu được cá hiếm
+                      </div>
+                    </div>
+                  </div>
+                  <span className="px-2.5 py-1 rounded-full bg-[#FFF2D2] border border-[#E7C878] text-xs font-black text-[#A86914] shrink-0">
+                    {SQUIRREL_ROD_PRICE} Xu
+                  </span>
+                </div>
+
+                {!fishingRod.ownedSkins?.includes('squirrel') ? (
+                  <button
+                    onClick={onBuySquirrelRod}
+                    disabled={coins < SQUIRREL_ROD_PRICE}
+                    className="w-full py-2.5 rounded-xl bg-[#B5693A] hover:bg-[#9A5530] disabled:opacity-45 text-white text-sm font-black transition active:scale-98 flex items-center justify-center gap-2">
+                    <Coins className="w-4 h-4" />
+                    Mua Cần Câu Sóc Nhí ({SQUIRREL_ROD_PRICE} Xu)
+                  </button>
+                ) : (
+                  <div className="space-y-2 pt-1">
+                    <span className="inline-flex items-center gap-1 text-xs font-extrabold text-[#2E7D55]">
+                      <CheckCircle2 className="w-4 h-4" />
+                      Đã sở hữu. Chọn skin đang dùng:
+                    </span>
+                    <div className="grid grid-cols-2 gap-2">
+                      {(['wooden', 'squirrel'] as RodSkinId[]).map((id) => (
+                        <button
+                          key={id}
+                          onClick={() => onSetRodSkin(id)}
+                          className={`py-2 rounded-xl text-xs font-black transition active:scale-98 ${
+                            (fishingRod.skin ?? 'wooden') === id
+                              ? 'bg-[#B5693A] text-white'
+                              : 'bg-[#EFE4CF] text-[#4E3922] hover:bg-[#E3D3B4]'
+                          }`}>
+                          {id === 'wooden' ? 'Cần Gỗ' : 'Sóc Nhí'}
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 )}
               </div>

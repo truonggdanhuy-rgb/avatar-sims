@@ -19,6 +19,7 @@ import {
 import {isDollHandheld} from '../data/hddollCatalog';
 import {buildBoxHeadHairOrHood3D} from './boxHairHats3d';
 import {createFaceFx, type FaceFx} from './faceFx';
+import {buildSquirrelBobber} from './rodSkins3d';
 import {buildDollPlushModel, DollPlushRig, updateDollPlushAnimation} from './dollPlush3d';
 import {clayMat, createKhanRanTexture, glossyClayMat, makeShadowed} from './materials';
 import {buildPetModel, PetRig, updatePetAnimation} from './pets3d';
@@ -7415,16 +7416,17 @@ export function buildAvatarRig(
       leftHandAnchor.quaternion.copy(leftHandWorldQuat).invert().multiply(leftDesiredQuat);
     }
 
-    if (equippedTool === 'wooden_rod') {
+    if (equippedTool === 'wooden_rod' || equippedTool === 'squirrel_rod') {
+      const isSquirrelRod = equippedTool === 'squirrel_rod';
       const rodGroup = new THREE.Group();
       // Tilt rod forward and slightly upward (~48 deg) from the hand grip
       rodGroup.rotation.x = 0.72;
       rodGroup.rotation.z = -0.08;
 
-      const corkMat = clayMat('#B88450', 0.78);
-      const darkWoodMat = clayMat('#7D502E', 0.68);
-      const bambooMat = clayMat('#D2A466', 0.56);
-      const brassMat = glossyClayMat('#DDA844', 0.25);
+      const corkMat = clayMat(isSquirrelRod ? '#F3E3C8' : '#B88450', 0.78);
+      const darkWoodMat = clayMat(isSquirrelRod ? '#9A5F34' : '#7D502E', 0.68);
+      const bambooMat = clayMat(isSquirrelRod ? '#B5754A' : '#D2A466', 0.56);
+      const brassMat = glossyClayMat(isSquirrelRod ? '#E9B65C' : '#DDA844', 0.25);
 
       const buttCap = new THREE.Mesh(new THREE.SphereGeometry(0.024, 10, 8), darkWoodMat);
       buttCap.position.set(0, -0.14, 0);
@@ -7506,7 +7508,13 @@ export function buildAvatarRig(
       );
       miniBobberBand.rotation.x = Math.PI / 2;
       miniBobberBand.position.y = -0.003;
-      miniBobberGroup.add(miniBobber, miniBobberBand);
+      if (isSquirrelRod) {
+        const miniSquirrel = buildSquirrelBobber();
+        miniSquirrel.scale.setScalar(0.025 / 0.16);
+        miniBobberGroup.add(miniSquirrel);
+      } else {
+        miniBobberGroup.add(miniBobber, miniBobberBand);
+      }
       rodBobberObj = miniBobberGroup;
 
       rodTipPivot.add(shaftUpper, tipRing, lineDrop, miniBobberGroup);
