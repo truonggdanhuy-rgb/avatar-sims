@@ -554,6 +554,7 @@ export async function heartbeatPlaySession(
 export async function saveAccountToServer(
   account: RememberedAccount,
   payload: Record<string, unknown>,
+  keepalive = false,
 ): Promise<RpcActionResult<{updatedAt: string}>> {
   const avatar =
     payload.avatar && typeof payload.avatar === 'object'
@@ -587,7 +588,7 @@ export async function saveAccountToServer(
       p_coins: coins,
       p_coin_game: coinGame,
       p_save_json: payload,
-    });
+    }, keepalive);
 
     if (!res.ok) {
       return {

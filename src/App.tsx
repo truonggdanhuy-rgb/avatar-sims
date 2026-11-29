@@ -1,5 +1,5 @@
 import {Home, X} from 'lucide-react';
-import {useEffect, useRef, useState} from 'react';
+import {useCallback, useEffect, useRef, useState} from 'react';
 import {BackpackModal, BagSubTab} from './components/modals/BackpackModal';
 import {BoutiqueModal} from './components/modals/BoutiqueModal';
 import {DailyCheckInModal} from './components/modals/DailyCheckInModal';
@@ -469,7 +469,10 @@ interface GameWorldProps {
   activeAccount: RememberedAccount | null;
   lastCloudSyncAt: string | null;
   isSessionConflicted: boolean;
-  onSaveToServer: (payload: Record<string, unknown>) => Promise<{ok: boolean; message: string}>;
+  onSaveToServer: (
+    payload: Record<string, unknown>,
+    opts?: {keepalive?: boolean},
+  ) => Promise<{ok: boolean; message: string}>;
   onCharacterCreated: () => void;
   onRehydrateWorld: () => void;
   onExitToTitle: () => void;
@@ -607,6 +610,10 @@ function GameWorld({
   const latestBuildSavePayloadRef = useRef<((savedAt?: number) => Record<string, unknown>) | null>(null);
   const isCloudSyncingRef = useRef(false);
   const forceImmediateCloudSyncRef = useRef(false);
+  const cloudSyncTimerRef = useRef<number | null>(null);
+  const cloudDirtyRef = useRef(false);
+  const isSessionConflictedRef = useRef(isSessionConflicted);
+  isSessionConflictedRef.current = isSessionConflicted;
 
   const homeSpotRef = useRef<{x: number; z: number}>({x: -1.8, z: 4.5});
 
@@ -2113,21 +2120,71 @@ function GameWorld({
     timeOfDay,
   ]);
 
-  // Automatic Supabase server save when playing (immediate after character creation, else 10s debounce)
+  // Automatic Supabase server save: THROTTLE (not debounce) so frequent changes can never starve the save.
+  const scheduleCloudSync = useCallback(
+    (delayMs: number) => {
+      if (cloudSyncTimerRef.current !== null) return;
+      cloudSyncTimerRef.current = window.setTimeout(async () => {
+        cloudSyncTimerRef.current = null;
+        if (isSessionConflictedRef.current) return;
+        if (isRestoringSaveRef.current || isCloudSyncingRef.current) {
+          cloudDirtyRef.current = true;
+          scheduleCloudSync(2000);
+          return;
+        }
+        const buildFn = latestBuildSavePayloadRef.current;
+        if (!buildFn) return;
+        forceImmediateCloudSyncRef.current = false;
+        cloudDirtyRef.current = false;
+        isCloudSyncingRef.current = true;
+        try {
+          await onSaveToServer(buildFn(Date.now()));
+        } finally {
+          isCloudSyncingRef.current = false;
+        }
+        if (cloudDirtyRef.current) scheduleCloudSync(3000);
+      }, delayMs);
+    },
+    [onSaveToServer],
+  );
+
   useEffect(() => {
     if (!hasCreatedCharacter || !activeAccount || isSessionConflicted) return;
-    const delayMs = forceImmediateCloudSyncRef.current ? 300 : 10000;
-    const timer = window.setTimeout(async () => {
-      if (isRestoringSaveRef.current || isCloudSyncingRef.current || isSessionConflicted) return;
+    cloudDirtyRef.current = true;
+    scheduleCloudSync(forceImmediateCloudSyncRef.current ? 300 : 3000);
+  }, [lastSavedAt, hasCreatedCharacter, activeAccount, isSessionConflicted, scheduleCloudSync]);
+
+  // Flush any unsaved changes to the server when the tab is hidden / closed
+  useEffect(() => {
+    if (!hasCreatedCharacter || !activeAccount) return;
+    const flush = () => {
+      if (!cloudDirtyRef.current && cloudSyncTimerRef.current === null) return;
+      if (isSessionConflictedRef.current || isRestoringSaveRef.current) return;
       const buildFn = latestBuildSavePayloadRef.current;
       if (!buildFn) return;
-      forceImmediateCloudSyncRef.current = false;
-      isCloudSyncingRef.current = true;
-      await onSaveToServer(buildFn(Date.now()));
-      isCloudSyncingRef.current = false;
-    }, delayMs);
-    return () => window.clearTimeout(timer);
-  }, [lastSavedAt, hasCreatedCharacter, activeAccount, isSessionConflicted, onSaveToServer]);
+      cloudDirtyRef.current = false;
+      void onSaveToServer(buildFn(Date.now()), {keepalive: true});
+    };
+    const onVis = () => {
+      if (document.visibilityState === 'hidden') flush();
+    };
+    window.addEventListener('pagehide', flush);
+    document.addEventListener('visibilitychange', onVis);
+    return () => {
+      window.removeEventListener('pagehide', flush);
+      document.removeEventListener('visibilitychange', onVis);
+    };
+  }, [hasCreatedCharacter, activeAccount, onSaveToServer]);
+
+  useEffect(
+    () => () => {
+      if (cloudSyncTimerRef.current !== null) {
+        window.clearTimeout(cloudSyncTimerRef.current);
+        cloudSyncTimerRef.current = null;
+      }
+    },
+    [],
+  );
 
   // Gentle passive need decay (Sức khỏe -1 every ~130s; Năng lượng & Vui -1 every ~260s)
   useEffect(() => {
@@ -2216,6 +2273,7 @@ function GameWorld({
 
   const handleRedeemGiftCode = (rawCode: string): {ok: boolean; message: string} => {
     const code = rawCode.trim().toUpperCase();
+    forceImmediateCloudSyncRef.current = true;
     if (code === 'HUYHUY03') {
       const hadXu = redeemedCodes.includes('HUYHUY03');
       const hadCg = redeemedCodes.includes('HUYHUY03_CG');
@@ -5893,12 +5951,13 @@ export default function App() {
 
   const handleSaveToServer = async (
     payload: Record<string, unknown>,
+    opts?: {keepalive?: boolean},
   ): Promise<{ok: boolean; message: string}> => {
     const current = activeAccountRef.current;
     if (!current) {
       return {ok: false, message: 'Chưa có tài khoản máy chủ.'};
     }
-    const res = await saveAccountToServer(current, payload);
+    const res = await saveAccountToServer(current, payload, opts?.keepalive === true);
     if (!res.ok) {
       if (res.isConflict) {
         hasActivePlayLockRef.current = false;

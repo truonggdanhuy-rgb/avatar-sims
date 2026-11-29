@@ -115,20 +115,54 @@ function createFivePointStarShape(outerR: number, innerR: number): THREE.Shape {
  * dáng bầu tròn phần má dưới, thuôn gọn lên đỉnh trán.
  */
 function createSmoothChibiHeadGeometry(): THREE.LatheGeometry {
+  // Đầu tròn bầu "mochi": má đầy, cằm tròn, đỉnh đầu cao mềm
   const pts = [
-    new THREE.Vector2(0.0, -0.172),
-    new THREE.Vector2(0.118, -0.165),
-    new THREE.Vector2(0.218, -0.128),
-    new THREE.Vector2(0.264, -0.068),
-    new THREE.Vector2(0.272, -0.012),
-    new THREE.Vector2(0.262, 0.048),
-    new THREE.Vector2(0.238, 0.112),
-    new THREE.Vector2(0.194, 0.168),
-    new THREE.Vector2(0.125, 0.208),
-    new THREE.Vector2(0.055, 0.224),
-    new THREE.Vector2(0.0, 0.228),
+    new THREE.Vector2(0.0, -0.178),
+    new THREE.Vector2(0.09, -0.174),
+    new THREE.Vector2(0.17, -0.15),
+    new THREE.Vector2(0.23, -0.105),
+    new THREE.Vector2(0.268, -0.04),
+    new THREE.Vector2(0.28, 0.02),
+    new THREE.Vector2(0.27, 0.085),
+    new THREE.Vector2(0.24, 0.15),
+    new THREE.Vector2(0.185, 0.203),
+    new THREE.Vector2(0.11, 0.232),
+    new THREE.Vector2(0.04, 0.242),
+    new THREE.Vector2(0.0, 0.244),
   ];
-  return new THREE.LatheGeometry(pts, 36);
+  return new THREE.LatheGeometry(pts, 40);
+}
+
+/** Miệng cười mở "D" dễ thương: viền tối + khoang miệng + lưỡi hồng (luôn rõ là đang cười) */
+function addOpenSmileMouth(
+  root: THREE.Group,
+  y: number,
+  z: number,
+  w: number,
+  h: number,
+  tongueMat: THREE.Material,
+): void {
+  const makeShape = (ww: number, hh: number) => {
+    const sh = new THREE.Shape();
+    sh.moveTo(-ww, 0);
+    sh.quadraticCurveTo(0, -0.3 * hh, ww, 0);
+    sh.bezierCurveTo(ww * 0.78, -hh * 1.15, -ww * 0.78, -hh * 1.15, -ww, 0);
+    return sh;
+  };
+  const outline = new THREE.Mesh(
+    new THREE.ShapeGeometry(makeShape(w * 1.14, h * 1.16), 14),
+    new THREE.MeshBasicMaterial({color: '#3A1A24', side: THREE.DoubleSide}),
+  );
+  outline.position.set(0, y + h * 0.04, z);
+  const cavity = new THREE.Mesh(
+    new THREE.ShapeGeometry(makeShape(w, h), 14),
+    new THREE.MeshBasicMaterial({color: '#8E2A44', side: THREE.DoubleSide}),
+  );
+  cavity.position.set(0, y, z + 0.0012);
+  const tongue = new THREE.Mesh(new THREE.CircleGeometry(w * 0.52, 16), tongueMat);
+  tongue.scale.set(1.0, 0.62, 1);
+  tongue.position.set(0, y - h * 0.74, z + 0.0024);
+  root.add(outline, cavity, tongue);
 }
 
 /** Tạo tai thỏ thuôn mượt từ gốc đến chóp bo tròn */
@@ -234,6 +268,8 @@ function addEarCutoutsToCrown(
   rimColor: string,
   yOffset = 0,
 ): void {
+  // Không còn khoét lỗ tối trên mũ: tai thò thẳng qua mũ (mũ ôm sát, không có khoảng trống)
+  if (grp || species || rimColor || yOffset) return;
   const {spots} = getEarCutoutParams(species);
   spots.forEach((sp) => {
     addEarCutoutRing(
@@ -258,10 +294,10 @@ function buildBunnyHead(
   const accessoriesAnchor = new THREE.Group();
   root.add(accessoriesAnchor);
 
-  const furCol = config.furColor || config.skinTone || '#A3AAB5';
-  const furMat = clayMat(isPeppaMascot ? '#FFB8D2' : furCol, 0.62, 0.02);
-  const creamMat = clayMat(isPeppaMascot ? '#FFE8F2' : '#F8F8FA', 0.64, 0.02);
-  const earTipMat = clayMat(isPeppaMascot ? '#F06A98' : '#4B4F59', 0.66, 0.02);
+  const furCol = config.furColor || config.skinTone || '#D7DCE6';
+  const furMat = clayMat(isPeppaMascot ? '#FFB8D2' : furCol, 0.9, 0.0);
+  const creamMat = clayMat(isPeppaMascot ? '#FFE8F2' : '#FFFFFF', 0.9, 0.0);
+  const earTipMat = clayMat(isPeppaMascot ? '#F06A98' : '#6C7180', 0.88, 0.0);
   const earPinkMat = clayMat(isPeppaMascot ? '#F78EB4' : '#FFA8C4', 0.62, 0.02);
   const noseMat = glossyClayMat('#F482A2', 0.28);
   const lineMat = clayMat('#221B24', 0.44, 0.02);
@@ -312,21 +348,26 @@ function buildBunnyHead(
     pivot.userData.baseRotX = 0.04;
 
     if (!isPeppaMascot) {
+      // Tai thỏ dài thanh thoát (kéo dài 1.5x), ruột tai hồng mềm
+      const earShape = new THREE.Group();
+      earShape.scale.set(1.08, 1.5, 1.0);
+      pivot.add(earShape);
+
       const earBody = new THREE.Mesh(bunnyEarGeo, furMat);
       earBody.scale.set(1.0, 1.0, 0.44);
-      pivot.add(earBody);
+      earShape.add(earBody);
 
       const earTip = new THREE.Mesh(bunnyTipGeo, earTipMat);
       earTip.scale.set(1.0, 1.0, 0.45);
-      pivot.add(earTip);
+      earShape.add(earTip);
 
       const innerPink = new THREE.Mesh(
-        new THREE.CapsuleGeometry(0.028, 0.165, 8, 12),
+        new THREE.CapsuleGeometry(0.03, 0.18, 8, 12),
         earPinkMat,
       );
       innerPink.scale.set(1.04, 1.0, 0.24);
-      innerPink.position.set(0, 0.155, 0.017);
-      pivot.add(innerPink);
+      innerPink.position.set(0, 0.158, 0.018);
+      earShape.add(innerPink);
     }
     root.add(pivot);
     return pivot;
@@ -383,29 +424,30 @@ function buildBunnyHead(
         eyeCenter.add(lashWing);
       }
     } else {
-      const sclera = new THREE.Mesh(new THREE.SphereGeometry(0.054, 20, 16), scleraMat);
-      sclera.scale.set(0.96, 1.12, 0.4);
+      // Mắt to long lanh kiểu hoạt hoạt: ít lòng trắng, ánh nhìn dịu (không trừng)
+      const sclera = new THREE.Mesh(new THREE.SphereGeometry(0.05, 20, 16), scleraMat);
+      sclera.scale.set(0.96, 1.1, 0.3);
       eyeCenter.add(sclera);
 
-      const iris = new THREE.Mesh(new THREE.SphereGeometry(0.043, 18, 14), irisMat);
-      iris.scale.set(0.96, 1.06, 0.34);
-      iris.position.set(-side * 0.002, -0.002, 0.014);
+      const iris = new THREE.Mesh(new THREE.SphereGeometry(0.047, 20, 16), irisMat);
+      iris.scale.set(0.97, 1.08, 0.3);
+      iris.position.set(0, -0.002, 0.008);
       eyeCenter.add(iris);
 
-      const irisGlow = new THREE.Mesh(new THREE.SphereGeometry(0.031, 14, 10), irisGlowMat);
-      irisGlow.scale.set(1.02, 0.72, 0.3);
-      irisGlow.position.set(-side * 0.002, -0.014, 0.018);
+      const irisGlow = new THREE.Mesh(new THREE.SphereGeometry(0.034, 14, 10), irisGlowMat);
+      irisGlow.scale.set(1.02, 0.7, 0.3);
+      irisGlow.position.set(0, -0.015, 0.012);
       eyeCenter.add(irisGlow);
 
-      const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.023, 14, 10), pupilMat);
-      pupil.scale.set(0.96, 1.06, 0.34);
-      pupil.position.set(-side * 0.002, 0.0, 0.022);
+      const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.026, 14, 10), pupilMat);
+      pupil.scale.set(0.96, 1.08, 0.3);
+      pupil.position.set(0, 0.0, 0.016);
       eyeCenter.add(pupil);
 
-      const hi1 = new THREE.Mesh(new THREE.SphereGeometry(0.012, 10, 8), highlightMat);
-      hi1.position.set(-0.014, 0.018, 0.028);
-      const hi2 = new THREE.Mesh(new THREE.SphereGeometry(0.0055, 8, 6), highlightMat);
-      hi2.position.set(0.013, -0.014, 0.028);
+      const hi1 = new THREE.Mesh(new THREE.SphereGeometry(0.0145, 10, 8), highlightMat);
+      hi1.position.set(-0.016, 0.02, 0.022);
+      const hi2 = new THREE.Mesh(new THREE.SphereGeometry(0.0068, 8, 6), highlightMat);
+      hi2.position.set(0.014, -0.016, 0.022);
       eyeCenter.add(hi1, hi2);
 
       if (isSparkle) {
@@ -505,10 +547,10 @@ function buildBunnyHead(
     root.add(mouthCavity, tongue);
   } else if (expr === 'bunny_pout') {
     const poutArc = new THREE.Mesh(
-      new THREE.TorusGeometry(0.022, 0.0055, 8, 14, Math.PI * 0.85),
+      new THREE.TorusGeometry(0.024, 0.0072, 8, 14, Math.PI * 0.85),
       lineMat,
     );
-    poutArc.position.set(0, mouthY - 0.008, mouthZ + 0.006);
+    poutArc.position.set(0, mouthY - 0.008, mouthZ + 0.012);
     poutArc.rotation.z = 0.22;
     root.add(poutArc);
   } else if (expr === 'bunny_sleepy') {
@@ -538,13 +580,8 @@ function buildBunnyHead(
     smile.rotation.z = Math.PI + 0.52;
     root.add(smile);
   } else {
-    const smile = new THREE.Mesh(
-      new THREE.TorusGeometry(0.026, 0.0055, 8, 14, Math.PI * 0.78),
-      lineMat,
-    );
-    smile.position.set(0, mouthY + 0.004, mouthZ + 0.005);
-    smile.rotation.z = Math.PI + 0.34;
-    root.add(smile);
+    // 'bunny_sweet': miệng cười mở nhỏ xinh, nhìn là biết vui
+    addOpenSmileMouth(root, mouthY + 0.006, mouthZ + 0.022, 0.022, 0.02, noseMat);
   }
 
   // Má hồng tròn xinh
@@ -585,9 +622,9 @@ function buildFoxHead(
   root.add(accessoriesAnchor);
 
   const furCol = config.furColor || config.skinTone || '#E06B28';
-  const furMat = clayMat(isPeppaMascot ? '#FFB8D2' : furCol, 0.62, 0.02);
+  const furMat = clayMat(isPeppaMascot ? '#FFB8D2' : furCol, 0.9, 0.0);
   const furDarkMat = clayMat(shadeColorHex(isPeppaMascot ? '#FFB8D2' : furCol, -0.09), 0.64, 0.02);
-  const creamMat = clayMat(isPeppaMascot ? '#FFE8F2' : '#FFF2DC', 0.64, 0.02);
+  const creamMat = clayMat(isPeppaMascot ? '#FFE8F2' : '#FFF4E2', 0.9, 0.0);
   const earTipMat = clayMat(isPeppaMascot ? '#E86A98' : '#462618', 0.66, 0.02);
   const noseMat = glossyClayMat('#2A1D19', 0.14);
   const tongueMat = glossyClayMat('#F482A2', 0.3);
@@ -659,18 +696,22 @@ function buildFoxHead(
     pivot.userData.baseRotX = 0.04;
 
     if (!isPeppaMascot) {
+      const foxEarShape = new THREE.Group();
+      foxEarShape.scale.set(1.0, 1.22, 1.0);
+      pivot.add(foxEarShape);
+
       const earOuter = new THREE.Mesh(foxEarGeo, furMat);
       earOuter.scale.set(1.02, 1.0, 0.48);
-      pivot.add(earOuter);
+      foxEarShape.add(earOuter);
 
       const earTip = new THREE.Mesh(foxTipGeo, earTipMat);
       earTip.scale.set(1.02, 1.0, 0.49);
-      pivot.add(earTip);
+      foxEarShape.add(earTip);
 
       const earInner = new THREE.Mesh(new THREE.ConeGeometry(0.052, 0.145, 16), creamMat);
       earInner.scale.set(1.0, 1.0, 0.22);
       earInner.position.set(0, 0.095, 0.02);
-      pivot.add(earInner);
+      foxEarShape.add(earInner);
     }
     root.add(pivot);
     return pivot;
@@ -700,7 +741,7 @@ function buildFoxHead(
     const eyeCenter = new THREE.Group();
     eyeCenter.position.set(side * 0.098, eyeY, 0.218);
     eyeCenter.rotation.y = side * 0.22;
-    eyeCenter.rotation.z = -side * 0.02;
+    eyeCenter.rotation.z = side * 0.09;
 
     const closedArc = new THREE.Mesh(
       new THREE.TorusGeometry(0.042, 0.0085, 8, 16, Math.PI * 0.82),
@@ -720,29 +761,30 @@ function buildFoxHead(
       arc.rotation.z = isSleepy ? Math.PI + 0.26 : 0.26;
       eyeCenter.add(arc);
     } else {
-      const sclera = new THREE.Mesh(new THREE.SphereGeometry(0.054, 20, 16), scleraMat);
-      sclera.scale.set(1.02, 1.04, 0.42);
+      // Mắt cáo sáng, tỉnh táo, long lanh (hết vẻ lờ đờ)
+      const sclera = new THREE.Mesh(new THREE.SphereGeometry(0.05, 20, 16), scleraMat);
+      sclera.scale.set(1.0, 1.08, 0.3);
       eyeCenter.add(sclera);
 
-      const iris = new THREE.Mesh(new THREE.SphereGeometry(0.041, 18, 14), irisMat);
-      iris.scale.set(1.0, 1.02, 0.34);
-      iris.position.set(-side * 0.002, -0.002, 0.015);
+      const iris = new THREE.Mesh(new THREE.SphereGeometry(0.046, 20, 16), irisMat);
+      iris.scale.set(1.0, 1.08, 0.3);
+      iris.position.set(0, 0.0, 0.008);
       eyeCenter.add(iris);
 
-      const irisGlow = new THREE.Mesh(new THREE.SphereGeometry(0.029, 14, 10), irisGlowMat);
-      irisGlow.scale.set(1.02, 0.72, 0.3);
-      irisGlow.position.set(-side * 0.002, -0.013, 0.019);
+      const irisGlow = new THREE.Mesh(new THREE.SphereGeometry(0.033, 14, 10), irisGlowMat);
+      irisGlow.scale.set(1.02, 0.66, 0.3);
+      irisGlow.position.set(0, -0.015, 0.012);
       eyeCenter.add(irisGlow);
 
-      const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.022, 14, 10), pupilMat);
-      pupil.scale.set(0.98, 1.02, 0.34);
-      pupil.position.set(-side * 0.002, 0.0, 0.023);
+      const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.025, 14, 10), pupilMat);
+      pupil.scale.set(0.98, 1.1, 0.3);
+      pupil.position.set(0, 0.002, 0.016);
       eyeCenter.add(pupil);
 
-      const hi1 = new THREE.Mesh(new THREE.SphereGeometry(0.0115, 10, 8), highlightMat);
-      hi1.position.set(-0.013, 0.016, 0.029);
-      const hi2 = new THREE.Mesh(new THREE.SphereGeometry(0.0055, 8, 6), highlightMat);
-      hi2.position.set(0.012, -0.013, 0.029);
+      const hi1 = new THREE.Mesh(new THREE.SphereGeometry(0.0145, 10, 8), highlightMat);
+      hi1.position.set(-0.015, 0.02, 0.022);
+      const hi2 = new THREE.Mesh(new THREE.SphereGeometry(0.0068, 8, 6), highlightMat);
+      hi2.position.set(0.013, -0.015, 0.022);
       eyeCenter.add(hi1, hi2);
 
       if (isSparkle) {
@@ -772,7 +814,7 @@ function buildFoxHead(
       );
       lashRim.scale.set(1.02, 1.04, 0.44);
       lashRim.position.set(0, 0.004, 0.017);
-      lashRim.rotation.z = 0.18;
+      lashRim.rotation.z = 0.1;
       eyeCenter.add(lashRim);
 
       const lid = new THREE.Mesh(
@@ -833,10 +875,10 @@ function buildFoxHead(
     root.add(mouthCavity, tongue);
   } else if (expr === 'fox_pout') {
     const pout = new THREE.Mesh(
-      new THREE.TorusGeometry(0.023, 0.0055, 8, 14, Math.PI * 0.82),
+      new THREE.TorusGeometry(0.026, 0.0075, 8, 14, Math.PI * 0.82),
       lineMat,
     );
-    pout.position.set(0, mouthY - 0.008, mouthZ + 0.005);
+    pout.position.set(0, mouthY - 0.008, mouthZ + 0.012);
     pout.rotation.z = 0.26;
     root.add(pout);
   } else if (expr === 'fox_sleepy') {
@@ -866,19 +908,12 @@ function buildFoxHead(
     smile.rotation.z = Math.PI + 0.56;
     root.add(smile);
   } else {
-    // Default 'fox_smirk': nụ cười cáo tươi tắn rạng rỡ
-    const smile = new THREE.Mesh(
-      new THREE.TorusGeometry(0.033, 0.0055, 8, 16, Math.PI * 0.78),
-      lineMat,
-    );
-    smile.position.set(0, mouthY + 0.005, mouthZ + 0.004);
-    smile.rotation.z = Math.PI + 0.34;
-    root.add(smile);
-
+    // Default 'fox_smirk': miệng cười toe tươi, lúm đồng tiền hai bên -> rõ ràng đang vui
+    addOpenSmileMouth(root, mouthY + 0.01, mouthZ + 0.02, 0.03, 0.026, tongueMat);
     [-1, 1].forEach((s) => {
       const dimple = new THREE.Mesh(new THREE.SphereGeometry(0.006, 8, 6), lineMat);
       dimple.scale.set(1.15, 0.7, 0.4);
-      dimple.position.set(s * 0.038, mouthY + 0.01, mouthZ + 0.001);
+      dimple.position.set(s * 0.043, mouthY + 0.012, mouthZ + 0.02);
       root.add(dimple);
     });
   }
@@ -1388,7 +1423,7 @@ export function buildAnimalHeadItem3D(
       const tieMat = clayMat(col || '#DE3F3F', 0.62);
 
       const shell = new THREE.Mesh(
-        new THREE.SphereGeometry(0.246, 24, 16, -Math.PI * 0.15, Math.PI * 1.3, 0, Math.PI * 0.58),
+        new THREE.SphereGeometry(0.246, 28, 16, 0, Math.PI * 2, 0, Math.PI * 0.58),
         bonnetMat,
       );
       shell.scale.set(crownScaleX, 0.92, 1.0);

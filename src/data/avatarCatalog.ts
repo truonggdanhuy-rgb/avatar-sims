@@ -19,8 +19,8 @@ import {HDDOLL_SHOP_ITEMS} from './hddollCatalog';
 export const DEFAULT_AVATAR: AvatarConfig = {
   name: 'Thỏ Xinh',
   species: 'bunny',
-  furColor: '#A3AAB5',
-  skinTone: '#A3AAB5',
+  furColor: '#D7DCE6',
+  skinTone: '#D7DCE6',
   eyeStyle: 'bunny_default',
   eyeColor: '#7E49B3',
   expression: 'bunny_sweet',
@@ -44,8 +44,8 @@ export const DEFAULT_AVATAR: AvatarConfig = {
 export const TINA_AVATAR: AvatarConfig = {
   name: 'Tina',
   species: 'bunny',
-  furColor: '#B5B8C4',
-  skinTone: '#B5B8C4',
+  furColor: '#E3E5EE',
+  skinTone: '#E3E5EE',
   eyeStyle: 'bunny_sparkle',
   eyeColor: '#8B4FB8',
   expression: 'bunny_sparkle',
@@ -207,8 +207,8 @@ export const JOYBOY_AVATAR: AvatarConfig = {
 export const ANNA_AVATAR: AvatarConfig = {
   name: 'Anna',
   species: 'bunny',
-  furColor: '#ADB3BE',
-  skinTone: '#ADB3BE',
+  furColor: '#DCE0E9',
+  skinTone: '#DCE0E9',
   eyeStyle: 'bunny_default',
   eyeColor: '#7E49B3',
   expression: 'bunny_sweet',
@@ -298,8 +298,8 @@ export const STARTER_CHARACTER_OPTIONS: StarterCharacterOption[] = [
     avatar: {
       name: 'Thỏ Xinh',
       species: 'bunny',
-      furColor: '#A3AAB5',
-      skinTone: '#A3AAB5',
+      furColor: '#D7DCE6',
+      skinTone: '#D7DCE6',
       eyeStyle: 'bunny_default',
       eyeColor: '#7E49B3',
       expression: 'bunny_sweet',
@@ -2024,8 +2024,8 @@ export const SHOP_SETS: ShopSet[] = [
     ],
     patch: {
       species: 'bunny',
-      furColor: '#A3AAB5',
-      skinTone: '#A3AAB5',
+      furColor: '#D7DCE6',
+      skinTone: '#D7DCE6',
       eyeStyle: 'bunny_confident',
       eyeColor: '#7E49B3',
       expression: 'bunny_confident',
@@ -2308,9 +2308,9 @@ export const FUR_COLOR_SWATCHES: Record<
   {label: string; color: string}[]
 > = {
   bunny: [
-    {label: 'Xám Judy', color: '#A3AAB5'},
-    {label: 'Xám Bạc', color: '#C8CED6'},
-    {label: 'Oải Hương', color: '#B5B8C4'},
+    {label: 'Xám Ngọc Trai', color: '#D7DCE6'},
+    {label: 'Xám Bạc', color: '#C3C9D3'},
+    {label: 'Oải Hương', color: '#E3E5EE'},
     {label: 'Kem Sữa', color: '#F3EBE4'},
     {label: 'Hồng Pastel', color: '#F6D2DC'},
   ],
@@ -2332,7 +2332,7 @@ export const EYE_COLOR_SWATCHES: {label: string; color: string}[] = [
   {label: 'Nâu Ấm', color: '#5E3F2E'},
 ];
 
-const BUNNY_DEFAULT_FUR = '#A3AAB5';
+const BUNNY_DEFAULT_FUR = '#D7DCE6';
 const FOX_DEFAULT_FUR = '#E06B28';
 const BUNNY_DEFAULT_EYE = '#7E49B3';
 const FOX_DEFAULT_EYE = '#3E8C4F';
@@ -2648,6 +2648,13 @@ const LEGACY_SHOE_FALLBACK: Record<string, ShoeStyle> = {
   pompom_slippers: 'goose_slippers',
 };
 
+/** Màu lông thỏ xám cũ (đã lưu trong tài khoản) -> màu sáng, xinh hơn */
+const LEGACY_BUNNY_FUR_LIGHTEN: Record<string, string> = {
+  '#A3AAB5': '#D7DCE6',
+  '#B5B8C4': '#E3E5EE',
+  '#ADB3BE': '#DCE0E9',
+};
+
 export function normalizeLoadedAvatar(rawInput: unknown): AvatarConfig {
   if (!rawInput || typeof rawInput !== 'object') {
     return {...DEFAULT_AVATAR};
@@ -2685,10 +2692,13 @@ export function normalizeLoadedAvatar(rawInput: unknown): AvatarConfig {
     ? STARTER_CHARACTER_OPTIONS[1].avatar
     : STARTER_CHARACTER_OPTIONS[0].avatar;
 
-  const furColor =
+  const rawFurColor =
     hasExplicitSpecies && typeof raw.furColor === 'string' && raw.furColor.trim()
       ? raw.furColor.trim()
       : starterBase.furColor!;
+  const furColor = isFox
+    ? rawFurColor
+    : (LEGACY_BUNNY_FUR_LIGHTEN[rawFurColor.toUpperCase()] ?? rawFurColor);
 
   const rawEye = String(raw.eyeStyle ?? '');
   let eyeStyle: EyeStyle;

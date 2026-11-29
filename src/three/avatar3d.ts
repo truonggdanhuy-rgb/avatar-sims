@@ -8755,12 +8755,17 @@ export function buildAvatarRig(
   headPivot.position.set(0, HEAD_PIVOT_Y, 0);
   bodyPivot.add(headPivot);
 
+  // Cổ nối liền đầu và thân (cao hơn + chui vào dưới cằm, không còn khe hở "đứt cổ")
   const neck = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.062, 0.076, 0.092, 16),
+    new THREE.CylinderGeometry(0.07, 0.084, 0.15, 20),
     skinMat,
   );
-  neck.position.y = -0.004;
+  neck.position.y = 0.022;
   headPivot.add(neck);
+  const neckRuff = new THREE.Mesh(new THREE.SphereGeometry(0.1, 20, 14), skinMat);
+  neckRuff.scale.set(0.88, 0.45, 0.8);
+  neckRuff.position.set(0, 0.056, 0.004);
+  headPivot.add(neckRuff);
 
   const headScaleGroup = new THREE.Group();
   headScaleGroup.scale.setScalar(ANIMAL_HEAD_SCALE);
@@ -9324,13 +9329,17 @@ export function updateAvatarRigAnimation(
       rig.leftEarPivot.rotation.z = leftBaseZ + Math.sin(elapsed * 6) * 0.035;
       rig.rightEarPivot.rotation.z = rightBaseZ - Math.sin(elapsed * 6) * 0.035;
     } else {
-      const gentleSwayX = Math.sin(elapsed * 1.95) * 0.04;
-      const gentleSwayZ = Math.sin(elapsed * 1.4) * 0.032;
-      const twitchImpulse = Math.pow(Math.max(0, Math.sin(elapsed * 0.85)), 16) * 0.14;
-      rig.leftEarPivot.rotation.x = leftBaseX + gentleSwayX - twitchImpulse * 0.4;
-      rig.rightEarPivot.rotation.x = rightBaseX - gentleSwayX * 0.7;
-      rig.leftEarPivot.rotation.z = leftBaseZ + gentleSwayZ + twitchImpulse;
-      rig.rightEarPivot.rotation.z = rightBaseZ - gentleSwayZ * 0.85;
+      // Tai đung đưa mềm mại: mỗi tai lệch pha, thỉnh thoảng giật nhẹ như thỏ thật
+      const swayL = Math.sin(elapsed * 1.7) * 0.055 + Math.sin(elapsed * 3.1 + 1.2) * 0.012;
+      const swayR = Math.sin(elapsed * 1.7 + 0.9) * 0.055 + Math.sin(elapsed * 2.8) * 0.012;
+      const swayZL = Math.sin(elapsed * 1.25 + 0.4) * 0.04;
+      const swayZR = Math.sin(elapsed * 1.25 + 1.6) * 0.04;
+      const twitchL = Math.pow(Math.max(0, Math.sin(elapsed * 0.85)), 16) * 0.16;
+      const twitchR = Math.pow(Math.max(0, Math.sin(elapsed * 0.63 + 2.1)), 18) * 0.14;
+      rig.leftEarPivot.rotation.x = leftBaseX + swayL - twitchL * 0.4;
+      rig.rightEarPivot.rotation.x = rightBaseX + swayR - twitchR * 0.4;
+      rig.leftEarPivot.rotation.z = leftBaseZ + swayZL + twitchL;
+      rig.rightEarPivot.rotation.z = rightBaseZ - swayZR - twitchR;
     }
   }
 

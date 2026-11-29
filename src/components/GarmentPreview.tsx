@@ -1054,7 +1054,7 @@ export const GarmentPreview: React.FC<GarmentPreviewProps> = ({
         }
 
         // Bunny (Judy Hopps · Thỏ Xinh)
-        const fur = patch.furColor || '#A3AAB5';
+        const fur = patch.furColor || '#D7DCE6';
         const isWink = expr === 'bunny_wink' || eyeStyle === 'bunny_wink';
         const isSleepy = expr === 'bunny_sleepy' || eyeStyle === 'bunny_sleepy';
         const isSparkle = expr === 'bunny_sparkle' || eyeStyle === 'bunny_sparkle';
@@ -1184,9 +1184,9 @@ export const GarmentPreview: React.FC<GarmentPreviewProps> = ({
 
         const earPeek = isGirlHat ? (
           <g opacity="0.88">
-            <ellipse cx="30" cy="21" rx="4.2" ry="12.5" transform="rotate(-10 30 21)" fill="#A3AAB5" stroke={outline} strokeWidth="1.6" />
+            <ellipse cx="30" cy="21" rx="4.2" ry="12.5" transform="rotate(-10 30 21)" fill="#D7DCE6" stroke={outline} strokeWidth="1.6" />
             <ellipse cx="30" cy="22" rx="2" ry="8" transform="rotate(-10 30 22)" fill="#FFA8C4" />
-            <ellipse cx="50" cy="21" rx="4.2" ry="12.5" transform="rotate(10 50 21)" fill="#A3AAB5" stroke={outline} strokeWidth="1.6" />
+            <ellipse cx="50" cy="21" rx="4.2" ry="12.5" transform="rotate(10 50 21)" fill="#D7DCE6" stroke={outline} strokeWidth="1.6" />
             <ellipse cx="50" cy="22" rx="2" ry="8" transform="rotate(10 50 22)" fill="#FFA8C4" />
           </g>
         ) : isBoyHat ? (
