@@ -117,7 +117,8 @@ const SUNDRESS_HAS_SKIRT = false;
 
 function softSkirtR(r: number): number {
   const base = 0.2;
-  return r <= base ? r : base + (r - base) * 0.3;
+  // Xòe vừa phải (dáng chữ A suôn) — không bó thành ống, không phồng thành cái tô
+  return r <= base ? r : base + (r - base) * 0.52;
 }
 
 /**
@@ -144,7 +145,8 @@ function createPleatedSkirtGeometry(
     const isLip = iy === heightSegs;
     const vFlow = isLip ? 1 : iy / (heightSegs - 1);
     // Đường cong rũ: ôm hông rồi xuôi gần thẳng xuống, chỉ xòe nhẹ ở gấu (không còn dáng tô)
-    const bellT = Math.sin(vFlow * Math.PI * 0.5) * 0.72 + Math.pow(vFlow, 1.6) * 0.28;
+    // Dáng chữ A suôn: bám eo ở trên rồi xòe dần xuống gấu (không còn đường cong 'vòm' gây dáng bình úp ngược)
+    const bellT = 0.4 * vFlow + 0.6 * Math.pow(vFlow, 1.75);
     const baseR = waistR + (hemR - waistR) * bellT;
     const yBase = (0.5 - vFlow) * height;
     const amp = pleatAmp * Math.pow(vFlow, 1.05);
@@ -221,13 +223,16 @@ function createSoftFlowingSkirtGeometry(
     const t = isLip ? 1 : iv / (segV - 1);
     const yBase = (0.5 - t) * height;
 
-    // Dáng rũ mềm: ôm eo, tròn nhẹ qua hông, rồi buông gần thẳng xuống (xòe rất nhẹ ở gấu)
-    const hipCurve = Math.sin(Math.min(1, t / 0.3) * (Math.PI * 0.5));
-    const lowerCurve = Math.pow(Math.max(0, (t - 0.3) / 0.7), 1.35);
-    const profileR =
-      t < 0.3
-        ? THREE.MathUtils.lerp(waistR, hipR, hipCurve)
-        : THREE.MathUtils.lerp(hipR, hemR, lowerCurve);
+    // Dáng chữ A suôn mượt: từ eo xòe đều xuống gấu (không phình ở hông rồi thẳng đứng như bình úp ngược)
+    const flareT = 0.4 * t + 0.6 * Math.pow(t, 1.75);
+    const coneR = THREE.MathUtils.lerp(waistR, hemR, flareT);
+    // Sàn tối thiểu để váy không bị đùi/hông xuyên ra ở phần trên
+    const hipFloor = THREE.MathUtils.lerp(
+      waistR,
+      Math.min(0.205, hemR),
+      THREE.MathUtils.smoothstep(t, 0, 0.2),
+    );
+    const profileR = Math.max(coneR, hipFloor);
 
     const waveFade = Math.pow(t, 1.15);
     for (let iu = 0; iu <= segU; iu++) {
@@ -2321,17 +2326,12 @@ export function buildAvatarRig(
         legTrouserMat,
       );
       thighPant.position.y = -0.109;
-      const thighCrease = new THREE.Mesh(
-        new RoundedBoxGeometry(0.008, 0.2, 0.004, 2, 0.002),
-        bottomDarkMat,
-      );
-      thighCrease.position.set(0, -0.112, 0.096);
       const kneeTrouserCap = new THREE.Mesh(
         new THREE.SphereGeometry(0.088, 24, 16),
         legTrouserMat,
       );
       kneeTrouserCap.position.y = KNEE_Y;
-      legPivot.add(hipPantCap, thighPant, thighCrease, kneeTrouserCap);
+      legPivot.add(hipPantCap, thighPant, kneeTrouserCap);
     } else if (config.bottom === 'denim_shorts' || config.bottom === 'cargo_shorts') {
       const hipShortCap = new THREE.Mesh(
         new THREE.SphereGeometry(0.106, 16, 14),
@@ -2577,9 +2577,9 @@ export function buildAvatarRig(
       const shinPant = new THREE.Mesh(
         new THREE.LatheGeometry(
           [
-            new THREE.Vector2(0.066, -0.196),
-            new THREE.Vector2(0.078, -0.21),
-            new THREE.Vector2(0.081, -0.196),
+            new THREE.Vector2(0.06, -0.208),
+            new THREE.Vector2(0.077, -0.208),
+            new THREE.Vector2(0.08, -0.19),
             new THREE.Vector2(0.085, -0.1),
             new THREE.Vector2(0.088, 0),
           ],
@@ -2587,17 +2587,7 @@ export function buildAvatarRig(
         ),
         legTrouserMat,
       );
-      const shinCrease = new THREE.Mesh(
-        new RoundedBoxGeometry(0.008, 0.18, 0.004, 2, 0.002),
-        bottomDarkMat,
-      );
-      shinCrease.position.set(0, -0.105, 0.085);
-      const tailoredHem = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.0815, 0.0795, 0.014, 28),
-        bottomDarkMat,
-      );
-      tailoredHem.position.y = -0.2;
-      kneePivot.add(shinPant, shinCrease, tailoredHem);
+      kneePivot.add(shinPant);
     }
 
     const isAnimalCrocs =
@@ -2707,17 +2697,18 @@ export function buildAvatarRig(
 
       // Bulbous sculpted Croc clog upper + tall rounded toe bumper dome
       const crocBody = new THREE.Mesh(
-        new RoundedBoxGeometry(0.182, 0.098, 0.258, 5, 0.046),
+        new RoundedBoxGeometry(0.182, 0.116, 0.262, 5, 0.054),
         upperMat,
       );
-      crocBody.position.set(0, -0.23, 0.048);
+      crocBody.position.set(0, -0.238, 0.048);
       const crocToeDome = new THREE.Mesh(
         new THREE.SphereGeometry(0.096, 18, 14),
         upperMat,
       );
       crocToeDome.scale.set(1.01, 0.78, 1.12);
-      crocToeDome.position.set(0, -0.234, 0.126);
-      crocGroup.add(crocSole, crocSoleToe, midsoleStripe, crocBody, crocToeDome);
+      crocToeDome.position.set(0, -0.24, 0.126);
+      // Giày liền một khối (không còn tấm đế rời bên dưới)
+      crocGroup.add(crocBody, crocToeDome);
 
       // Authentic Crocs perforated ventilation holes across upper vamp + side ports
       const vampHoleCoords: [number, number, number][] = [
@@ -3006,14 +2997,14 @@ export function buildAvatarRig(
       const shoeBase = new THREE.Mesh(
         new RoundedBoxGeometry(
           config.shoes === 'platform_sneakers' ? 0.168 : 0.154,
-          isSneaker ? 0.092 : 0.102,
+          isSneaker ? 0.11 : 0.102,
           config.shoes === 'platform_sneakers' ? 0.246 : 0.23,
           4,
           isSneaker ? 0.04 : 0.044,
         ),
         bootMat,
       );
-      shoeBase.position.set(0, isSneaker ? -0.234 : -0.245, 0.036);
+      shoeBase.position.set(0, isSneaker ? -0.242 : -0.245, 0.036);
       kneePivot.add(shoeBase);
 
       const toeCap = new THREE.Mesh(
@@ -3021,7 +3012,7 @@ export function buildAvatarRig(
         bootMat,
       );
       toeCap.scale.set(1.0, isSneaker ? 0.6 : 0.68, 1.05);
-      toeCap.position.set(0, isSneaker ? -0.24 : -0.251, 0.114);
+      toeCap.position.set(0, isSneaker ? -0.248 : -0.251, 0.114);
       kneePivot.add(toeCap);
 
       if (config.shoes === 'platform_sneakers') {
@@ -3035,7 +3026,6 @@ export function buildAvatarRig(
           clayMat('#D8B589', 0.56),
         );
         treadPlatform.position.set(0, -0.292, 0.042);
-        kneePivot.add(midPlatform, treadPlatform);
         for (let i = 0; i < 3; i++) {
           const lace = new THREE.Mesh(
             new RoundedBoxGeometry(0.068, 0.014, 0.018, 2, 0.005),
@@ -3068,14 +3058,6 @@ export function buildAvatarRig(
         pearl.position.set(0, -0.203, 0.122);
         kneePivot.add(collarRim, pearl);
       } else if (config.shoes === 'sneakers') {
-        const outsole = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.07, 0.069, 0.022, 22),
-          clayMat('#EBE5DB', 0.48),
-        );
-        outsole.scale.set(1.04, 1, 1.56);
-        outsole.position.set(0, -0.284, 0.056);
-        kneePivot.add(outsole);
-
         for (let i = 0; i < 2; i++) {
           const lace = new THREE.Mesh(
             new RoundedBoxGeometry(0.064, 0.014, 0.02, 2, 0.005),
@@ -3116,7 +3098,7 @@ export function buildAvatarRig(
         );
         lugSole.scale.set(1.04, 1, 1.56);
         lugSole.position.set(0, -0.283, 0.056);
-        kneePivot.add(bootShaft, collar, lugSole);
+        kneePivot.add(bootShaft, collar);
       } else if (config.shoes === 'mary_janes' || config.shoes === 'student_mary_socks') {
         const mjMat =
           config.shoes === 'student_mary_socks' ? clayMat('#1E1B24', 0.36) : shoeMat;
@@ -3223,7 +3205,7 @@ export function buildAvatarRig(
           clayMat('#16141A', 0.45),
         );
         heelSole.position.set(0, -0.286, 0.038);
-        kneePivot.add(anklePeek, loaferRim, pennyBand, heelSole);
+        kneePivot.add(anklePeek, loaferRim, pennyBand);
       } else if (config.shoes === 'midautumn_girl_boots') {
         const cuffWhiteMat = clayMat('#FFFDF9', 0.62);
         const redBootMat = glossyClayMat('#D62828', 0.34);
@@ -3255,7 +3237,7 @@ export function buildAvatarRig(
         );
         redFoot.scale.set(1.04, 1, 1.48);
         redFoot.position.set(0, -0.278, 0.048);
-        kneePivot.add(bootShaft, topFoldCuff, redTrim, goldBell, miniTassel, redFoot);
+        kneePivot.add(bootShaft, topFoldCuff, redTrim, goldBell, miniTassel);
       } else if (config.shoes === 'midautumn_boy_boots') {
         const cloudTex = getMidAutumnCloudTexture();
         const bootMatCloud = cloudTex
@@ -3279,7 +3261,7 @@ export function buildAvatarRig(
         );
         redSole.scale.set(1.04, 1, 1.46);
         redSole.position.set(0, -0.285, 0.046);
-        kneePivot.add(shaft, collar, redSole);
+        kneePivot.add(shaft, collar);
       } else if (config.shoes === 'loafers') {
         const collarRim = new THREE.Mesh(
           new THREE.TorusGeometry(0.064, 0.012, 8, 18),
@@ -6581,7 +6563,7 @@ export function buildAvatarRig(
       // Checkered gingham shoulder tote positioned cleanly beside hip with arm resting lightly above rim
       const hasSkirtClearance =
         isSkirtBottom || isNewDress || isDressTop || isLolitaDress || isAoDaiTop;
-      const bagX = hasSkirtClearance ? -0.336 : isOuterwear ? -0.322 : -0.306;
+      const bagX = hasSkirtClearance ? -0.3 : isOuterwear ? -0.306 : -0.296;
       const ginghamTex = getGinghamTexture(bpCol || '#DF3D48', 4, 4);
       const bagMat = ginghamTex
         ? new THREE.MeshStandardMaterial({color: '#FFFFFF', map: ginghamTex, roughness: 0.72})
@@ -6629,7 +6611,7 @@ export function buildAvatarRig(
     } else if (backpack === 'student_bag_brown' || backpack === 'student_bag_navy') {
       const hasSkirtClearance =
         isSkirtBottom || isNewDress || isDressTop || isLolitaDress || isAoDaiTop;
-      const bagX = hasSkirtClearance ? -0.336 : isOuterwear ? -0.322 : -0.306;
+      const bagX = hasSkirtClearance ? -0.3 : isOuterwear ? -0.306 : -0.296;
       const isNavy = backpack === 'student_bag_navy';
       const baseHex = bpCol || (isNavy ? '#2B3E5E' : '#7A4D30');
       const bagMat = clayMat(baseHex, 0.56);
@@ -6933,11 +6915,12 @@ export function buildAvatarRig(
     // Relaxed natural A-pose seated flush on shoulder corner; slightly abducted when carrying a shoulder bag
     const shoulderPivot = new THREE.Group();
     const isBagArm = side === -1 && hasLeftShoulderBag && !isHoldingCamera;
-    const bagArmZ = hasSkirtShoulderClearance ? 0.72 : isOuterwear ? 0.68 : 0.64;
+    // Tay dạng ra ngoài rõ hơn để bàn tay/cẳng tay nằm NGOÀI túi, không chồng lên túi
+    const bagArmZ = hasSkirtShoulderClearance ? 0.86 : isOuterwear ? 0.9 : 0.84;
     const baseArmZ = isBagArm ? bagArmZ : isOuterwear ? 0.4 : HAND_POSES.none.armZ;
     const baseArmX = isBagArm ? -0.14 : 0;
     const baseElbowX = isBagArm ? -0.28 : HAND_POSES.none.elbowX;
-    const baseElbowZ = isBagArm ? -0.28 : HAND_POSES.none.elbowZ;
+    const baseElbowZ = isBagArm ? -0.02 : HAND_POSES.none.elbowZ;
     shoulderPivot.position.set(
       side * (isOuterwear ? 0.194 : isFittedBody ? 0.166 : 0.178),
       isFittedBody ? 0.884 : 0.888,
@@ -7080,7 +7063,7 @@ export function buildAvatarRig(
         ? skinMat
         : longSleeveMat;
     const elbowJoint = new THREE.Mesh(
-      new THREE.SphereGeometry(midR * 0.94, 14, 12),
+      new THREE.SphereGeometry(midR * 1.04, 16, 14),
       forearmMat,
     );
     const forearmGeo = isLanternPuff

@@ -961,6 +961,79 @@ function getHatBaseKind(headItem: HeadItemStyle): string {
   return headItem.replace(/_(girl|boy)$/, '');
 }
 
+// ==================== MŨ ÔM SÁT ĐẦU (không còn lơ lửng trên đầu trọc) ====================
+
+// Đường viền đầu (khớp createSmoothChibiHeadGeometry) dùng để mũ ôm đúng dáng đầu
+const HEAD_PROFILE: [number, number][] = [
+  [-0.176, 0.0],
+  [-0.172, 0.07],
+  [-0.152, 0.128],
+  [-0.112, 0.18],
+  [-0.052, 0.222],
+  [0.015, 0.25],
+  [0.085, 0.258],
+  [0.148, 0.238],
+  [0.2, 0.188],
+  [0.232, 0.11],
+  [0.242, 0.04],
+  [0.244, 0.0],
+];
+
+function headFitScale(species: CharacterSpecies): {sx: number; sy: number; sz: number} {
+  return species === 'fox' ? {sx: 1.1, sy: 0.98, sz: 0.95} : {sx: 1.0, sy: 1.0, sz: 0.94};
+}
+
+/** Bán kính mặt đầu tại độ cao yL (toạ độ cục bộ của đầu, chưa nhân scale). */
+function headRadiusAt(yL: number): number {
+  for (let i = 0; i < HEAD_PROFILE.length - 1; i++) {
+    const [y0, r0] = HEAD_PROFILE[i];
+    const [y1, r1] = HEAD_PROFILE[i + 1];
+    if (yL >= y0 && yL <= y1) {
+      const t = (yL - y0) / (y1 - y0 || 1);
+      return r0 + (r1 - r0) * t;
+    }
+  }
+  return 0;
+}
+
+/** Chỏm mũ ôm sát đầu từ độ cao yFrom trở lên, dày thêm `offset`. */
+function buildFitDome(
+  species: CharacterSpecies,
+  mat: THREE.Material,
+  yFrom: number,
+  offset: number,
+): THREE.Mesh {
+  const pts: THREE.Vector2[] = [new THREE.Vector2(headRadiusAt(yFrom) + offset, yFrom)];
+  HEAD_PROFILE.forEach(([y, r]) => {
+    if (y > yFrom + 0.004) {
+      pts.push(new THREE.Vector2(r < 0.001 ? 0 : r + offset, y + (r < 0.001 ? offset : offset * 0.35)));
+    }
+  });
+  const geo = new THREE.LatheGeometry(pts, 40);
+  const mesh = new THREE.Mesh(geo, mat);
+  const sc = headFitScale(species);
+  mesh.scale.set(sc.sx, sc.sy, sc.sz);
+  mesh.position.set(0, ANIMAL_HEAD_CY, -0.01);
+  return mesh;
+}
+
+/** Vòng viền (mép mũ / băng) ôm sát đầu tại độ cao yL. */
+function buildFitBand(
+  species: CharacterSpecies,
+  mat: THREE.Material,
+  yL: number,
+  tube: number,
+  offset: number,
+): THREE.Mesh {
+  const R = headRadiusAt(yL) + offset;
+  const mesh = new THREE.Mesh(new THREE.TorusGeometry(R, tube, 10, 40), mat);
+  const sc = headFitScale(species);
+  mesh.rotation.x = Math.PI / 2;
+  mesh.scale.set(sc.sx, sc.sz, 1);
+  mesh.position.set(0, ANIMAL_HEAD_CY + yL * sc.sy, -0.01);
+  return mesh;
+}
+
 export function buildAnimalHeadItem3D(
   species: CharacterSpecies,
   headItem: HeadItemStyle,
@@ -974,6 +1047,8 @@ export function buildAnimalHeadItem3D(
   const crownScaleX = isFox ? 1.07 : 1.03;
   // Đặt mũ cao ráo trên đỉnh trán, hoàn toàn phía trên chân mày (eyeY + 0.072 ~ 0.351)
   const crownY = ANIMAL_HEAD_CY + 0.184;
+  // Mũ đội ôm sát đầu (tóc đã bỏ nên không cần nâng cao như trước)
+  const hatY = crownY - 0.04;
   const crownZ = -0.012;
 
   const grp = new THREE.Group();
@@ -986,20 +1061,9 @@ export function buildAnimalHeadItem3D(
       const darkCapMat = clayMat(shadeColorHex(capCol, -0.14), 0.66);
       const trimMat = clayMat('#F7F3EA', 0.64);
 
-      const dome = new THREE.Mesh(
-        new THREE.SphereGeometry(0.246, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.52),
-        capMat,
-      );
-      dome.scale.set(crownScaleX, 0.84, 0.98);
-      dome.position.set(0, crownY - 0.028, crownZ);
-
-      const sweatband = new THREE.Mesh(
-        new THREE.TorusGeometry(0.244, 0.016, 8, 28),
-        darkCapMat,
-      );
-      sweatband.rotation.x = Math.PI / 2;
-      sweatband.scale.set(crownScaleX, 0.98, 1);
-      sweatband.position.set(0, crownY - 0.025, crownZ);
+      // Chỏm mũ + viền mũ ôm đúng dáng đầu
+      const dome = buildFitDome(species, capMat, 0.124, 0.013);
+      const sweatband = buildFitBand(species, darkCapMat, 0.126, 0.016, 0.012);
 
       // Lưỡi trai hơi hếch nhẹ lên để lộ trọn mắt & chân mày
       const visorShape = new THREE.Shape();
@@ -1018,11 +1082,11 @@ export function buildAnimalHeadItem3D(
       });
       visorGeo.rotateX(Math.PI / 2 - 0.07);
       const visor = new THREE.Mesh(visorGeo, capMat);
-      visor.position.set(0, crownY - 0.024, 0.15);
+      visor.position.set(0, ANIMAL_HEAD_CY + 0.112, 0.15);
 
       const btn = new THREE.Mesh(new THREE.SphereGeometry(0.02, 10, 8), darkCapMat);
       btn.scale.set(1, 0.55, 1);
-      btn.position.set(0, crownY + 0.182, crownZ);
+      btn.position.set(0, ANIMAL_HEAD_CY + 0.26, -0.01);
       grp.add(dome, sweatband, visor, btn);
 
       if (baseKind === 'cap') {
@@ -1030,8 +1094,8 @@ export function buildAnimalHeadItem3D(
           new RoundedBoxGeometry(0.08, 0.042, 0.014, 2, 0.006),
           trimMat,
         );
-        emblem.position.set(0, crownY + 0.044, 0.228);
-        emblem.rotation.x = -0.35;
+        emblem.position.set(0, ANIMAL_HEAD_CY + 0.17, 0.214);
+        emblem.rotation.x = -0.55;
         grp.add(emblem);
       } else {
         const rbColors = ['#F2646D', '#F6C145', '#68C27C', '#5EA8E8'];
@@ -1040,8 +1104,8 @@ export function buildAnimalHeadItem3D(
             new THREE.TorusGeometry(0.05 - idx * 0.01, 0.007, 8, 16, Math.PI),
             clayMat(rc, 0.55),
           );
-          arc.position.set(0, crownY + 0.032, 0.232);
-          arc.rotation.x = -0.35;
+          arc.position.set(0, ANIMAL_HEAD_CY + 0.165, 0.212);
+          arc.rotation.x = -0.55;
           grp.add(arc);
         });
       }
@@ -1066,7 +1130,7 @@ export function buildAnimalHeadItem3D(
       beretGeo.scale(crownScaleX, 0.94, 0.98);
 
       const beretGrp = new THREE.Group();
-      beretGrp.position.set(0, crownY - 0.006, crownZ - 0.008);
+      beretGrp.position.set(0, hatY - 0.004, crownZ - 0.008);
       beretGrp.rotation.x = -0.12;
 
       const beretBody = new THREE.Mesh(beretGeo, beretMat);
@@ -1088,20 +1152,8 @@ export function buildAnimalHeadItem3D(
       const knitMat = clayMat(knitCol, 0.78);
       const cuffMat = clayMat(shadeColorHex(knitCol, -0.1), 0.8);
 
-      const dome = new THREE.Mesh(
-        new THREE.SphereGeometry(0.246, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.52),
-        knitMat,
-      );
-      dome.scale.set(crownScaleX, 0.9, 0.98);
-      dome.position.set(0, crownY - 0.025, crownZ);
-
-      const cuff = new THREE.Mesh(
-        new THREE.TorusGeometry(0.244, 0.033, 10, 28),
-        cuffMat,
-      );
-      cuff.rotation.x = Math.PI / 2;
-      cuff.scale.set(crownScaleX, 0.98, 0.86);
-      cuff.position.set(0, crownY - 0.022, crownZ);
+      const dome = buildFitDome(species, knitMat, 0.11, 0.016);
+      const cuff = buildFitBand(species, cuffMat, 0.122, 0.032, 0.02);
       grp.add(dome, cuff);
 
       if (baseKind === 'beanie') {
@@ -1109,7 +1161,7 @@ export function buildAnimalHeadItem3D(
           new THREE.SphereGeometry(0.054, 14, 12),
           clayMat('#F8F4EC', 0.82),
         );
-        pom.position.set(0, crownY + 0.218, crownZ);
+        pom.position.set(0, ANIMAL_HEAD_CY + 0.29, -0.01);
         grp.add(pom);
       } else {
         const ccTex = getCCBeanieBadgeTexture();
@@ -1117,7 +1169,7 @@ export function buildAnimalHeadItem3D(
           new RoundedBoxGeometry(0.1, 0.052, 0.016, 2, 0.007),
           new THREE.MeshStandardMaterial({color: '#FFFFFF', map: ccTex, roughness: 0.72}),
         );
-        ccBadge.position.set(0, crownY - 0.02, 0.258);
+        ccBadge.position.set(0, ANIMAL_HEAD_CY + 0.125, 0.262);
         grp.add(ccBadge);
       }
 
@@ -1146,15 +1198,15 @@ export function buildAnimalHeadItem3D(
         hatMat,
       );
       bucketCrown.scale.set(crownScaleX, 1, 0.98);
-      bucketCrown.position.set(0, crownY + 0.036, crownZ);
+      bucketCrown.position.set(0, hatY + 0.036, crownZ);
 
       const topCap = new THREE.Mesh(new THREE.CylinderGeometry(0.226, 0.226, 0.02, 28), hatMat);
       topCap.scale.set(crownScaleX, 1, 0.98);
-      topCap.position.set(0, crownY + 0.102, crownZ);
+      topCap.position.set(0, hatY + 0.102, crownZ);
 
       const band = new THREE.Mesh(new THREE.CylinderGeometry(0.249, 0.255, 0.03, 28), bandMat);
       band.scale.set(crownScaleX, 1, 0.98);
-      band.position.set(0, crownY - 0.022, crownZ);
+      band.position.set(0, hatY - 0.022, crownZ);
 
       // Vành mũ bucket xòe ngang thanh thoát (chỉ hạ -0.028 nên không bao giờ che mắt)
       const brimPts = [
@@ -1168,7 +1220,7 @@ export function buildAnimalHeadItem3D(
       const brimGeo = new THREE.LatheGeometry(brimPts, 32);
       brimGeo.scale(crownScaleX, 1, 0.98);
       const brim = new THREE.Mesh(brimGeo, hatMat);
-      brim.position.set(0, crownY - 0.02, crownZ);
+      brim.position.set(0, hatY - 0.02, crownZ);
       grp.add(bucketCrown, topCap, band, brim);
 
       if (baseKind === 'frog_bucket') {
@@ -1176,11 +1228,11 @@ export function buildAnimalHeadItem3D(
         const pupilMat = glossyClayMat('#1B1D24', 0.12);
         [-1, 1].forEach((side) => {
           const bump = new THREE.Mesh(new THREE.SphereGeometry(0.056, 12, 10), hatMat);
-          bump.position.set(side * 0.095, crownY + 0.122, 0.125);
+          bump.position.set(side * 0.095, hatY + 0.122, 0.125);
           const eye = new THREE.Mesh(new THREE.SphereGeometry(0.038, 10, 8), scleraMat);
-          eye.position.set(side * 0.095, crownY + 0.126, 0.158);
+          eye.position.set(side * 0.095, hatY + 0.126, 0.158);
           const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.019, 8, 8), pupilMat);
-          pupil.position.set(side * 0.095, crownY + 0.128, 0.19);
+          pupil.position.set(side * 0.095, hatY + 0.128, 0.19);
           grp.add(bump, eye, pupil);
         });
       } else if (baseKind === 'chick_hat') {
@@ -1188,24 +1240,24 @@ export function buildAnimalHeadItem3D(
         const pupilMat = glossyClayMat('#1B1D24', 0.14);
         const beak = new THREE.Mesh(new THREE.SphereGeometry(0.048, 12, 10), beakMat);
         beak.scale.set(1.26, 0.56, 1.0);
-        beak.position.set(0, crownY + 0.024, 0.244);
+        beak.position.set(0, hatY + 0.024, 0.244);
         const tuft = new THREE.Mesh(new THREE.CapsuleGeometry(0.018, 0.04, 6, 8), hatMat);
-        tuft.position.set(0, crownY + 0.138, 0.026);
+        tuft.position.set(0, hatY + 0.138, 0.026);
         grp.add(beak, tuft);
         [-1, 1].forEach((side) => {
           const eye = new THREE.Mesh(new THREE.SphereGeometry(0.018, 10, 8), pupilMat);
-          eye.position.set(side * 0.082, crownY + 0.054, 0.232);
+          eye.position.set(side * 0.082, hatY + 0.054, 0.232);
           const cheek = new THREE.Mesh(new THREE.SphereGeometry(0.021, 8, 8), clayMat('#F58E9A', 0.65));
           cheek.scale.set(1.1, 0.72, 0.4);
-          cheek.position.set(side * 0.122, crownY + 0.022, 0.22);
+          cheek.position.set(side * 0.122, hatY + 0.022, 0.22);
           grp.add(eye, cheek);
         });
       } else if (baseKind === 'cloud_bucket') {
         const cloudMat = clayMat('#FFFFFF', 0.64);
         [
-          [0, crownY + 0.038, 0.238, 0.033],
-          [-0.032, crownY + 0.028, 0.232, 0.026],
-          [0.032, crownY + 0.028, 0.232, 0.026],
+          [0, hatY + 0.038, 0.238, 0.033],
+          [-0.032, hatY + 0.028, 0.232, 0.026],
+          [0.032, hatY + 0.028, 0.232, 0.026],
         ].forEach(([cx, cy, cz, r]) => {
           const puff = new THREE.Mesh(new THREE.SphereGeometry(r, 10, 8), cloudMat);
           puff.scale.set(1.1, 0.9, 0.6);
@@ -1217,12 +1269,12 @@ export function buildAnimalHeadItem3D(
           new RoundedBoxGeometry(0.074, 0.036, 0.013, 2, 0.008),
           clayMat('#FAF5EE', 0.65),
         );
-        tagPatch.position.set(0, crownY + 0.036, 0.232);
+        tagPatch.position.set(0, hatY + 0.036, 0.232);
         const tagInner = new THREE.Mesh(
           new RoundedBoxGeometry(0.042, 0.014, 0.015, 1, 0.004),
           clayMat('#D99B72', 0.62),
         );
-        tagInner.position.set(0, crownY + 0.036, 0.234);
+        tagInner.position.set(0, hatY + 0.036, 0.234);
         grp.add(tagPatch, tagInner);
       }
 
@@ -1250,20 +1302,20 @@ export function buildAnimalHeadItem3D(
       const hatGeo = new THREE.LatheGeometry(pts, 32);
       hatGeo.scale(crownScaleX, 1.0, 0.98);
       const sunhat = new THREE.Mesh(hatGeo, hatMat);
-      sunhat.position.set(0, crownY - 0.014, crownZ);
+      sunhat.position.set(0, hatY - 0.014, crownZ);
 
       const ribbon = new THREE.Mesh(
         new THREE.CylinderGeometry(0.26, 0.266, 0.03, 28),
         ribbonMat,
       );
       ribbon.scale.set(crownScaleX, 1, 0.98);
-      ribbon.position.set(0, crownY + 0.012, crownZ);
+      ribbon.position.set(0, hatY + 0.012, crownZ);
       grp.add(sunhat, ribbon);
 
       if (isSunflower) {
         const crownMat = clayMat('#FFD646', 0.68);
         const flwGrp = new THREE.Group();
-        flwGrp.position.set(0.125, crownY + 0.056, 0.222);
+        flwGrp.position.set(0.125, hatY + 0.056, 0.222);
         flwGrp.rotation.x = -0.34;
         const core = new THREE.Mesh(
           new THREE.SphereGeometry(0.03, 10, 8),
@@ -1292,7 +1344,7 @@ export function buildAnimalHeadItem3D(
       const strapMat = clayMat('#E0566B', 0.55);
 
       const nonGroup = new THREE.Group();
-      nonGroup.position.set(0, crownY + 0.03, crownZ);
+      nonGroup.position.set(0, hatY + 0.03, crownZ);
       nonGroup.rotation.x = -0.06;
 
       const cone = new THREE.Mesh(new THREE.ConeGeometry(0.45, 0.26, 32, 1, true), strawMat);
@@ -1322,7 +1374,7 @@ export function buildAnimalHeadItem3D(
       const goldMat = clayMat('#F2C64E', 0.32, 0.28);
 
       const khanGroup = new THREE.Group();
-      khanGroup.position.set(0, crownY - 0.028, crownZ);
+      khanGroup.position.set(0, crownY - 0.048, crownZ);
       khanGroup.rotation.x = -0.08;
 
       for (let t = 0; t < 3; t++) {
@@ -1366,7 +1418,7 @@ export function buildAnimalHeadItem3D(
       });
 
       const bandGrp = new THREE.Group();
-      bandGrp.position.set(0, crownY - 0.042, crownZ);
+      bandGrp.position.set(0, crownY - 0.054, crownZ);
       bandGrp.rotation.x = -0.1;
 
       const wrapBand = new THREE.Mesh(
@@ -1428,14 +1480,14 @@ export function buildAnimalHeadItem3D(
       );
       shell.scale.set(crownScaleX, 0.92, 1.0);
       shell.rotation.y = -Math.PI * 0.5;
-      shell.position.set(0, crownY - 0.018, -0.035);
+      shell.position.set(0, hatY - 0.018, -0.035);
 
       const frontRuffle = new THREE.Mesh(
         new THREE.TorusGeometry(0.236, 0.022, 8, 24, Math.PI),
         bonnetMat,
       );
       frontRuffle.scale.set(crownScaleX, 0.92, 1);
-      frontRuffle.position.set(0, crownY - 0.02, 0.072);
+      frontRuffle.position.set(0, hatY - 0.02, 0.072);
       grp.add(shell, frontRuffle);
 
       [-1, 1].forEach((s) => {
@@ -1457,7 +1509,7 @@ export function buildAnimalHeadItem3D(
         roughness: 0.2,
         metalness: 0.25,
       });
-      const haloY = isFox ? ANIMAL_HEAD_CY + 0.44 : ANIMAL_HEAD_CY + 0.57;
+      const haloY = ANIMAL_HEAD_CY + 0.35;
       const halo = new THREE.Mesh(new THREE.TorusGeometry(0.21, 0.018, 12, 34), haloMat);
       halo.rotation.x = Math.PI / 2 + 0.08;
       halo.position.set(0, haloY, -0.02);
@@ -1473,7 +1525,7 @@ export function buildAnimalHeadItem3D(
       });
       const rubyMat = glossyClayMat('#E63956', 0.14);
       const crownGrp = new THREE.Group();
-      crownGrp.position.set(0, isFox ? crownY + 0.092 : crownY + 0.105, isFox ? 0.018 : 0.046);
+      crownGrp.position.set(0, isFox ? crownY + 0.066 : crownY + 0.078, isFox ? 0.018 : 0.046);
       crownGrp.scale.setScalar(isFox ? 0.8 : 0.58);
 
       const baseBand = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.135, 0.055, 22), goldMat);
@@ -1524,7 +1576,7 @@ export function buildAnimalHeadItem3D(
       );
       band.rotation.x = Math.PI / 2 - 0.18;
       band.scale.set(crownScaleX, 0.98, 1);
-      band.position.set(0, crownY - 0.016, 0.01);
+      band.position.set(0, (crownY - 0.024) - 0.016, 0.01);
       grp.add(band);
 
       const petalGeo = new THREE.SphereGeometry(0.016, 10, 8);
@@ -1535,7 +1587,7 @@ export function buildAnimalHeadItem3D(
         const flowerGrp = new THREE.Group();
         flowerGrp.position.set(
           Math.sin(ang) * 0.228 * crownScaleX,
-          crownY - 0.018 + Math.cos(ang) * 0.028,
+          (crownY - 0.024) - 0.018 + Math.cos(ang) * 0.028,
           Math.cos(ang) * 0.228,
         );
         flowerGrp.rotation.y = ang;
@@ -1558,33 +1610,60 @@ export function buildAnimalHeadItem3D(
     }
 
     case 'ribbon_bow': {
-      const bowMat = clayMat(col || '#6BAEE6', 0.56);
-      const knotMat = clayMat(shadeColorHex(col || '#6BAEE6', -0.1), 0.58);
-      const band = new THREE.Mesh(
-        new THREE.TorusGeometry(0.24 * crownScaleX, 0.013, 8, 24, Math.PI),
-        bowMat,
-      );
-      band.position.set(0, crownY - 0.02, 0.026);
-      band.rotation.x = 0.16;
-      grp.add(band);
+      // Nơ cài tóc: nơ nhỏ xinh kẹp nghiêng ở phía trên bên phải đầu + 2 kẹp tóc nhỏ.
+      // (Đã bỏ vành cài hình vòng cung bay lơ lửng gây lỗi.)
+      const bowMat = clayMat(col || '#6BAEE6', 0.5);
+      const bowLightMat = clayMat(shadeColorHex(col || '#6BAEE6', 0.14), 0.5);
+      const knotMat = clayMat(shadeColorHex(col || '#6BAEE6', -0.12), 0.54);
+      const clipMat = new THREE.MeshStandardMaterial({
+        color: '#F2D58A',
+        roughness: 0.26,
+        metalness: 0.55,
+      });
+
+      // Điểm trên mặt đầu (phía trên-phải, hơi lệch trước) + pháp tuyến hướng ra ngoài
+      const surfPos = new THREE.Vector3(0.18 * crownScaleX, ANIMAL_HEAD_CY + 0.172, 0.112);
+      const surfNormal = new THREE.Vector3(0.6, 0.68, 0.42).normalize();
 
       const bowGrp = new THREE.Group();
-      bowGrp.position.set(0.145, crownY + 0.036, 0.105);
-      bowGrp.rotation.set(-0.1, -0.25, -0.28);
+      bowGrp.position.copy(surfPos).addScaledVector(surfNormal, 0.024);
+      bowGrp.lookAt(bowGrp.position.clone().add(surfNormal));
+      bowGrp.rotateZ(0.42);
+
       [-1, 1].forEach((side) => {
-        const wing = new THREE.Mesh(new THREE.SphereGeometry(0.052, 14, 12), bowMat);
-        wing.scale.set(1.22, 0.74, 0.52);
-        wing.position.set(side * 0.048, 0.005, 0);
-        wing.rotation.z = side * 0.24;
-        const tail = new THREE.Mesh(new THREE.CapsuleGeometry(0.013, 0.044, 6, 8), bowMat);
-        tail.position.set(side * 0.028, -0.038, -0.004);
-        tail.rotation.z = side * 0.4;
-        bowGrp.add(wing, tail);
+        const loop = new THREE.Mesh(new THREE.SphereGeometry(0.05, 16, 12), bowMat);
+        loop.scale.set(1.2, 0.78, 0.46);
+        loop.position.set(side * 0.052, 0, 0);
+        loop.rotation.z = side * 0.18;
+        const inner = new THREE.Mesh(new THREE.SphereGeometry(0.03, 12, 10), bowLightMat);
+        inner.scale.set(1.15, 0.7, 0.4);
+        inner.position.set(side * 0.056, 0, 0.012);
+        inner.rotation.z = side * 0.18;
+        const tail = new THREE.Mesh(new THREE.CapsuleGeometry(0.012, 0.04, 6, 8), bowMat);
+        tail.position.set(side * 0.026, -0.046, -0.004);
+        tail.rotation.z = side * 0.42;
+        bowGrp.add(loop, inner, tail);
       });
-      const knot = new THREE.Mesh(new THREE.SphereGeometry(0.024, 10, 8), knotMat);
-      knot.position.set(0, 0.004, 0.012);
+      const knot = new THREE.Mesh(new THREE.SphereGeometry(0.023, 12, 10), knotMat);
+      knot.scale.set(1, 1, 0.8);
+      knot.position.set(0, 0, 0.008);
       bowGrp.add(knot);
       grp.add(bowGrp);
+
+      // Hai kẹp tóc nhỏ màu vàng nằm sát mặt đầu, cạnh nơ
+      const clipSpots: [number, number, number][] = [
+        [0.12, 0.2, 0.066],
+        [0.136, 0.18, 0.052],
+      ];
+      clipSpots.forEach(([cx, cy, cz], idx) => {
+        const clipPos = new THREE.Vector3(cx * crownScaleX, ANIMAL_HEAD_CY + cy, cz);
+        const n = new THREE.Vector3(cx, 0.78, cz + 0.1).normalize();
+        const clip = new THREE.Mesh(new RoundedBoxGeometry(0.056, 0.011, 0.012, 2, 0.005), clipMat);
+        clip.position.copy(clipPos).addScaledVector(n, 0.01);
+        clip.lookAt(clip.position.clone().add(n));
+        clip.rotateZ(idx === 0 ? 0.9 : 0.55);
+        grp.add(clip);
+      });
       return grp;
     }
 
