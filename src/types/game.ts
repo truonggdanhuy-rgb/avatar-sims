@@ -806,25 +806,49 @@ export interface PlacedFurniture {
   displayItems?: FurnitureDisplayItem[];
 }
 
-export type ToolId = 'wooden_rod' | 'squirrel_rod' | 'wooden_net';
+export type ToolRank = 'B' | 'A' | 'S';
 
-/** Skin cần câu: 'wooden' = Cần Gỗ mặc định, 'squirrel' = Sóc Nhí */
-export type RodSkinId = 'wooden' | 'squirrel';
+export type ToolId =
+  | 'wooden_rod'
+  | 'squirrel_rod'
+  | 'phoenix_rod'
+  | 'wooden_net'
+  | 'tennis_net';
 
-export interface FishingRodState {
-  skin?: RodSkinId;
-  ownedSkins?: RodSkinId[];
+/** Cần câu độc lập: 'wooden' (Bậc B), 'squirrel' (Bậc A), 'phoenix' (Bậc S) */
+export type RodId = 'wooden' | 'squirrel' | 'phoenix';
+export type RodSkinId = RodId;
+
+/** Vợt bắt côn trùng độc lập: 'wooden' (Bậc B), 'tennis' (Bậc A) */
+export type BugNetId = 'wooden' | 'tennis';
+
+export interface IndividualToolItemState {
   owned: boolean;
-  equipped: boolean;
   durability: number;
   maxDurability: number;
 }
 
-export interface BugNetState {
+export interface FishingRodState {
+  /** Cần câu đang được chọn (giữ trường skin để tương thích ngược) */
+  skin?: RodId;
+  activeRodId?: RodId;
+  ownedSkins?: RodId[];
   owned: boolean;
   equipped: boolean;
   durability: number;
   maxDurability: number;
+  /** Trạng thái độc lập từng cần câu */
+  items?: Partial<Record<RodId, IndividualToolItemState>>;
+}
+
+export interface BugNetState {
+  activeNetId?: BugNetId;
+  owned: boolean;
+  equipped: boolean;
+  durability: number;
+  maxDurability: number;
+  /** Trạng thái độc lập từng vợt bắt côn trùng */
+  items?: Partial<Record<BugNetId, IndividualToolItemState>>;
 }
 
 export type BoatId =
