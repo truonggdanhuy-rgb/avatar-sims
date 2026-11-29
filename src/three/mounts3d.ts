@@ -2323,9 +2323,9 @@ function buildWitchBroomRig(def: MountDefinition): MountRig {
   const goldMat = trackMat(makeStandard('#F6C945', 0.3, 0.28));
   const R = BROOM_STICK_R;
   const stickProfile = [
-    new THREE.Vector2(0.0, -0.52),
-    new THREE.Vector2(R * 0.92, -0.52),
-    new THREE.Vector2(R * 0.94, -0.4),
+    new THREE.Vector2(0.0, -0.84),
+    new THREE.Vector2(R * 0.92, -0.84),
+    new THREE.Vector2(R * 0.94, -0.6),
     new THREE.Vector2(R * 0.98, -0.1),
     new THREE.Vector2(R * 1.0, 0.3),
     new THREE.Vector2(R * 1.06, 0.6),
@@ -2355,101 +2355,207 @@ function buildWitchBroomRig(def: MountDefinition): MountRig {
 
   // ───────── Chùm lông chổi: MỘT khối liền, mềm mượt như 1 búi lông (không tỉa, không rời rạc) ─────────
   const broomTailGroup = new THREE.Group();
-  broomTailGroup.position.set(0, 0, -0.4); // điểm buộc, đuôi lắc nhẹ quanh điểm này
+  broomTailGroup.position.set(0, 0, -0.66); // điểm buộc, đuôi lắc nhẹ quanh điểm này
   broomPivot.add(broomTailGroup);
 
-  const strawTex = trackTex(
-    createFiberTexture(
-      '#B07A3B',
-      '#F4D48E',
-      ['#FFE4A8', '#E4B25F', '#C98F46', '#9C6630', '#F7D898'],
-      1400,
-      23,
-    ),
-  );
+  // ── Chùm lông xòe tự nhiên (theo ảnh mẫu): nhiều lọn lông dẹp, đầu nhọn, dài ngắn khác nhau,
+  //    bó chặt ở chỗ buộc rồi tản nhẹ ra ngoài. Tất cả gộp thành MỘT mesh nên rất nhẹ. ──
+  let seed = 7;
+  const rnd = () => {
+    seed = (seed * 16807) % 2147483647;
+    return (seed - 1) / 2147483646;
+  };
+  const bPos: number[] = [];
+  const bCol: number[] = [];
+  const bIdx: number[] = [];
+  const cTmp = new THREE.Color();
+  const cA = new THREE.Color();
+  const cB = new THREE.Color();
+  const addLock = (o: {
+    phi: number;
+    length: number; // âm = lông chĩa về phía trước (túm nhỏ sát cán)
+    splay: number;
+    width: number;
+    thick: number;
+    droop: number;
+    root: string;
+    tip: string;
+    twist: number;
+  }) => {
+    const N = 14;
+    const base = bPos.length / 3;
+    const dirSign = o.length < 0 ? -1 : 1;
+    const len = Math.abs(o.length);
+    cA.set(o.root);
+    cB.set(o.tip);
+    const pts: THREE.Vector3[] = [];
+    for (let k = 0; k <= N; k++) {
+      const t = k / N;
+      const rr = 0.02 + o.splay * Math.pow(t, 1.45);
+      const ang = o.phi + o.twist * t;
+      pts.push(
+        new THREE.Vector3(
+          Math.cos(ang) * rr,
+          Math.sin(ang) * rr - o.droop * t * t,
+          -dirSign * len * (t - 0.06 * t * t),
+        ),
+      );
+    }
+    for (let k = 0; k <= N; k++) {
+      const t = k / N;
+      const a = pts[Math.max(0, k - 1)];
+      const b = pts[Math.min(N, k + 1)];
+      const T = new THREE.Vector3().subVectors(b, a).normalize();
+      let S = new THREE.Vector3(-Math.sin(o.phi), Math.cos(o.phi), 0);
+      S = S.sub(T.clone().multiplyScalar(S.dot(T))).normalize();
+      const Nn = new THREE.Vector3().crossVectors(T, S).normalize();
+      // bề rộng: nhỏ ở chỗ buộc -> phình ra -> thu nhọn ở đầu lọn
+      const w =
+        t < 0.35
+          ? o.width * (0.3 + 0.7 * (t / 0.35))
+          : o.width * Math.max(0, 1 - Math.pow((t - 0.35) / 0.65, 2.1));
+      const th = o.thick * (t < 0.35 ? 0.5 + 0.5 * (t / 0.35) : Math.max(0.05, 1 - (t - 0.35) / 0.8));
+      const p = pts[k];
+      const corners = [
+        [p.x - S.x * w * 0.5, p.y - S.y * w * 0.5, p.z - S.z * w * 0.5],
+        [p.x + Nn.x * th, p.y + Nn.y * th, p.z + Nn.z * th],
+        [p.x + S.x * w * 0.5, p.y + S.y * w * 0.5, p.z + S.z * w * 0.5],
+        [p.x - Nn.x * th, p.y - Nn.y * th, p.z - Nn.z * th],
+      ];
+      cTmp.copy(cA).lerp(cB, Math.pow(t, 0.8));
+      for (let c = 0; c < 4; c++) {
+        bPos.push(corners[c][0], corners[c][1], corners[c][2]);
+        // mặt dưới tối hơn một chút cho có khối
+        const shade = c === 3 ? 0.9 : c === 1 ? 1.04 : 1;
+        bCol.push(cTmp.r * shade, cTmp.g * shade, cTmp.b * shade);
+      }
+    }
+    for (let k = 0; k < N; k++) {
+      for (let c = 0; c < 4; c++) {
+        const a0 = base + k * 4 + c;
+        const a1 = base + k * 4 + ((c + 1) % 4);
+        const b0 = base + (k + 1) * 4 + c;
+        const b1 = base + (k + 1) * 4 + ((c + 1) % 4);
+        bIdx.push(a0, b0, a1, a1, b0, b1);
+      }
+    }
+  };
+
+  const goldenAng = 2.399963;
+  // lớp ngoài: dài, xòe rộng, đầu nhọn lệch nhau
+  for (let k = 0; k < 16; k++) {
+    addLock({
+      phi: k * goldenAng + rnd() * 0.4,
+      length: 0.6 + rnd() * 0.2,
+      splay: 0.15 + rnd() * 0.07,
+      width: 0.075 + rnd() * 0.03,
+      thick: 0.012,
+      droop: 0.02 + rnd() * 0.05,
+      root: '#D9964C',
+      tip: rnd() > 0.5 ? '#FFD680' : '#F8C060',
+      twist: (rnd() - 0.5) * 0.35,
+    });
+  }
+  // lớp giữa
+  for (let k = 0; k < 13; k++) {
+    addLock({
+      phi: k * goldenAng + 1.1 + rnd() * 0.4,
+      length: 0.5 + rnd() * 0.16,
+      splay: 0.08 + rnd() * 0.06,
+      width: 0.07 + rnd() * 0.025,
+      thick: 0.012,
+      droop: 0.01 + rnd() * 0.03,
+      root: '#CE8944',
+      tip: rnd() > 0.5 ? '#F6BA5E' : '#EFA856',
+      twist: (rnd() - 0.5) * 0.25,
+    });
+  }
+  // lớp trong (lấp đầy giữa, màu đậm hơn như phần khuất bóng)
+  for (let k = 0; k < 9; k++) {
+    addLock({
+      phi: k * goldenAng + 2.2 + rnd() * 0.5,
+      length: 0.36 + rnd() * 0.16,
+      splay: 0.025 + rnd() * 0.035,
+      width: 0.06 + rnd() * 0.02,
+      thick: 0.012,
+      droop: 0,
+      root: '#BE7C3C',
+      tip: '#E9A257',
+      twist: (rnd() - 0.5) * 0.2,
+    });
+  }
+  // túm lông nhỏ chĩa ngược về phía cán, ngay trên chỗ buộc (như ảnh mẫu)
+  for (let k = 0; k < 8; k++) {
+    addLock({
+      phi: k * goldenAng + rnd() * 0.5,
+      length: -(0.07 + rnd() * 0.05),
+      splay: 0.035 + rnd() * 0.02,
+      width: 0.03,
+      thick: 0.008,
+      droop: 0,
+      root: '#D9964C',
+      tip: '#FFD680',
+      twist: 0,
+    });
+  }
+
+  const plumeGeo = trackGeo(new THREE.BufferGeometry());
+  plumeGeo.setAttribute('position', new THREE.Float32BufferAttribute(bPos, 3));
+  plumeGeo.setAttribute('color', new THREE.Float32BufferAttribute(bCol, 3));
+  plumeGeo.setIndex(bIdx);
+  plumeGeo.computeVertexNormals();
   const strawMat = trackMat(
     new THREE.MeshStandardMaterial({
-      map: strawTex,
-      roughness: 0.88,
+      vertexColors: true,
+      roughness: 0.82,
       metalness: 0,
       side: THREE.DoubleSide,
     }),
   );
-  // profile (bán kính, khoảng cách d tính từ điểm buộc). Đường cong spline => bề mặt rất trơn.
-  const plumeProfileRaw: Array<[number, number]> = [
-    [0.0, 0.0],
-    [0.037, 0.0],
-    [0.052, 0.045],
-    [0.098, 0.13],
-    [0.145, 0.25],
-    [0.168, 0.37],
-    [0.166, 0.48],
-    [0.142, 0.58],
-    [0.098, 0.65],
-    [0.05, 0.695],
-    [0.0, 0.715],
-  ];
-  // thứ tự điểm từ đầu lông (-d lớn) về chân buộc (0) để pháp tuyến hướng ra ngoài
-  const plumePts = new THREE.SplineCurve(
-    plumeProfileRaw.map(([r, d]) => new THREE.Vector2(r, -d)).reverse(),
-  )
-    .getPoints(72)
-    .map((q) => new THREE.Vector2(Math.max(0, q.x), q.y));
-  const PLUME_SEGS = 48;
-  const plumeGeo = trackGeo(new THREE.LatheGeometry(plumePts, PLUME_SEGS));
-  {
-    // Gợn sợi lông mềm: bề mặt gợn rất nhẹ theo chiều dài, xoắn chút xíu => nhìn như 1 chùm sợi mịn,
-    // vẫn là MỘT khối liền (không tỉa, không sợi rời).
-    const pos = plumeGeo.getAttribute('position') as THREE.BufferAttribute;
-    const smooth = (e0: number, e1: number, v: number) => {
-      const t = Math.min(1, Math.max(0, (v - e0) / (e1 - e0)));
-      return t * t * (3 - 2 * t);
-    };
-    for (let i = 0; i < pos.count; i++) {
-      const x = pos.getX(i);
-      const z = pos.getZ(i);
-      const r = Math.hypot(x, z);
-      if (r < 1e-5) continue;
-      const th = Math.atan2(z, x);
-      const d = -pos.getY(i);
-      const env = smooth(0.03, 0.3, d);
-      const wave = Math.sin(th * 16 + d * 5) * 0.6 + Math.sin(th * 27 - d * 3) * 0.4;
-      const k = 1 + 0.045 * env * wave;
-      pos.setX(i, x * k);
-      pos.setZ(i, z * k);
-    }
-    plumeGeo.computeVertexNormals();
-    // vá đường nối của lathe (hàng đầu & hàng cuối) cho pháp tuyến liền mạch
-    const nrm = plumeGeo.getAttribute('normal') as THREE.BufferAttribute;
-    const rowLen = plumePts.length;
-    for (let j = 0; j < rowLen; j++) {
-      const i0 = j;
-      const i1 = PLUME_SEGS * rowLen + j;
-      const nx = nrm.getX(i0) + nrm.getX(i1);
-      const ny = nrm.getY(i0) + nrm.getY(i1);
-      const nz = nrm.getZ(i0) + nrm.getZ(i1);
-      const len = Math.hypot(nx, ny, nz) || 1;
-      nrm.setXYZ(i0, nx / len, ny / len, nz / len);
-      nrm.setXYZ(i1, nx / len, ny / len, nz / len);
-    }
-    nrm.needsUpdate = true;
-  }
-  plumeGeo.rotateX(Math.PI / 2); // trục lathe (y) -> z, d>0 nằm ở phía -z (đuôi)
-  const plume = new THREE.Mesh(plumeGeo, strawMat);
-  plume.scale.set(1, 0.9, 1);
-  broomTailGroup.add(plume);
+  broomTailGroup.add(new THREE.Mesh(plumeGeo, strawMat));
 
-  // dải buộc ở chân chùm lông
+  // lõi lông đậm màu bên trong để không bị thấy xuyên qua giữa chùm
+  const coreGeo = trackGeo(new THREE.ConeGeometry(0.075, 0.42, 18, 1, true));
+  coreGeo.rotateX(Math.PI / 2);
+  coreGeo.translate(0, 0, -0.21);
+  const coreMat = trackMat(
+    new THREE.MeshStandardMaterial({color: '#C98B47', roughness: 0.9, side: THREE.DoubleSide}),
+  );
+  broomTailGroup.add(new THREE.Mesh(coreGeo, coreMat));
+
+  // dây buộc: nhiều vòng dây nâu quấn quanh cổ chùm lông + 1 đoạn dây đỏ, đuôi dây thả lủng lẳng
+  const cordMat = trackMat(makeStandard('#7A4326', 0.7, 0.02));
   const bindMat = trackMat(makeStandard('#C8323A', 0.5, 0.04));
-  const bind = new THREE.Mesh(trackGeo(new THREE.TorusGeometry(0.044, 0.013, 12, 32)), bindMat);
-  bind.position.z = -0.012;
-  const bindGold = new THREE.Mesh(trackGeo(new THREE.TorusGeometry(0.047, 0.005, 8, 32)), goldMat);
-  bindGold.position.z = -0.045;
-  broomTailGroup.add(bind, bindGold);
+  for (let k = 0; k < 6; k++) {
+    const ring = new THREE.Mesh(
+      trackGeo(new THREE.TorusGeometry(0.043 + k * 0.0012, 0.0085, 8, 26)),
+      k === 3 ? bindMat : cordMat,
+    );
+    ring.position.z = 0.012 - k * 0.0125;
+    ring.rotation.x = (k % 2 === 0 ? 0.08 : -0.08);
+    broomTailGroup.add(ring);
+  }
+  const dangle = new THREE.Mesh(
+    trackGeo(
+      createTaperedTubeGeometry(
+        new THREE.CatmullRomCurve3([
+          new THREE.Vector3(0, -0.043, -0.03),
+          new THREE.Vector3(0.012, -0.075, -0.03),
+          new THREE.Vector3(0.004, -0.11, -0.036),
+        ]),
+        10,
+        6,
+        0.006,
+        0.003,
+      ),
+    ),
+    cordMat,
+  );
+  broomTailGroup.add(dangle);
 
   // ───────── Mèo đen nhỏ ngồi sau lưng nhân vật ─────────
   const broomCatGroup = new THREE.Group();
-  broomCatGroup.position.set(0, R * 0.9, -0.31);
+  broomCatGroup.position.set(0, R * 0.9, -0.5);
   broomCatGroup.rotation.y = 0.12;
   broomCatGroup.scale.setScalar(0.92);
   broomPivot.add(broomCatGroup);
@@ -2673,7 +2779,7 @@ export function updateMountAnimation(rig: MountRig, state: MountAnimationState):
         const ang = (m.userData.ang as number) + state.elapsed * 1.4;
         const rad = (m.userData.rad as number) * (0.6 + ph);
         m.visible = true;
-        m.position.set(Math.cos(ang) * rad, Math.sin(ang) * rad * 0.8, -0.55 - ph * 0.7);
+        m.position.set(Math.cos(ang) * rad, Math.sin(ang) * rad * 0.8, -0.9 - ph * 0.7);
         const sc = Math.sin(ph * Math.PI) * 1.1;
         m.scale.setScalar(Math.max(0.001, sc));
         m.rotation.set(state.elapsed * 2 + i, state.elapsed * 1.6, 0);

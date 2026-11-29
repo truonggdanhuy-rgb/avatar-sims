@@ -12,6 +12,7 @@ import {
 import {isDollHandheld} from '../data/hddollCatalog';
 import {createFaceFx, type FaceFx} from './faceFx';
 import {
+  BROOM_ARM_REACH,
   BROOM_GRIP_X,
   BROOM_GRIP_Z,
   BROOM_LEAN_IDLE,
@@ -110,6 +111,8 @@ const _broomGrip = new THREE.Vector3();
 const _broomOff = new THREE.Vector3();
 const _broomEuler = new THREE.Euler();
 const _broomQuat = new THREE.Quaternion();
+const _broomQuatFwd = new THREE.Quaternion();
+const _broomShoulder = new THREE.Vector3();
 
 const HAND_POSES: Record<HoldPose, {armX: number; armZ: number; elbowX: number; elbowZ: number}> = {
   none: {armX: 0, armZ: 0.36, elbowX: -0.12, elbowZ: -0.05},
@@ -10658,12 +10661,23 @@ export function updateAvatarRigAnimation(
     );
 
     // 3) Hai tay vịn lên cán chổi (IK: bàn tay luôn chạm mặt trên cán)
+    _broomQuatFwd.copy(_broomQuat);
     _broomQuat.invert();
     ([-1, 1] as const).forEach((side) => {
-      broomLocalToRoot(st, side * BROOM_GRIP_X, BROOM_STICK_R + 0.01, BROOM_GRIP_Z, _broomGrip);
-      _broomGrip.sub(rig.bodyPivot.position).applyQuaternion(_broomQuat);
       const shoulder = side === -1 ? rig.leftArm : rig.rightArm;
       const elbow = side === -1 ? rig.leftElbow : rig.rightElbow;
+      // Vị trí vai trong hệ gốc mount (sau khi khom người)
+      _broomShoulder.copy(shoulder.position).applyQuaternion(_broomQuatFwd).add(rig.bodyPivot.position);
+      // Điểm nắm: trên mặt cán chổi, đủ XA phía trước bụng để tay thò ra ngoài thân (không chìm vào áo)
+      broomLocalToRoot(st, side * BROOM_GRIP_X, BROOM_STICK_R + 0.01, 0, _broomGrip);
+      const gdx = _broomGrip.x - _broomShoulder.x;
+      const gdy = _broomGrip.y - _broomShoulder.y;
+      const gdz = Math.sqrt(
+        Math.max(0.0025, BROOM_ARM_REACH * BROOM_ARM_REACH - gdx * gdx - gdy * gdy),
+      );
+      const gripZ = THREE.MathUtils.clamp(_broomShoulder.z + gdz, BROOM_GRIP_Z - 0.1, BROOM_GRIP_Z + 0.2);
+      broomLocalToRoot(st, side * BROOM_GRIP_X, BROOM_STICK_R + 0.01, gripZ, _broomGrip);
+      _broomGrip.sub(rig.bodyPivot.position).applyQuaternion(_broomQuat);
       if (elbow) solveArmToPoint(shoulder, elbow, _broomGrip, side);
     });
 
